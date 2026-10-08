@@ -442,6 +442,143 @@ function useTheme() {
 }
 ```
 
+## ⚛️ React integration
+
+The core ISU Design System API (CSS, IIFE bundle, ESM bundle, `data-isu-*` declarative API) is unchanged and remains fully supported. The React layer is an **optional** addition built on top of the existing CSS and tokens.
+
+### Installation (React apps)
+
+```bash
+npm install isu-design-system
+```
+
+Peer dependencies expected in your React app:
+
+- `react`, `react-dom`
+- `@jsonforms/core`, `@jsonforms/react` (only if you use the JSON Forms integration)
+
+### Importing React components
+
+```tsx
+import 'isu-design-system/dist/isu.css';
+import {
+  TextInput,
+  TextArea,
+  Select,
+  MultiSelect,
+  Rating,
+  DatePicker,
+  FormField,
+  Label,
+  ValidationMessage,
+  SectionDescription,
+  Button,
+  Card,
+  Alert,
+  EmptyState,
+  LoadingState
+} from 'isu-design-system/react';
+```
+
+Example controlled text input with label, description, error and ARIA wiring:
+
+```tsx
+function ProfileForm() {
+  const [name, setName] = useState('');
+  const hasError = name.trim() === '';
+  return (
+    <FormField
+      id="fullName"
+      label="Full name"
+      description="Please enter your legal name."
+      descriptionId="fullName-description"
+      error={hasError ? 'Name is required' : undefined}
+      errorId="fullName-error"
+      required
+    >
+      <TextInput
+        id="fullName"
+        value={name}
+        onChange={value => setName(value)}
+        required
+        aria-invalid={hasError || undefined}
+        aria-describedby="fullName-description fullName-error"
+      />
+    </FormField>
+  );
+}
+```
+
+All React form controls:
+
+- support controlled and uncontrolled usage (`value` / `defaultValue`)
+- accept `onChange`, `disabled`, `readOnly`, `required`, `error` and any `aria-*` attributes
+- forward focus and keyboard interaction in line with WCAG 2 AA (using the existing `isu-` CSS classes)
+
+## 🧩 JSON Forms integration
+
+The package exposes a small renderer set for [`@jsonforms/react`](https://jsonforms.io) which reuses the ISU form look & feel.
+
+### Importing renderers
+
+```tsx
+import 'isu-design-system/dist/isu.css';
+import { JsonForms } from '@jsonforms/react';
+import { isuRenderers, isuCells } from 'isu-design-system/jsonforms';
+
+function ExampleForm({ schema, uischema, data, setData }) {
+  return (
+    <JsonForms
+      schema={schema}
+      uischema={uischema}
+      data={data}
+      renderers={isuRenderers}
+      cells={isuCells}
+      onChange={({ data: next }) => setData(next)}
+    />
+  );
+}
+```
+
+### Supported field types (phase 1)
+
+The ISU renderer set currently provides custom renderers for:
+
+- **String** → `TextInput`
+- **Multiline string** → `TextArea` (`ui:options: { multi: true }`)
+- **Enum / single select** → `Select`
+- **Multi-enum** → multi-select `<select multiple>` (`ui:options: { multi: true }`)
+- **Number / integer** → numeric `TextInput`
+- **Rating** → `Rating` (`ui:options: { format: 'rating' }`)
+- **Date** → `DatePicker` (`ui:options: { format: 'date' }`)
+
+Error messages, required indicators, `enabled`, `visible`, `readOnly` (via `enabled`), `description` and `aria-*` attributes are passed through according to JSON Forms defaults and rendered using `isu-form-group`, `isu-form-label`, `isu-form-help` and `isu-form-error`.
+
+> The default JSON Forms renderers remain available. You can merge them with the ISU renderers if you need additional controls:
+>
+> ```ts
+> import { materialRenderers, materialCells } from '@jsonforms/material-renderers';
+>
+> const mergedRenderers = [...isuRenderers, ...materialRenderers];
+> const mergedCells = [...isuCells, ...materialCells];
+> ```
+
+## 🌗 Theme & tokens with React / JSON Forms
+
+React components and JSON Forms renderers only use existing `isu-*` classes and CSS custom properties:
+
+- Light/dark theme still controlled via `data-theme="light"` / `data-theme="dark"` on `<html>`
+- No new color or spacing values are hard-coded; everything flows through `tokens/colors.json` → `src/styles/tokens.css`
+- Focus, error and disabled states are rendered with the same classes as vanilla components, so contrast stays within WCAG 2 AA as long as the core tokens comply
+
+## 🧪 Tests, build & Storybook (summary)
+
+- **Build**: `npm run build` (unchanged, now also builds the React/JSON Forms layer)
+- **Tests**: `npm run test` (Vitest – basic coverage for React components and JSON Forms testers)
+- **Storybook**: `npm run storybook` / `npm run build-storybook` (HTML stories for vanilla components; React usage can be demonstrated by mounting React into HTML stories if needed)
+
+The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwards compatible; no existing consumer code needs to change to benefit from the new React and JSON Forms integrations.
+
 ## 🎨 Available Components
 
 ### Layout Components
