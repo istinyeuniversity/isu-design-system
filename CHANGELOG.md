@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.6.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.5.0...v2.6.0) (2026-10-08)
+
+### Features
+
+* add **React component layer** under `src/react/components` mirroring core ISU form and feedback primitives (TextInput, TextArea, Select, MultiSelect, Rating, DatePicker, FormField, Label, ValidationMessage, SectionDescription, Button, Card, Alert, EmptyState, LoadingState) with full controlled usage support, `value` / `defaultValue` / `onChange`, `disabled` / `readOnly` / `required`, and `aria-*` props; all styling continues to use existing `isu-*` CSS classes and tokens
+* add **JSON Forms React renderer set** (`isuRenderers`, `isuCells` exported from `isu-design-system/jsonforms`) providing custom renderers for string, multiline string, enum, multi-enum, number, rating (`format: 'rating'`), date (`format: 'date'`), label and group/section layouts, wired via `rankWith` testers so default JSON Forms behavior is preserved
+* add React-based Storybook examples demonstrating controlled usage, disabled / read-only / required / error states, and a full JSON Forms example form covering text, long text, single choice, multiple choice, rating, date and section description, while still using the existing Tailwind v4 + HTML Storybook pipeline
+
+### Improvements
+
+* extend package `exports` to expose `isu-design-system/react` and `isu-design-system/jsonforms` entry points with ESM + TypeScript declarations in `dist/react`, without impacting existing IIFE, ESM or CSS consumers
+* declare `react`, `react-dom`, `@jsonforms/core`, and `@jsonforms/react` as **peerDependencies** (and optional where appropriate) so vanilla CSS/JS users are not forced to install React; add a minimal Vitest-based test suite for React components and JSON Forms testers
+
 ## [2.5.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.4.0...v2.5.0) (2026-05-15)
 
 
