@@ -5,7 +5,6 @@ const DEFAULTS = {
   summaryLabel: (count) => `${count} seçenek seçili`,
   selectAllLabel: 'Tümünü seç',
   clearLabel: 'Temizle',
-  noOptionsLabel: 'Seçenek bulunamadı',
   openLabel: 'Seçenekleri aç',
 };
 
@@ -34,108 +33,224 @@ function uniqueValues(values) {
   return [...new Set((Array.isArray(values) ? values : []).map(String))];
 }
 
+function resolveTarget(target) {
+  if (typeof target === 'string') {
+    const found = document.querySelector(target);
+    if (!found) {
+      throw new TypeError(`ISUMultiSelect: no element matches "${target}".`);
+    }
+    return found;
+  }
+  return target;
+}
+
+function wrapNativeSelect(select) {
+  if (select.parentElement?.classList.contains('isu-multi-select')) {
+    return select.parentElement;
+  }
+  const host = document.createElement('div');
+  select.parentNode?.insertBefore(host, select);
+  host.appendChild(select);
+  return host;
+}
+
 function createIcon() {
   const icon = document.createElement('span');
   icon.className = 'isu-multi-select-chevron';
   icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m6 8 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.5');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'm6 8 4 4 4-4');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(path);
+  icon.appendChild(svg);
   return icon;
 }
 
 /**
  * Framework-free multi-select filter with a checkbox popover.
- * @param {HTMLElement} element
- * @param {Object} [config]
+ * Accepts a host element, a native `<select multiple>`, or a CSS selector.
  */
 export class ISUMultiSelect {
-  constructor(element, config = {}) {
-    if (!(element instanceof HTMLElement)) {
-      throw new TypeError('ISUMultiSelect requires a host HTMLElement.');
+  constructor(target, config = {}) {
+    const resolved = resolveTarget(target);
+    if (!(resolved instanceof HTMLElement)) {
+      throw new TypeError('ISUMultiSelect requires a host HTMLElement, select, or selector.');
     }
-
-    this.element = element;
-    this.nativeSelect = this.resolveNativeSelect(config.nativeSelect || element.getAttribute('data-native-select'));
-    const nativeOptions = this.nativeSelect
-      ? Array.from(this.nativeSelect.options).map((option) => ({ value: option.value, label: option.textContent, disabled: option.disabled }))
-      : [];
-    this.options = normaliseOptions(config.options || parseJsonAttribute(element, 'data-options', nativeOptions));
-    this.selectedValues = new Set(uniqueValues(config.selectedValues || parseJsonAttribute(element, 'data-selected-values', [])));
-    this.placeholder = config.placeholder || element.getAttribute('data-placeholder') || DEFAULTS.placeholder;
-    this.summaryLabel = typeof config.summaryLabel === 'function' ? config.summaryLabel : DEFAULTS.summaryLabel;
-    this.searchable = Boolean(config.searchable);
-    this.disabled = config.disabled ?? element.hasAttribute('data-disabled');
-    this.error = config.error ?? element.hasAttribute('data-error');
-    this.name = config.name || element.getAttribute('data-name') || '';
-    this.isOpen = false;
-    this.id = element.id || `isu-multi-select-${++multiSelectId}`;
-    this.popoverId = `${this.id}-panel`;
-    this.checkboxByValue = new Map();
-
-    this.element.classList.add('isu-multi-select');
-    if (element.hasAttribute('data-isu-filter-select')) this.element.classList.add('isu-filter-select');
-    this.element.id = this.id;
+    this.config = config;
+    this.nativeSelect = this.resolveNativeSelect(resolved, config);
+    this.element = this.nativeSelect ? wrapNativeSelect(this.nativeSelect) : resolved;
+    this.bindDocumentHandlers();
+    this.initialiseState();
     this.render();
     this.bindEvents();
-    this.syncFromNativeSelect(false);
+    this.applyInitialValue();
+  }
+
+  resolveNativeSelect(resolved, config) {
+    if (config.nativeSelect instanceof HTMLSelectElement) return config.nativeSelect;
+    if (typeof config.nativeSelect === 'string' && config.nativeSelect) {
+      try { return document.querySelector(config.nativeSelect); } catch (_) { return null; }
+    }
+    if (resolved instanceof HTMLSelectElement) return resolved;
+    const nested = resolved.querySelector?.('select[multiple]');
+    return nested instanceof HTMLSelectElement ? nested : null;
+  }
+
+  bindDocumentHandlers() {
+    this.handleDocumentPointerDown = (event) => {
+      if (!this.element.contains(event.target)) this.close(false);
+    };
+    this.handleDocumentKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.close(true);
+      }
+    };
+  }
+
+  initialiseState() {
+    const nativeOptions = this.nativeSelect
+      ? Array.from(this.nativeSelect.options).map((option) => ({
+        value: option.value,
+        label: option.textContent,
+        disabled: option.disabled,
+      }))
+      : [];
+    this.options = normaliseOptions(
+      this.config.options || parseJsonAttribute(this.element, 'data-options', nativeOptions)
+    );
+    this.placeholder = this.config.placeholder
+      || this.element.getAttribute('data-placeholder')
+      || DEFAULTS.placeholder;
+    this.summaryLabel = typeof this.config.summaryLabel === 'function'
+      ? this.config.summaryLabel
+      : DEFAULTS.summaryLabel;
+    this.selectAllLabel = this.config.selectAllLabel || DEFAULTS.selectAllLabel;
+    this.clearLabel = this.config.clearLabel || DEFAULTS.clearLabel;
+    this.searchable = Boolean(this.config.searchable);
+    this.showBadges = Boolean(this.config.showBadges);
+    this.disabled = this.config.disabled
+      ?? this.element.hasAttribute('data-disabled')
+      ?? this.nativeSelect?.disabled
+      ?? false;
+    this.error = this.config.error ?? this.element.hasAttribute('data-error');
+    this.name = this.config.name || this.element.getAttribute('data-name') || this.nativeSelect?.name || '';
+    this.selectedValues = new Set();
+    this.isOpen = false;
+    this.syncing = false;
+    this.id = this.element.id || `isu-multi-select-${++multiSelectId}`;
+    this.popoverId = `${this.id}-panel`;
+    this.checkboxByValue = new Map();
+    this.optionRows = [];
+  }
+
+  applyInitialValue() {
+    const configured = this.config.selectedValues ?? this.config.defaultSelectedValues
+      ?? parseJsonAttribute(this.element, 'data-selected-values', null);
+    if (configured != null) {
+      this.setValue(configured, false);
+      return;
+    }
+    if (this.nativeSelect) {
+      this.syncFromNativeSelect(false);
+      return;
+    }
+    this.selectedValues = new Set();
     this.renderValue();
   }
 
-  resolveNativeSelect(source) {
-    if (source instanceof HTMLSelectElement) return source;
-    if (typeof source === 'string' && source) {
-      try { return document.querySelector(source); } catch (_) { return null; }
+  render() {
+    Array.from(this.element.children).forEach((child) => {
+      if (child !== this.nativeSelect) child.remove();
+    });
+    this.element.classList.add('isu-multi-select');
+    if (this.element.hasAttribute('data-isu-filter-select') || this.nativeSelect?.hasAttribute('data-isu-filter-select') || this.config.filter) {
+      this.element.classList.add('isu-filter-select');
     }
-    return null;
+    if (!this.element.id) this.element.id = this.id;
+    this.prepareNativeSelect();
+    this.trigger = this.createTrigger();
+    this.panel = this.createPanel();
+    this.statusEl = document.createElement('span');
+    this.statusEl.className = 'isu-multi-select-status isu-sr-only';
+    this.statusEl.setAttribute('aria-live', 'polite');
+    this.badgesEl = document.createElement('div');
+    this.badgesEl.className = 'isu-multi-select-badges';
+    this.badgesEl.hidden = !this.showBadges;
+    this.element.append(this.trigger, this.panel, this.statusEl, this.badgesEl);
+    this.setDisabled(this.disabled);
+    this.setError(this.error);
   }
 
-  render() {
-    this.element.replaceChildren();
-    this.trigger = document.createElement('button');
-    this.trigger.type = 'button';
-    this.trigger.className = 'isu-multi-select-trigger isu-button-secondary';
-    this.trigger.setAttribute('aria-haspopup', 'listbox');
-    this.trigger.setAttribute('aria-expanded', 'false');
-    this.trigger.setAttribute('aria-controls', this.popoverId);
-    this.trigger.setAttribute('aria-label', this.element.getAttribute('aria-label') || DEFAULTS.openLabel);
-    this.trigger.disabled = this.disabled;
+  prepareNativeSelect() {
+    if (!this.nativeSelect) return;
+    this.nativeSelect.classList.add('isu-multi-select-native');
+    this.nativeSelect.setAttribute('aria-hidden', 'true');
+    this.nativeSelect.tabIndex = -1;
+    this.nativeSelect.multiple = true;
+  }
 
+  createTrigger() {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'isu-multi-select-trigger isu-button-secondary';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', this.popoverId);
+    trigger.setAttribute('aria-label', this.element.getAttribute('aria-label') || this.nativeSelect?.getAttribute('aria-label') || DEFAULTS.openLabel);
     this.valueLabel = document.createElement('span');
-    this.valueLabel.className = 'isu-multi-select-value';
-    this.trigger.appendChild(this.valueLabel);
-    this.trigger.appendChild(createIcon());
+    this.valueLabel.className = 'isu-multi-select-summary isu-multi-select-value';
+    trigger.append(this.valueLabel, createIcon());
+    return trigger;
+  }
 
-    this.panel = document.createElement('div');
-    this.panel.id = this.popoverId;
-    this.panel.className = 'isu-multi-select-panel';
-    this.panel.setAttribute('role', 'listbox');
-    this.panel.setAttribute('aria-multiselectable', 'true');
-    this.panel.hidden = true;
-
+  createPanel() {
+    const panel = document.createElement('div');
+    panel.id = this.popoverId;
+    panel.className = 'isu-multi-select-panel';
+    panel.setAttribute('role', 'listbox');
+    panel.setAttribute('aria-multiselectable', 'true');
+    panel.hidden = true;
     if (this.searchable) {
       this.searchInput = document.createElement('input');
       this.searchInput.type = 'search';
       this.searchInput.className = 'isu-multi-select-search isu-input';
       this.searchInput.placeholder = 'Ara...';
       this.searchInput.setAttribute('aria-label', 'Seçeneklerde ara');
-      this.panel.appendChild(this.searchInput);
+      panel.appendChild(this.searchInput);
     }
-
+    this.selectAllRow = this.createSelectAllRow();
+    panel.appendChild(this.selectAllRow);
     this.optionsEl = document.createElement('div');
     this.optionsEl.className = 'isu-multi-select-options';
-    this.panel.appendChild(this.optionsEl);
-    this.optionRows = [];
+    panel.appendChild(this.optionsEl);
     this.options.forEach((option) => this.renderOption(option));
-
     const actions = document.createElement('div');
     actions.className = 'isu-multi-select-actions';
-    this.selectAllButton = this.createActionButton(DEFAULTS.selectAllLabel);
-    this.clearButton = this.createActionButton(DEFAULTS.clearLabel);
-    actions.append(this.selectAllButton, this.clearButton);
-    this.panel.appendChild(actions);
+    this.clearButton = this.createActionButton(this.clearLabel);
+    actions.appendChild(this.clearButton);
+    panel.appendChild(actions);
+    return panel;
+  }
 
-    this.element.append(this.trigger, this.panel);
-    this.renderHiddenInputs();
-    this.element.classList.toggle('isu-multi-select-error', this.error);
+  createSelectAllRow() {
+    const row = document.createElement('label');
+    row.className = 'isu-multi-select-option isu-multi-select-select-all';
+    this.selectAllCheckbox = document.createElement('input');
+    this.selectAllCheckbox.type = 'checkbox';
+    this.selectAllCheckbox.className = 'isu-checkbox';
+    this.selectAllCheckbox.setAttribute('aria-label', this.selectAllLabel);
+    const label = document.createElement('span');
+    label.className = 'isu-multi-select-option-label';
+    label.textContent = this.selectAllLabel;
+    row.append(this.selectAllCheckbox, label);
+    return row;
   }
 
   createActionButton(label) {
@@ -151,61 +266,80 @@ export class ISUMultiSelect {
     row.className = 'isu-multi-select-option';
     row.dataset.value = option.value;
     row.setAttribute('role', 'option');
-    row.setAttribute('aria-selected', String(this.selectedValues.has(option.value)));
-
+    row.setAttribute('aria-selected', 'false');
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.className = 'isu-checkbox';
     checkbox.value = option.value;
-    checkbox.checked = this.selectedValues.has(option.value);
     checkbox.disabled = this.disabled || option.disabled;
     checkbox.setAttribute('aria-label', option.label);
-    row.append(checkbox);
-
     const label = document.createElement('span');
     label.className = 'isu-multi-select-option-label';
     label.textContent = option.label;
-    row.append(label);
-
-    checkbox.addEventListener('change', () => {
-      this.setOptionValue(option.value, checkbox.checked);
-    });
+    row.append(checkbox, label);
+    checkbox.addEventListener('change', () => this.setOptionValue(option.value, checkbox.checked));
     this.checkboxByValue.set(option.value, checkbox);
-    this.optionRows.push({ option, row });
+    this.optionRows.push({ option, row, checkbox });
     this.optionsEl.appendChild(row);
   }
 
   bindEvents() {
     this.trigger.addEventListener('click', () => this.toggle());
-    this.selectAllButton.addEventListener('click', () => this.selectAll());
+    this.trigger.addEventListener('keydown', (event) => this.handleTriggerKeyDown(event));
+    this.selectAllCheckbox.addEventListener('change', () => {
+      if (this.selectAllCheckbox.checked) this.selectAll();
+      else this.clear();
+    });
     this.clearButton.addEventListener('click', () => this.clear());
     this.searchInput?.addEventListener('input', () => this.filterOptions(this.searchInput.value));
-    this.panel.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        this.close(true);
-      }
-    });
-    document.addEventListener('click', (event) => {
-      if (this.isOpen && !this.element.contains(event.target)) this.close(false);
-    });
+    this.panel.addEventListener('keydown', (event) => this.handlePanelKeyDown(event));
     this.nativeSelect?.addEventListener('change', () => this.syncFromNativeSelect(true));
+  }
+
+  handleTriggerKeyDown(event) {
+    if (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.open();
+    }
+  }
+
+  handlePanelKeyDown(event) {
+    const checkboxes = this.getFocusableCheckboxes();
+    const index = checkboxes.indexOf(document.activeElement);
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      checkboxes[Math.min(index + 1, checkboxes.length - 1)]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      checkboxes[Math.max(index - 1, 0)]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      checkboxes[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      checkboxes[checkboxes.length - 1]?.focus();
+    }
+  }
+
+  getFocusableCheckboxes() {
+    return [this.selectAllCheckbox, ...this.optionRows.map(({ checkbox }) => checkbox)]
+      .filter((checkbox) => checkbox && !checkbox.disabled && !checkbox.closest('[hidden]'));
   }
 
   filterOptions(query) {
     const needle = String(query).toLocaleLowerCase();
     this.optionRows.forEach(({ option, row }) => {
-      row.hidden = needle && !option.label.toLocaleLowerCase().includes(needle);
+      row.hidden = Boolean(needle) && !option.label.toLocaleLowerCase().includes(needle);
     });
   }
 
   setOptionValue(value, selected, emit = true) {
     const option = this.options.find((item) => item.value === String(value));
-    if (!option || option.disabled) return;
+    if (!option || option.disabled || this.disabled) return;
     if (selected) this.selectedValues.add(option.value);
     else this.selectedValues.delete(option.value);
     this.renderValue();
-    this.syncNativeSelect();
+    this.syncNativeSelect(emit);
     this.renderHiddenInputs();
     if (emit) this.emitChange();
   }
@@ -213,14 +347,39 @@ export class ISUMultiSelect {
   renderValue() {
     const values = this.getValue();
     if (!values.length) this.valueLabel.textContent = this.placeholder;
-    else if (values.length === 1) this.valueLabel.textContent = this.options.find((option) => option.value === values[0])?.label || values[0];
-    else this.valueLabel.textContent = this.summaryLabel(values.length);
+    else if (values.length === 1) {
+      this.valueLabel.textContent = this.options.find((option) => option.value === values[0])?.label || values[0];
+    } else {
+      this.valueLabel.textContent = this.summaryLabel(values.length);
+    }
     this.checkboxByValue.forEach((checkbox, value) => {
       checkbox.checked = this.selectedValues.has(value);
       checkbox.closest('[role="option"]')?.setAttribute('aria-selected', String(checkbox.checked));
     });
-    this.clearButton.disabled = !values.length;
-    this.selectAllButton.disabled = !this.options.some((option) => !option.disabled && !this.selectedValues.has(option.value));
+    const enabled = this.options.filter((option) => !option.disabled);
+    const selectedEnabled = enabled.filter((option) => this.selectedValues.has(option.value));
+    this.selectAllCheckbox.checked = enabled.length > 0 && selectedEnabled.length === enabled.length;
+    this.selectAllCheckbox.indeterminate = selectedEnabled.length > 0 && selectedEnabled.length < enabled.length;
+    this.clearButton.disabled = this.disabled || !values.length;
+    this.statusEl.textContent = values.length
+      ? this.summaryLabel(values.length)
+      : this.placeholder;
+    this.renderBadges(values);
+  }
+
+  renderBadges(values) {
+    this.badgesEl.replaceChildren();
+    if (!this.showBadges || !values.length) {
+      this.badgesEl.hidden = true;
+      return;
+    }
+    this.badgesEl.hidden = false;
+    values.forEach((value) => {
+      const badge = document.createElement('span');
+      badge.className = 'isu-badge isu-badge-secondary isu-multi-select-badge';
+      badge.textContent = this.options.find((option) => option.value === value)?.label || value;
+      this.badgesEl.appendChild(badge);
+    });
   }
 
   renderHiddenInputs() {
@@ -236,15 +395,19 @@ export class ISUMultiSelect {
     });
   }
 
-  syncNativeSelect(emit = false) {
-    if (!this.nativeSelect) return;
+  syncNativeSelect(emitNative = true) {
+    if (!this.nativeSelect || this.syncing) return;
+    this.syncing = true;
     const next = new Set(this.getValue());
-    Array.from(this.nativeSelect.options).forEach((option) => { option.selected = next.has(option.value); });
-    if (emit) this.nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    Array.from(this.nativeSelect.options).forEach((option) => {
+      option.selected = next.has(option.value);
+    });
+    if (emitNative) this.nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    this.syncing = false;
   }
 
   syncFromNativeSelect(emit) {
-    if (!this.nativeSelect) return;
+    if (!this.nativeSelect || this.syncing) return;
     this.selectedValues = new Set(Array.from(this.nativeSelect.selectedOptions).map((option) => option.value));
     this.renderValue();
     this.renderHiddenInputs();
@@ -258,12 +421,36 @@ export class ISUMultiSelect {
     }));
   }
 
+  setDisabled(disabled) {
+    this.disabled = Boolean(disabled);
+    this.element.classList.toggle('is-disabled', this.disabled);
+    this.trigger.disabled = this.disabled;
+    this.selectAllCheckbox.disabled = this.disabled;
+    this.clearButton.disabled = this.disabled || !this.getValue().length;
+    this.checkboxByValue.forEach((checkbox, value) => {
+      const option = this.options.find((item) => item.value === value);
+      checkbox.disabled = this.disabled || Boolean(option?.disabled);
+    });
+    if (this.disabled) this.close(false);
+  }
+
+  setError(error) {
+    this.error = Boolean(error);
+    this.element.classList.toggle('is-error', this.error);
+    this.element.classList.toggle('isu-multi-select-error', this.error);
+  }
+
   open() {
     if (this.disabled || this.isOpen) return;
     this.isOpen = true;
     this.panel.hidden = false;
+    this.element.classList.add('is-open');
     this.trigger.setAttribute('aria-expanded', 'true');
-    const focusTarget = this.searchInput || this.optionRows.find(({ option }) => this.selectedValues.has(option.value))?.row.querySelector('input') || this.optionRows.find(({ option }) => !option.disabled)?.row.querySelector('input');
+    document.addEventListener('pointerdown', this.handleDocumentPointerDown);
+    document.addEventListener('keydown', this.handleDocumentKeyDown);
+    const selected = this.optionRows.find(({ option }) => this.selectedValues.has(option.value));
+    const firstEnabled = this.optionRows.find(({ option }) => !option.disabled);
+    const focusTarget = this.searchInput || selected?.checkbox || firstEnabled?.checkbox || this.selectAllCheckbox;
     focusTarget?.focus();
   }
 
@@ -271,27 +458,49 @@ export class ISUMultiSelect {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.panel.hidden = true;
+    this.element.classList.remove('is-open');
     this.trigger.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
+    document.removeEventListener('keydown', this.handleDocumentKeyDown);
     if (returnFocus) this.trigger.focus();
   }
 
-  toggle() { this.isOpen ? this.close(false) : this.open(); }
+  toggle() {
+    if (this.isOpen) this.close(false);
+    else this.open();
+  }
 
-  getValue() { return this.options.filter((option) => this.selectedValues.has(option.value)).map((option) => option.value); }
+  getValue() {
+    return this.options
+      .filter((option) => this.selectedValues.has(option.value))
+      .map((option) => option.value);
+  }
 
   setValue(values, emit = true) {
     const allowed = new Set(uniqueValues(values));
-    this.selectedValues = new Set(this.options.filter((option) => allowed.has(option.value)).map((option) => option.value));
+    this.selectedValues = new Set(
+      this.options.filter((option) => allowed.has(option.value) && !option.disabled).map((option) => option.value)
+    );
     this.renderValue();
-    this.syncNativeSelect();
+    this.syncNativeSelect(emit);
     this.renderHiddenInputs();
     if (emit) this.emitChange();
     return this;
   }
 
-  clear() { return this.setValue([]); }
+  clear() {
+    return this.setValue([]);
+  }
 
-  selectAll() { return this.setValue(this.options.filter((option) => !option.disabled).map((option) => option.value)); }
+  selectAll() {
+    return this.setValue(this.options.filter((option) => !option.disabled).map((option) => option.value));
+  }
+
+  destroy() {
+    this.close(false);
+    document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
+    document.removeEventListener('keydown', this.handleDocumentKeyDown);
+  }
 }
 
 export function createMultiSelect(element, options) {
@@ -303,4 +512,3 @@ export class ISUFilterSelect extends ISUMultiSelect {}
 export function createFilterSelect(element, options) {
   return new ISUFilterSelect(element, options);
 }
-

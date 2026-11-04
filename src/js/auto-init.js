@@ -233,18 +233,22 @@ function initSwitches(root) {
 }
 
 function initMultiSelects(root) {
-  const els = root.querySelectorAll('[data-isu-multi-select], [data-isu-filter-select], .isu-multi-select[data-options], .isu-filter-select[data-options]');
+  const els = root.querySelectorAll(
+    'select[data-isu-multi-select], select[data-isu-filter-select], [data-isu-multi-select]:not(select), [data-isu-filter-select]:not(select), .isu-multi-select[data-options], .isu-filter-select[data-options]'
+  );
   els.forEach((el) => {
     if (isInit(el)) return;
-    const options = parseJsonAttribute(el, 'data-options', []);
-    const selectedValues = parseJsonAttribute(el, 'data-selected-values', []);
+    if (el.tagName === 'SELECT' && el.parentElement?.classList.contains('isu-multi-select') && isInit(el.parentElement)) return;
+    const options = parseJsonAttribute(el, 'data-options', undefined);
+    const selectedValues = parseJsonAttribute(el, 'data-selected-values', undefined);
     const instance = createMultiSelect(el, {
       options,
       selectedValues,
       searchable: boolAttr(el, 'data-searchable', false),
     });
-    el._isuMultiSelect = instance;
-    markInit(el);
+    instance.element._isuMultiSelect = instance;
+    markInit(instance.element);
+    if (el !== instance.element) markInit(el);
   });
 }
 

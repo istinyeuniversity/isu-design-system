@@ -1,6 +1,6 @@
 {
   "name": "isu-design-system",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "type": "module",
   "description": "Official design system for Istinye University - Tailwind CSS based components and styles",
   "main": "dist/isu.js",
@@ -35,8 +35,8 @@
   "scripts": {
     "tokens": "node build-tokens.js",
     "build:css": "npx tailwindcss -i ./src/css/isu.css -o ./dist/isu.css --minify",
-    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v2.7.0 | MIT */\"",
-    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v2.7.0 | MIT */\"",
+    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v2.7.1 | MIT */\"",
+    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v2.7.1 | MIT */\"",
     "build:react": "tsc -p tsconfig.react.json",
     "build": "npm run tokens && npm run build:css && npm run build:js && npm run build:esm && npm run build:react",
     "dev": "npm run tokens && npx tailwindcss -i ./src/css/isu.css -o ./dist/isu.css --watch",

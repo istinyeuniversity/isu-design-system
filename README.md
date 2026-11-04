@@ -239,11 +239,59 @@ All data attributes go on the elements shown. If new markup is inserted after pa
 
 #### Multi Select / Filter Select
 
-`isu-multi-select` replaces a native multiple select with an accessible checkbox panel. `data-isu-filter-select` and `ISUFilterSelect` are equivalent filter-oriented aliases. The component can be initialized declaratively or through the vanilla JavaScript API. It uses `data-options` and `data-selected-values` JSON attributes and emits a bubbling `change` event whose `event.detail.values` contains the selected values.
+`ISUMultiSelect` / `ISUFilterSelect` replaces a native `<select multiple>` with an accessible checkbox popover. Closed-state summary:
+
+- no selection → `placeholder` (e.g. “Tüm Durumlar”)
+- one selection → that option’s label
+- several selections → `summaryLabel(count)` (e.g. “2 durum seçili”)
+
+The panel, scroll, shadow, spacing, dark mode, disabled and error states live in `dist/isu.css` (`isu-multi-select-*`). Applications should not depend on Tailwind utilities such as `absolute`, `z-50`, `max-h-64`, or `w-64`.
+
+Initial selection comes only from `selectedValues`, `defaultSelectedValues`, `data-selected-values`, or the native select’s current `selected` options. Domain defaults such as leaving “Onaylandı” unselected belong in the application, not in the component.
+
+Native select (recommended for filters):
+
+```html
+<select id="status-filter" multiple>
+  <option value="submitted">Başvuru Alındı</option>
+  <option value="hr_review">İK Sonlandırma Aşamasında</option>
+  <option value="approved">Onaylandı</option>
+</select>
+```
+
+```js
+const filter = new ISU.ISUMultiSelect('#status-filter', {
+  placeholder: 'Tüm Durumlar',
+  summaryLabel: (count) => `${count} durum seçili`,
+  selectAllLabel: 'Tüm Durumlar',
+  clearLabel: 'Temizle'
+});
+
+filter.getValue();
+filter.setValue(['submitted', 'hr_review']);
+filter.clear();
+filter.selectAll();
+```
+
+Option-list host:
+
+```js
+new ISU.ISUMultiSelect(container, {
+  options: [
+    { value: 'submitted', label: 'Başvuru Alındı' },
+    { value: 'hr_review', label: 'İK Sonlandırma Aşamasında' }
+  ],
+  selectedValues: ['submitted'],
+  showBadges: false
+});
+```
+
+Declarative host (`data-isu-multi-select` or `data-isu-filter-select`):
 
 ```html
 <div
   class="isu-multi-select"
+  data-isu-multi-select
   data-options='[
     {"value":"submitted","label":"Başvuru Alındı"},
     {"value":"hr_review","label":"İK Sonlandırma Aşamasında"},
@@ -255,29 +303,7 @@ All data attributes go on the elements shown. If new markup is inserted after pa
 </div>
 ```
 
-Imperative usage:
-
-```js
-const filter = new ISU.ISUMultiSelect(element, {
-  options: [
-    { value: 'submitted', label: 'Başvuru Alındı' },
-    { value: 'approved', label: 'Onaylandı' },
-  ],
-  selectedValues: ['submitted'],
-  placeholder: 'Tüm Durumlar',
-  summaryLabel: (count) => `${count} durum seçili`,
-  searchable: false,
-});
-
-filter.getValue();
-filter.setValue(['submitted', 'approved']);
-filter.clear();
-filter.selectAll();
-
-element.addEventListener('change', (event) => {
-  console.log(event.detail.values);
-});
-```
+The widget emits a bubbling `change` event whose `event.detail.values` is the selected value array. A wrapped native `<select multiple>` stays in sync for form submit. Keyboard: Arrow keys in the panel, Escape closes and returns focus to the trigger, outside pointerdown closes the panel.
 
 For native form compatibility, point `data-native-select` at an existing `<select multiple>` (or pass `nativeSelect` in the constructor). The selected options stay synchronized, so the browser submits them using the normal select behavior. Without a native select, set `data-name`/`name` and the component creates one hidden input per selected value.
 
@@ -333,7 +359,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -678,6 +704,11 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
 - `.isu-input` - Styled input fields with focus states
 - `.isu-textarea` - Multi-line text input
 - `.isu-select` - Styled dropdown select
+- `.isu-multi-select` - Checkbox popover multi-select / filter (`ISUMultiSelect`, `ISUFilterSelect`)
+  - `.isu-multi-select-trigger`, `.isu-multi-select-summary`, `.isu-multi-select-panel` - Trigger and popover
+  - `.isu-multi-select-options`, `.isu-multi-select-option`, `.isu-multi-select-actions` - List and footer
+  - `.isu-multi-select.is-open`, `.isu-multi-select.is-error`, `.isu-multi-select.is-disabled` - States
+  - Native `<select multiple>` sync, select-all checkbox, clear action, Escape / outside click, dark mode
 - `.isu-checkbox`, `.isu-radio` - Form control inputs
 - `.isu-btn-primary`, `.isu-btn-secondary`, `.isu-btn-ghost`, `.isu-btn-outline` - Button variants
 - `.isu-form-group`, `.isu-form-label`, `.isu-form-help`, `.isu-form-error` - Form layout utilities
