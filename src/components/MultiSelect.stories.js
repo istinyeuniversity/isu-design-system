@@ -6,11 +6,11 @@ export default {
 };
 
 const options = [
-  { value: 'submitted', label: 'Başvuru Alındı' },
-  { value: 'hr_review', label: 'İK Sonlandırma Aşamasında' },
-  { value: 'approved', label: 'Onaylandı' },
-  { value: 'closed', label: 'Kapandı' },
-  { value: 'withdrawn', label: 'Aday Geri Çekti' },
+  { value: 'a', label: 'Seçenek A' },
+  { value: 'b', label: 'Seçenek B' },
+  { value: 'c', label: 'Seçenek C' },
+  { value: 'd', label: 'Seçenek D' },
+  { value: 'e', label: 'Seçenek E' },
 ];
 
 function mount(config, theme) {
@@ -20,40 +20,50 @@ function mount(config, theme) {
   if (theme) wrap.setAttribute('data-theme', theme);
   const host = document.createElement('div');
   wrap.appendChild(host);
-  createMultiSelect(host, {
-    options,
-    placeholder: 'Tüm Durumlar',
-    summaryLabel: (count) => `${count} durum seçili`,
-    selectAllLabel: 'Tüm Durumlar',
-    clearLabel: 'Temizle',
-    ...config,
-  });
+  createMultiSelect(host, { options, ...config });
   return wrap;
 }
 
-export const Filter = () => mount({ selectedValues: ['submitted', 'hr_review'] });
+export const Filter = () => mount({ selectedValues: ['a', 'b'] });
 
 export const Empty = () => mount();
 
-export const Disabled = () => mount({ disabled: true, selectedValues: ['submitted'] });
+export const Disabled = () => mount({ disabled: true, selectedValues: ['a'] });
 
 export const ErrorState = () => mount({ error: true });
 
 export const WithBadges = () => mount({
   showBadges: true,
-  selectedValues: ['submitted', 'hr_review'],
+  selectedValues: ['a', 'b'],
 });
 
 export const Searchable = () => mount({ searchable: true });
 
-export const Dark = () => mount({ selectedValues: ['submitted'] }, 'dark');
+export const Dark = () => mount({ selectedValues: ['a'] }, 'dark');
+
+export const ConsumerCopy = () => mount({
+  selectedValues: ['a', 'b'],
+  placeholder: 'Tüm kayıtlar',
+  summaryLabel: (count) => `${count} kayıt seçili`,
+  selectAllLabel: 'Tümünü seç',
+  clearLabel: 'Temizle',
+});
+
+ConsumerCopy.storyName = 'Consumer labels (example)';
+ConsumerCopy.parameters = {
+  docs: {
+    description: {
+      story: 'Placeholder, summary, and action labels are application copy. The design system only supplies generic defaults (Seçiniz, N seçenek seçili, Tümünü seç, Temizle).',
+    },
+  },
+};
 
 export const NativeSelect = () => {
   const wrap = document.createElement('div');
   wrap.style.maxWidth = '24rem';
   wrap.style.padding = '1rem';
   const select = document.createElement('select');
-  select.id = 'status-filter';
+  select.id = 'multi-select-demo';
   select.multiple = true;
   options.forEach((option) => {
     const el = document.createElement('option');
@@ -63,12 +73,7 @@ export const NativeSelect = () => {
   });
   wrap.appendChild(select);
   requestAnimationFrame(() => {
-    new ISUMultiSelect('#status-filter', {
-      placeholder: 'Tüm Durumlar',
-      summaryLabel: (count) => `${count} durum seçili`,
-      selectAllLabel: 'Tüm Durumlar',
-      clearLabel: 'Temizle',
-    });
+    new ISUMultiSelect('#multi-select-demo');
   });
   return wrap;
 };

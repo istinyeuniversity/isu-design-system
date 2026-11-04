@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ISUMultiSelect } from './MultiSelect.js';
 
 const options = [
-  { value: 'submitted', label: 'Başvuru Alındı' },
-  { value: 'hr_review', label: 'İK Sonlandırma Aşamasında' },
-  { value: 'approved', label: 'Onaylandı' },
+  { value: 'a', label: 'Seçenek A' },
+  { value: 'b', label: 'Seçenek B' },
+  { value: 'c', label: 'Seçenek C' },
 ];
 
 function setup(config = {}) {
@@ -16,12 +16,12 @@ function setup(config = {}) {
 
 function nativeSelectFixture() {
   const select = document.createElement('select');
-  select.id = 'status-filter';
+  select.id = 'multi-select-demo';
   select.multiple = true;
   select.innerHTML = [
-    '<option value="submitted">Başvuru Alındı</option>',
-    '<option value="hr_review">İK Sonlandırma Aşamasında</option>',
-    '<option value="approved">Onaylandı</option>',
+    '<option value="a">Seçenek A</option>',
+    '<option value="b">Seçenek B</option>',
+    '<option value="c">Seçenek C</option>',
   ].join('');
   document.body.appendChild(select);
   return select;
@@ -32,16 +32,23 @@ afterEach(() => {
 });
 
 describe('ISUMultiSelect', () => {
-  it('summarises zero, one and multiple selected values', () => {
+  it('uses generic chrome defaults and opaque option values', () => {
+    const { instance } = setup();
+    expect(instance.valueLabel.textContent).toBe('Seçiniz');
+    instance.setValue(['a']);
+    expect(instance.valueLabel.textContent).toBe('Seçenek A');
+    instance.setValue(['a', 'c']);
+    expect(instance.valueLabel.textContent).toBe('2 seçenek seçili');
+  });
+
+  it('lets the consumer override chrome copy', () => {
     const { instance } = setup({
-      placeholder: 'Tüm Durumlar',
-      summaryLabel: (count) => `${count} durum seçili`,
+      placeholder: 'Hepsi',
+      summaryLabel: (count) => `${count} kayıt seçili`,
     });
-    expect(instance.valueLabel.textContent).toBe('Tüm Durumlar');
-    instance.setValue(['submitted']);
-    expect(instance.valueLabel.textContent).toBe('Başvuru Alındı');
-    instance.setValue(['submitted', 'approved']);
-    expect(instance.valueLabel.textContent).toBe('2 durum seçili');
+    expect(instance.valueLabel.textContent).toBe('Hepsi');
+    instance.setValue(['a', 'c']);
+    expect(instance.valueLabel.textContent).toBe('2 kayıt seçili');
   });
 
   it('supports select all, clear and change details', () => {
@@ -49,7 +56,7 @@ describe('ISUMultiSelect', () => {
     const change = vi.fn();
     host.addEventListener('change', change);
     instance.selectAll();
-    expect(instance.getValue()).toEqual(['submitted', 'hr_review', 'approved']);
+    expect(instance.getValue()).toEqual(['a', 'b', 'c']);
     instance.clear();
     expect(instance.getValue()).toEqual([]);
     expect(change.mock.calls.at(-1)[0].detail.values).toEqual([]);
@@ -83,25 +90,20 @@ describe('ISUMultiSelect', () => {
     instance.open();
     instance.selectAllCheckbox.focus();
     instance.panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    expect(document.activeElement).toBe(instance.checkboxByValue.get('submitted'));
+    expect(document.activeElement).toBe(instance.checkboxByValue.get('a'));
   });
 
   it('keeps a native multiple select in sync for form submission', () => {
     const select = nativeSelectFixture();
     select.options[0].selected = true;
-    const instance = new ISUMultiSelect('#status-filter', {
-      placeholder: 'Tüm Durumlar',
-      summaryLabel: (count) => `${count} durum seçili`,
-      selectAllLabel: 'Tüm Durumlar',
-      clearLabel: 'Temizle',
-    });
-    expect(instance.getValue()).toEqual(['submitted']);
-    instance.setValue(['approved']);
-    expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['approved']);
+    const instance = new ISUMultiSelect('#multi-select-demo');
+    expect(instance.getValue()).toEqual(['a']);
+    instance.setValue(['c']);
+    expect(Array.from(select.selectedOptions).map((option) => option.value)).toEqual(['c']);
     instance.clear();
     expect(instance.getValue()).toEqual([]);
     instance.selectAll();
-    expect(instance.getValue()).toEqual(['submitted', 'hr_review', 'approved']);
+    expect(instance.getValue()).toEqual(['a', 'b', 'c']);
   });
 
   it('does not bake in business-rule defaults', () => {
@@ -110,8 +112,8 @@ describe('ISUMultiSelect', () => {
   });
 
   it('uses defaultSelectedValues only when provided', () => {
-    const { instance } = setup({ defaultSelectedValues: ['hr_review'] });
-    expect(instance.getValue()).toEqual(['hr_review']);
+    const { instance } = setup({ defaultSelectedValues: ['b'] });
+    expect(instance.getValue()).toEqual(['b']);
   });
 
   it('applies disabled and error states', () => {
@@ -127,12 +129,12 @@ describe('ISUMultiSelect', () => {
     const select = nativeSelectFixture();
     const instance = new ISUMultiSelect(select);
     const extra = document.createElement('option');
-    extra.value = 'closed';
-    extra.textContent = 'Kapandı';
+    extra.value = 'd';
+    extra.textContent = 'Seçenek D';
     extra.selected = true;
     select.appendChild(extra);
     instance.refreshFromNative();
-    expect(instance.getValue()).toContain('closed');
+    expect(instance.getValue()).toContain('d');
   });
 
   it('lets two instances coexist without sharing open state', () => {

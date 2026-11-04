@@ -239,38 +239,55 @@ All data attributes go on the elements shown. If new markup is inserted after pa
 
 #### Multi Select / Filter Select
 
-`ISUMultiSelect` / `ISUFilterSelect` replaces a native `<select multiple>` with an accessible checkbox popover. Closed-state summary:
+`ISUMultiSelect` / `ISUFilterSelect` replaces a native `<select multiple>` with an accessible checkbox popover.
 
-- no selection → `placeholder` (e.g. “Tüm Durumlar”)
+The component does not own option lists, value codes, or domain copy. Pass `options` (or a native `<select>`) from the application. Values are opaque strings; the widget never interprets codes.
+
+Built-in UI chrome (overridable via constructor options or `data-*`):
+
+- `placeholder` → `Seçiniz`
+- `summaryLabel` → `(count) => \`${count} seçenek seçili\``
+- `selectAllLabel` → `Tümünü seç`
+- `clearLabel` → `Temizle`
+
+Closed-state summary:
+
+- no selection → `placeholder`
 - one selection → that option’s label
-- several selections → `summaryLabel(count)` (e.g. “2 durum seçili”)
+- several selections → `summaryLabel(count)`
 
 The panel, scroll, shadow, spacing, dark mode, disabled and error states live in `dist/isu.css` (`isu-multi-select-*`). Applications should not depend on Tailwind utilities such as `absolute`, `z-50`, `max-h-64`, or `w-64`.
 
-Initial selection comes only from `selectedValues`, `defaultSelectedValues`, `data-selected-values`, or the native select’s current `selected` options. Domain defaults such as leaving “Onaylandı” unselected belong in the application, not in the component.
+Initial selection comes only from `selectedValues`, `defaultSelectedValues`, `data-selected-values`, or the native select’s current `selected` options. Which options start selected is an application rule.
 
 Native select (recommended for filters):
 
 ```html
-<select id="status-filter" multiple>
-  <option value="submitted">Başvuru Alındı</option>
-  <option value="hr_review">İK Sonlandırma Aşamasında</option>
-  <option value="approved">Onaylandı</option>
+<select id="filter" multiple>
+  <option value="a">Seçenek A</option>
+  <option value="b">Seçenek B</option>
+  <option value="c">Seçenek C</option>
 </select>
 ```
 
 ```js
-const filter = new ISU.ISUMultiSelect('#status-filter', {
-  placeholder: 'Tüm Durumlar',
-  summaryLabel: (count) => `${count} durum seçili`,
-  selectAllLabel: 'Tüm Durumlar',
-  clearLabel: 'Temizle'
-});
+const filter = new ISU.ISUMultiSelect('#filter');
 
 filter.getValue();
-filter.setValue(['submitted', 'hr_review']);
+filter.setValue(['a', 'b']);
 filter.clear();
 filter.selectAll();
+```
+
+Override chrome and supply application options:
+
+```js
+new ISU.ISUMultiSelect('#filter', {
+  placeholder: 'Tüm kayıtlar',
+  summaryLabel: (count) => `${count} kayıt seçili`,
+  selectAllLabel: 'Tümünü seç',
+  clearLabel: 'Temizle'
+});
 ```
 
 Option-list host:
@@ -278,10 +295,10 @@ Option-list host:
 ```js
 new ISU.ISUMultiSelect(container, {
   options: [
-    { value: 'submitted', label: 'Başvuru Alındı' },
-    { value: 'hr_review', label: 'İK Sonlandırma Aşamasında' }
+    { value: 'a', label: 'Seçenek A' },
+    { value: 'b', label: 'Seçenek B' }
   ],
-  selectedValues: ['submitted'],
+  selectedValues: ['a'],
   showBadges: false
 });
 ```
@@ -293,13 +310,13 @@ Declarative host (`data-isu-multi-select` or `data-isu-filter-select`):
   class="isu-multi-select"
   data-isu-multi-select
   data-options='[
-    {"value":"submitted","label":"Başvuru Alındı"},
-    {"value":"hr_review","label":"İK Sonlandırma Aşamasında"},
-    {"value":"approved","label":"Onaylandı"}
+    {"value":"a","label":"Seçenek A"},
+    {"value":"b","label":"Seçenek B"},
+    {"value":"c","label":"Seçenek C"}
   ]'
-  data-selected-values='["submitted","hr_review"]'
-  data-placeholder="Tüm Durumlar"
-  data-name="status">
+  data-selected-values='["a","b"]'
+  data-placeholder="Seçiniz"
+  data-name="filter">
 </div>
 ```
 

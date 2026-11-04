@@ -1,7 +1,8 @@
 let multiSelectId = 0;
 
+/** UI chrome only. Option values, labels, and initial selection come from the consumer. */
 const DEFAULTS = {
-  placeholder: 'Tüm Seçenekler',
+  placeholder: 'Seçiniz',
   summaryLabel: (count) => `${count} seçenek seçili`,
   selectAllLabel: 'Tümünü seç',
   clearLabel: 'Temizle',
@@ -75,6 +76,7 @@ function createIcon() {
 /**
  * Framework-free multi-select filter with a checkbox popover.
  * Accepts a host element, a native `<select multiple>`, or a CSS selector.
+ * Option values are opaque strings; this component does not interpret domain codes.
  */
 export class ISUMultiSelect {
   constructor(target, config = {}) {

@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 ### Improvements
 
 * complete **ISUMultiSelect** / **ISUFilterSelect** for production filters: native `<select multiple>` or CSS selector as the constructor target, checkbox “Tümünü seç”, Temizle action, closed-state summary, `is-open` / `is-error` / `is-disabled`, optional `isu-badge` chips, live region, Escape / outside pointerdown / arrow-key focus, and panel CSS in `dist/isu.css` so apps do not need Tailwind utilities (`absolute`, `z-50`, `max-h-64`, `w-64`)
-* keep initial selection limited to `selectedValues` / `defaultSelectedValues` / native selected options — no hardcoded status defaults
+* treat option values as opaque consumer-supplied strings; the design system does not ship domain codes or labels. Built-in chrome is generic (`Seçiniz`, `N seçenek seçili`, `Tümünü seç`, `Temizle`) and overridable. Initial selection comes only from `selectedValues` / `defaultSelectedValues` / native selected options
 
 ## [2.7.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.6.0...v2.7.0) (2026-11-04)
 
