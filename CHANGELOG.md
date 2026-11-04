@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.7.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.6.0...v2.7.0) (2026-11-04)
+
+### Features
+
+* add reusable **MultiSelect** filter (`createMultiSelect` / `ISUMultiSelect`) with checkbox popover, search, select-all/clear actions, hidden-input form values, `data-isu-multi-select` auto-init, and `isu-multi-select-*` CSS namespace
+
 ## [2.6.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.5.0...v2.6.0) (2026-10-08)
 
 ### Features
