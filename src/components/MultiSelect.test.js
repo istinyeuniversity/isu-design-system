@@ -123,6 +123,18 @@ describe('ISUMultiSelect', () => {
     expect(instance.isOpen).toBe(false);
   });
 
+  it('rebuilds options after the native select list changes', () => {
+    const select = nativeSelectFixture();
+    const instance = new ISUMultiSelect(select);
+    const extra = document.createElement('option');
+    extra.value = 'closed';
+    extra.textContent = 'Kapandı';
+    extra.selected = true;
+    select.appendChild(extra);
+    instance.refreshFromNative();
+    expect(instance.getValue()).toContain('closed');
+  });
+
   it('lets two instances coexist without sharing open state', () => {
     const first = setup();
     const second = setup();

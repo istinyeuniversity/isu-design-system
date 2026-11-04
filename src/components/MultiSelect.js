@@ -21,7 +21,7 @@ function parseJsonAttribute(element, name, fallback) {
 
 function normaliseOptions(options) {
   return (Array.isArray(options) ? options : [])
-    .filter((option) => option && option.value != null)
+    .filter((option) => option && option.value != null && String(option.value) !== '')
     .map((option) => ({
       value: String(option.value),
       label: option.label == null ? String(option.value) : String(option.label),
@@ -494,6 +494,22 @@ export class ISUMultiSelect {
 
   selectAll() {
     return this.setValue(this.options.filter((option) => !option.disabled).map((option) => option.value));
+  }
+
+  refreshFromNative() {
+    if (!this.nativeSelect) return this;
+    this.options = normaliseOptions(Array.from(this.nativeSelect.options).map((option) => ({
+      value: option.value,
+      label: option.textContent,
+      disabled: option.disabled,
+    })));
+    this.checkboxByValue.clear();
+    this.optionRows = [];
+    this.optionsEl.replaceChildren();
+    this.options.forEach((option) => this.renderOption(option));
+    this.syncFromNativeSelect(false);
+    this.setDisabled(this.disabled);
+    return this;
   }
 
   destroy() {
