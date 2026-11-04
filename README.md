@@ -237,7 +237,54 @@ All data attributes go on the elements shown. If new markup is inserted after pa
 </div>
 ```
 
+#### Multi Select / Filter Select
+
+`isu-multi-select` replaces a native multiple select with an accessible checkbox panel. `data-isu-filter-select` and `ISUFilterSelect` are equivalent filter-oriented aliases. The component can be initialized declaratively or through the vanilla JavaScript API. It uses `data-options` and `data-selected-values` JSON attributes and emits a bubbling `change` event whose `event.detail.values` contains the selected values.
+
+```html
+<div
+  class="isu-multi-select"
+  data-options='[
+    {"value":"submitted","label":"Başvuru Alındı"},
+    {"value":"hr_review","label":"İK Sonlandırma Aşamasında"},
+    {"value":"approved","label":"Onaylandı"}
+  ]'
+  data-selected-values='["submitted","hr_review"]'
+  data-placeholder="Tüm Durumlar"
+  data-name="status">
+</div>
+```
+
+Imperative usage:
+
+```js
+const filter = new ISU.ISUMultiSelect(element, {
+  options: [
+    { value: 'submitted', label: 'Başvuru Alındı' },
+    { value: 'approved', label: 'Onaylandı' },
+  ],
+  selectedValues: ['submitted'],
+  placeholder: 'Tüm Durumlar',
+  summaryLabel: (count) => `${count} durum seçili`,
+  searchable: false,
+});
+
+filter.getValue();
+filter.setValue(['submitted', 'approved']);
+filter.clear();
+filter.selectAll();
+
+element.addEventListener('change', (event) => {
+  console.log(event.detail.values);
+});
+```
+
+For native form compatibility, point `data-native-select` at an existing `<select multiple>` (or pass `nativeSelect` in the constructor). The selected options stay synchronized, so the browser submits them using the normal select behavior. Without a native select, set `data-name`/`name` and the component creates one hidden input per selected value.
+
+Supported state attributes include `data-disabled`, `data-error`, and `data-searchable="true"`. The trigger exposes `aria-haspopup="listbox"`, `aria-expanded`, and `aria-controls`; the panel uses `role="listbox"` with `aria-multiselectable="true"`. Escape closes the panel and restores trigger focus; clicking outside closes it.
+
 #### Tabs
+
 ```html
 <div data-isu-tabs
      data-orientation="horizontal"        <!-- horizontal | vertical -->

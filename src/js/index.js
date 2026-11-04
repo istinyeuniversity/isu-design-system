@@ -34,6 +34,7 @@ import { createRequirementCheck } from '../components/RequirementCheck.js';
 import { createScoreDisplay } from '../components/ScoreDisplay.js';
 import { createLogo, createLogoLink, createLogoWithText } from '../components/Logo.js';
 import { createSidebar, createSidebarShell } from '../components/Sidebar.js';
+import { ISUMultiSelect, createMultiSelect, ISUFilterSelect, createFilterSelect } from '../components/MultiSelect.js';
 import { initAuto } from './auto-init.js';
 
 const ISU = {
@@ -95,6 +96,10 @@ const ISU = {
   createLogoWithText,
   createSidebar,
   createSidebarShell,
+  ISUMultiSelect,
+  createMultiSelect,
+  ISUFilterSelect,
+  createFilterSelect,
   init: initAuto,
   version: '2.6.0',
 };
@@ -127,6 +132,10 @@ export {
   createSwitch,
   createSidebar,
   createSidebarShell,
+  ISUMultiSelect,
+  createMultiSelect,
+  ISUFilterSelect,
+  createFilterSelect,
   createToggleGroup,
   createImageSlider,
   createDatePicker,

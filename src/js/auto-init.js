@@ -4,6 +4,7 @@ import { createModal, openModal } from '../components/Modal.js';
 import { createTabs } from '../components/Tabs.js';
 import { attachTooltip } from '../components/Tooltip.js';
 import { createSwitch } from '../components/Switch.js';
+import { createMultiSelect } from '../components/MultiSelect.js';
 
 const INIT_FLAG = 'isuInitialized';
 
@@ -25,6 +26,17 @@ function boolAttr(el, name, fallback) {
   if (raw == null || raw === '') return true;
   if (falsy(raw)) return false;
   return truthy(raw) ? true : fallback;
+}
+
+function parseJsonAttribute(el, name, fallback) {
+  const value = el.getAttribute(name);
+  if (!value) return fallback;
+  try {
+    const parsed = JSON.parse(value);
+    return parsed == null ? fallback : parsed;
+  } catch (_) {
+    return fallback;
+  }
 }
 
 function markInit(el) {
@@ -220,12 +232,29 @@ function initSwitches(root) {
   });
 }
 
+function initMultiSelects(root) {
+  const els = root.querySelectorAll('[data-isu-multi-select], [data-isu-filter-select], .isu-multi-select[data-options], .isu-filter-select[data-options]');
+  els.forEach((el) => {
+    if (isInit(el)) return;
+    const options = parseJsonAttribute(el, 'data-options', []);
+    const selectedValues = parseJsonAttribute(el, 'data-selected-values', []);
+    const instance = createMultiSelect(el, {
+      options,
+      selectedValues,
+      searchable: boolAttr(el, 'data-searchable', false),
+    });
+    el._isuMultiSelect = instance;
+    markInit(el);
+  });
+}
+
 export function initAuto(root) {
   const scope = root || (typeof document !== 'undefined' ? document : null);
   if (!scope) return;
   initAccordions(scope);
   initTabs(scope);
   initSwitches(scope);
+  initMultiSelects(scope);
   initTooltips(scope);
   initDrawers(scope);
   initModals(scope);
