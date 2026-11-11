@@ -101,7 +101,7 @@ const ISU = {
   ISUFilterSelect,
   createFilterSelect,
   init: initAuto,
-  version: '2.7.2',
+  version: '2.7.3',
 };
 
 if (typeof window !== 'undefined') {

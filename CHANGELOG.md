@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.7.3](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.2...v2.7.3) (2026-11-11)
+
+### Bug Fixes
+
+* **react:** `isu-design-system/react` no longer re-exports the JSON Forms renderers, so it builds without `@jsonforms/core` / `@jsonforms/react` installed (Vite/Rolldown `MISSING_EXPORT` errors). JSON Forms stays available from `isu-design-system/jsonforms` — if you imported `isuRenderers` / `isuCells` from `isu-design-system/react`, switch to `isu-design-system/jsonforms`
+* **react:** compiled ESM in `dist/react` now uses explicit `.js` extensions in relative imports, so the package loads under Node's ESM resolver (Vitest, Jest ESM, SSR) instead of failing with `ERR_UNSUPPORTED_DIR_IMPORT`; the React layer is now built with `"module": "NodeNext"` so an extensionless import fails the build
+* **react:** test and Storybook files are no longer shipped in `dist/react`
+* add a `default` condition to the `./react` and `./jsonforms` exports
+* export every factory on the `ISU` object as a named ESM export as well — 32 factories (`createButton`, `createCard`, `createTable`, `createPagination`, `createLogo`, …) were previously reachable only through the default export
+
+### Improvements
+
+* CI (`build.yml`, and `publish.yml` before publishing) now runs `npm test`, `npm run lint:pkg` (publint) and `npm run test:pack`, which packs the tarball and imports every public entry with Node to catch packaging regressions
+
 ## [2.7.2](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.1...v2.7.2) (2026-11-04)
 
 ### Improvements
