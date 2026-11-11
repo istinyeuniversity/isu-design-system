@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { FormField, Select, MultiSelect } from './index';
+import { FormField, Select, MultiSelect } from './index.js';
 
 export default {
   title: 'React/Form/Select'

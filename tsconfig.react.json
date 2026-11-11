@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2019",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "jsx": "react-jsx",
     "allowJs": false,
     "strict": true,
@@ -18,9 +18,15 @@
     "resolveJsonModule": true,
     "rootDir": "./src/react",
     "outDir": "./dist/react",
-    "types": ["react", "react-dom", "vitest/globals"]
+    "types": ["react", "react-dom"]
   },
   "include": ["src/react/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/react/**/*.test.ts",
+    "src/react/**/*.test.tsx",
+    "src/react/**/*.stories.ts",
+    "src/react/**/*.stories.tsx"
+  ]
 }
-

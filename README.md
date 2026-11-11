@@ -609,6 +609,8 @@ All React form controls:
 
 The package exposes a small renderer set for [`@jsonforms/react`](https://jsonforms.io) which reuses the ISU form look & feel.
 
+> `@jsonforms/core` and `@jsonforms/react` are optional peer dependencies needed **only** for the `isu-design-system/jsonforms` entry. `isu-design-system/react` does not import them.
+
 ### Importing renderers
 
 ```tsx

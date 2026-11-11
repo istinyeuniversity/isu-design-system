@@ -1,5 +1,5 @@
 import React, { forwardRef } from 'react';
-import type { SelectOption } from './select';
+import type { SelectOption } from './select.js';
 
 export interface MultiSelectProps
   extends Omit<

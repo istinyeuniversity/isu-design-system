@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { JsonForms } from '@jsonforms/react';
 import type { JsonSchema, UISchemaElement } from '@jsonforms/core';
-import { isuRenderers, isuCells } from './index';
+import { isuRenderers, isuCells } from './index.js';
 
 export default {
   title: 'React/JSON Forms/BasicForm'

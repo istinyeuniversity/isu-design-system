@@ -1,3 +1,1 @@
-export * from './components';
-export * from './jsonforms';
-
+export * from './components/index.js';

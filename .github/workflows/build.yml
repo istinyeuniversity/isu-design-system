@@ -18,3 +18,11 @@ jobs:
       - run: npm ci
 
       - run: npm run build
+
+      - run: npm test
+
+      - name: Lint package metadata
+        run: npm run lint:pkg
+
+      - name: Smoke test packed tarball
+        run: npm run test:pack

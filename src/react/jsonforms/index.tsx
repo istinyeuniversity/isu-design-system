@@ -31,8 +31,8 @@ import {
   Select,
   TextArea,
   TextInput
-} from '../components';
-import type { SelectOption } from '../components/select';
+} from '../components/index.js';
+import type { SelectOption } from '../components/select.js';
 
 type StringControlProps = ControlProps;
 

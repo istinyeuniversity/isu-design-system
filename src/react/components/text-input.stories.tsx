@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { TextInput, FormField } from './index';
+import { TextInput, FormField } from './index.js';
 
 export default {
   title: 'React/Form/TextInput'

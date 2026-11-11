@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { DatePicker, FormField } from './index';
+import { DatePicker, FormField } from './index.js';
 
 export default {
   title: 'React/Form/DatePicker'

@@ -14,11 +14,13 @@
     },
     "./react": {
       "types": "./dist/react/index.d.ts",
-      "import": "./dist/react/index.js"
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
     },
     "./jsonforms": {
       "types": "./dist/react/jsonforms/index.d.ts",
-      "import": "./dist/react/jsonforms/index.js"
+      "import": "./dist/react/jsonforms/index.js",
+      "default": "./dist/react/jsonforms/index.js"
     },
     "./dist/isu.js": "./dist/isu.js",
     "./dist/isu.esm.js": "./dist/isu.esm.js",
@@ -43,6 +45,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "test": "vitest",
+    "test:pack": "node scripts/smoke-test-pack.mjs",
+    "lint:pkg": "publint --strict",
     "release": "standard-version",
     "prepublishOnly": "npm run build"
   },
@@ -67,10 +71,10 @@
   },
   "homepage": "https://github.com/istinyeuniversity/isu-design-system#readme",
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0",
     "@jsonforms/core": "^3.0.0",
-    "@jsonforms/react": "^3.0.0"
+    "@jsonforms/react": "^3.0.0",
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -102,6 +106,7 @@
     "esbuild": "^0.28.0",
     "jsdom": "^24.1.3",
     "postcss": "^8.5.6",
+    "publint": "^0.3.25",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "standard-version": "^9.5.0",

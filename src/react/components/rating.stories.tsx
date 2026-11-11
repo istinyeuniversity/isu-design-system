@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
-import { Rating, FormField } from './index';
+import { Rating, FormField } from './index.js';
 
 export default {
   title: 'React/Form/Rating'

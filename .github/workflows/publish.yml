@@ -32,8 +32,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build CSS
+      - name: Build
         run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Lint package metadata
+        run: npm run lint:pkg
+
+      - name: Smoke test packed tarball
+        run: npm run test:pack
 
       - name: Version bump
         if: github.event_name == 'workflow_dispatch'

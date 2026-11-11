@@ -1,4 +1,4 @@
-import { isuStringControlTester } from './index';
+import { isuStringControlTester } from './index.js';
 
 describe('JSON Forms testers', () => {
   it('string tester ranks applicable schema', () => {

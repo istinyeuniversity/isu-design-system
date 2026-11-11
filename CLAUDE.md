@@ -32,10 +32,21 @@ npm run dev             # tokens + tailwind --watch on dist/isu.css
 npm run storybook       # Storybook dev server on :6006
 npm run build-storybook # Static export → storybook-static/
 
+npm run build:react     # tsc -p tsconfig.react.json      → dist/react (ESM + .d.ts)
+npm test                # Vitest (jsdom) — React component / JSON Forms tests
+npm run test:pack       # npm pack + import every public entry with Node's ESM resolver
+npm run lint:pkg        # publint --strict on the packed package
+
 npm run release         # standard-version (conventional commits → version + CHANGELOG)
 ```
 
-There is **no test suite** and **no linter** wired into npm scripts. CI (`.github/workflows/build.yml`) only runs `npm run build` on push to `main`. Verification is manual via Storybook.
+There is **no linter**. CI (`.github/workflows/build.yml`, and `publish.yml` before publishing) runs `build`, `test`, `lint:pkg` and `test:pack`. Visual verification is still manual via Storybook.
+
+### React layer (`src/react`) rules
+
+- Compiled with plain `tsc` using `"module": "NodeNext"`. **Relative imports must carry an explicit `.js` extension** (`from './alert.js'`, `from '../components/index.js'`) — Node's ESM resolver (Vitest, Jest ESM, SSR in consumer apps) rejects extensionless and directory imports. `tsc` fails with TS2834 if one slips in.
+- `isu-design-system/react` (`src/react/index.ts`) must **not** re-export `src/react/jsonforms`. `@jsonforms/*` are optional peers; JSON Forms is consumed only via `isu-design-system/jsonforms`.
+- `*.test.*` and `*.stories.*` files are excluded from `tsconfig.react.json` so they never ship in `dist/react`.
 
 Node ≥ 18 (see `engines` in `package.json`).
 
