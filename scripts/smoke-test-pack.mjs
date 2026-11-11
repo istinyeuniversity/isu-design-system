@@ -62,7 +62,7 @@ try {
   ['react', 'react-dom'].forEach(linkFromRepo);
 
   console.log('Without @jsonforms/* installed:');
-  importEntry('isu-design-system', "if (typeof m.createModal !== 'function' || typeof m.default?.createModal !== 'function') throw new Error('createModal missing');");
+  importEntry('isu-design-system', "for (const k of ['createModal', 'createButton', 'createTable']) if (typeof m[k] !== 'function' || m[k] !== m.default?.[k]) throw new Error(k + ' missing');");
   importEntry(
     'isu-design-system/react',
     "if (typeof m.Alert !== 'function') throw new Error('Alert missing');\n" +
