@@ -1,20 +1,13 @@
 import React, { useState } from 'react';
-import ReactDOM from 'react-dom/client';
+import { renderReact } from '../../../.storybook/render-react';
 import { TextInput, FormField } from './index.js';
 
 export default {
-  title: 'React/Form/TextInput'
+  title: 'Components/Form Elements'
 };
 
-const renderReact = (node: React.ReactElement): HTMLElement => {
-  const container = document.createElement('div');
-  const root = ReactDOM.createRoot(container);
-  root.render(node);
-  return container;
-};
-
-export const Basic = () =>
-  renderReact(
+export const ReactTextInput = () =>
+  renderReact(() => (
     <FormField
       id="story-text"
       label="Text input"
@@ -28,12 +21,12 @@ export const Basic = () =>
         aria-describedby="story-text-description"
       />
     </FormField>
-  );
+  ));
 
-export const ErrorState = () => {
+function ErrorStateDemo() {
   const [value, setValue] = useState('');
   const hasError = value.trim() === '';
-  return renderReact(
+  return (
     <FormField
       id="story-text-error"
       label="Required text"
@@ -53,5 +46,10 @@ export const ErrorState = () => {
       />
     </FormField>
   );
-};
+}
+
+ReactTextInput.storyName = 'React: Text Input';
+
+export const ReactTextInputError = () => renderReact(ErrorStateDemo);
+ReactTextInputError.storyName = 'React: Text Input Error';
 

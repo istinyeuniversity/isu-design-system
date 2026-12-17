@@ -1,24 +1,20 @@
 import React, { useState } from 'react';
-import ReactDOM from 'react-dom/client';
+import { renderReact } from '../../../.storybook/render-react';
 import { Rating, FormField } from './index.js';
 
 export default {
-  title: 'React/Form/Rating'
+  title: 'Components/Rating'
 };
 
-const renderReact = (node: React.ReactElement): HTMLElement => {
-  const container = document.createElement('div');
-  const root = ReactDOM.createRoot(container);
-  root.render(node);
-  return container;
-};
-
-export const BasicRating = () => {
+function BasicRatingDemo() {
   const [value, setValue] = useState(3);
-  return renderReact(
+  return (
     <FormField id="rating" label="Satisfaction" required>
       <Rating value={value} onChange={setValue} />
     </FormField>
   );
-};
+}
+
+export const ReactBasic = () => renderReact(BasicRatingDemo);
+ReactBasic.storyName = 'React: Basic';
 

@@ -16,8 +16,8 @@ export default {
   },
 };
 
-const AlertTemplate = ({ type, title, description, dismissible }) => {
-  return createAlert({ type, title, description, dismissible });
+const AlertTemplate = ({ variant, title, description, dismissible }) => {
+  return createAlert({ variant, title, description, dismissible });
 };
 
 const BadgeTemplate = ({ text, variant, size }) => {
@@ -32,14 +32,14 @@ const ProgressTemplate = ({ value, max, showLabel }) => {
   return createProgressBar({ value, max, showLabel });
 };
 
-const ToastTemplate = ({ type, title, message }) => {
-  return createToast({ type, title, message, duration: 0 }); // Don't auto-remove for demo
+const ToastTemplate = ({ variant, title, message }) => {
+  return createToast({ variant, title, message, duration: 0 }); // Don't auto-remove for demo
 };
 
 // Alert Stories
 export const SuccessAlert = AlertTemplate.bind({});
 SuccessAlert.args = {
-  type: 'success',
+  variant: 'success',
   title: 'Success!',
   description: 'Your changes have been saved successfully.',
   dismissible: false,
@@ -47,7 +47,7 @@ SuccessAlert.args = {
 
 export const ErrorAlert = AlertTemplate.bind({});
 ErrorAlert.args = {
-  type: 'error',
+  variant: 'error',
   title: 'Error!',
   description: 'There was a problem processing your request.',
   dismissible: false,
@@ -55,7 +55,7 @@ ErrorAlert.args = {
 
 export const WarningAlert = AlertTemplate.bind({});
 WarningAlert.args = {
-  type: 'warning',
+  variant: 'warning',
   title: 'Warning!',
   description: 'Please review your information before continuing.',
   dismissible: false,
@@ -63,7 +63,7 @@ WarningAlert.args = {
 
 export const InfoAlert = AlertTemplate.bind({});
 InfoAlert.args = {
-  type: 'info',
+  variant: 'info',
   title: 'Information',
   description: 'Here is some important information you should know.',
   dismissible: false,
@@ -71,7 +71,7 @@ InfoAlert.args = {
 
 export const DismissibleAlert = AlertTemplate.bind({});
 DismissibleAlert.args = {
-  type: 'info',
+  variant: 'info',
   title: 'Dismissible Alert',
   description: 'You can dismiss this alert by clicking the × button.',
   dismissible: true,
@@ -206,28 +206,28 @@ ProgressWithoutLabel.args = {
 // Toast Stories
 export const SuccessToast = ToastTemplate.bind({});
 SuccessToast.args = {
-  type: 'success',
+  variant: 'success',
   title: 'Success!',
   message: 'Your profile has been updated successfully.',
 };
 
 export const ErrorToast = ToastTemplate.bind({});
 ErrorToast.args = {
-  type: 'error',
+  variant: 'error',
   title: 'Error!',
   message: 'Failed to save changes. Please try again.',
 };
 
 export const WarningToast = ToastTemplate.bind({});
 WarningToast.args = {
-  type: 'warning',
+  variant: 'warning',
   title: 'Warning',
   message: 'Your session will expire in 5 minutes.',
 };
 
 export const InfoToast = ToastTemplate.bind({});
 InfoToast.args = {
-  type: 'info',
+  variant: 'info',
   title: 'Information',
   message: 'New features are available. Check them out!',
 };

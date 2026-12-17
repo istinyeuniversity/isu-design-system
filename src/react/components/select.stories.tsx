@@ -1,16 +1,9 @@
 import React, { useState } from 'react';
-import ReactDOM from 'react-dom/client';
-import { FormField, Select, MultiSelect } from './index.js';
+import { renderReact } from '../../../.storybook/render-react';
+import { FormField, Select } from './index.js';
 
 export default {
-  title: 'React/Form/Select'
-};
-
-const renderReact = (node: React.ReactElement): HTMLElement => {
-  const container = document.createElement('div');
-  const root = ReactDOM.createRoot(container);
-  root.render(node);
-  return container;
+  title: 'Components/Form Elements'
 };
 
 const options = [
@@ -19,9 +12,9 @@ const options = [
   { value: 'us', label: 'ABD' }
 ];
 
-export const SingleSelect = () => {
+function SingleSelectDemo() {
   const [value, setValue] = useState('tr');
-  return renderReact(
+  return (
     <FormField id="country" label="Country" required>
       <Select
         id="country"
@@ -32,19 +25,7 @@ export const SingleSelect = () => {
       />
     </FormField>
   );
-};
+}
 
-export const MultiSelectStory = () => {
-  const [value, setValue] = useState<string[]>(['tr']);
-  return renderReact(
-    <FormField id="langs" label="Languages">
-      <MultiSelect
-        id="langs"
-        value={value}
-        onChange={setValue}
-        options={options}
-      />
-    </FormField>
-  );
-};
-
+export const ReactSelect = () => renderReact(SingleSelectDemo);
+ReactSelect.storyName = 'React: Select';
