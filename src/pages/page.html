@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>{{htmlTitle}}</title>
+<!-- maintenance --><noscript><meta http-equiv="refresh" content="{{retrySeconds}}"></noscript><!-- /maintenance -->
+<script data-page-theme>/* @isu-page:theme */</script>
+<style>
+/* @isu-page:base */
+</style>
+</head>
+<body>
+<div class="isu-page">
+  <header class="isu-page-header">
+    <!-- @isu-page:logo -->
+  </header>
+
+  <main class="isu-page-main">
+    <section class="isu-page-card" aria-labelledby="isu-page-title">
+      <!-- maintenance -->
+      <div class="isu-maintenance-illustration" aria-hidden="true">
+        <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <defs><g id="isu-maintenance-gear"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></g></defs>
+          <g class="isu-maintenance-gear-lg"><use href="#isu-maintenance-gear" transform="translate(6 6) scale(2.5)" stroke-width="1.6"/></g>
+          <g class="isu-maintenance-gear-sm" opacity=".55"><use href="#isu-maintenance-gear" transform="translate(56 54) scale(1.5)" stroke-width="2.2"/></g>
+        </svg>
+      </div>
+
+      <div class="isu-maintenance-status">
+        <span class="isu-maintenance-status-dot" aria-hidden="true"></span>
+        <span data-i18n="status">{{status}}</span>
+      </div>
+
+      <!-- /maintenance -->
+      <!-- error --><p class="isu-error-page-code" aria-hidden="true">{{code}}</p><!-- /error -->
+      <h1 id="isu-page-title" class="isu-page-title">
+        <!-- error --><span class="isu-page-sr-only" data-i18n="codeLabel">{{codeLabel}}</span><!-- /error -->
+        <span data-i18n="title">{{title}}</span>
+      </h1>
+      <p class="isu-page-description" data-i18n="description">{{description}}</p>
+      <!-- error -->
+      <div class="isu-error-page-actions">
+        <!-- @isu-page:actions -->
+      </div>
+      <!-- /error -->
+      <!-- maintenance -->
+      <div class="isu-maintenance-progress" role="progressbar" aria-label="{{progress}}" data-i18n-aria="progress">
+        <div class="isu-maintenance-progress-bar"></div>
+      </div>
+
+      <div class="isu-maintenance-retry">
+        <span class="isu-maintenance-countdown" aria-live="off" data-countdown>
+          <span data-i18n="retryIn">{{retryIn}}</span> <strong data-seconds>{{retrySeconds}}</strong> <span data-i18n="seconds">{{seconds}}</span>
+        </span>
+        <button type="button" class="isu-maintenance-button" data-retry>
+          {{reloadIcon}}
+          <span data-i18n="retry">{{retry}}</span>
+        </button>
+      </div>
+      <p class="isu-page-sr-only" role="status" data-announce></p>
+      <!-- /maintenance -->
+    </section>
+  </main>
+</div>
+
+<script>
+(function () {
+  var t = /* @isu-page:texts */ {};
+  var preferred = (navigator.languages && navigator.languages[0]) || navigator.language || 'tr';
+  var lang = /^tr\b/i.test(preferred) ? 'tr' : 'en';
+  var d = t[lang];
+
+  document.documentElement.lang = lang;
+  document.title = d.htmlTitle;
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = d[el.getAttribute('data-i18n')]; });
+
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', d[el.getAttribute('data-i18n-aria')]); });
+
+  var secEl = document.querySelector('[data-seconds]');
+  if (secEl) {
+    var left = Number(secEl.textContent);
+    function reload() {
+      document.querySelector('[data-announce]').textContent = d.checking;
+      window.location.reload();
+    }
+    setInterval(function () {
+      left -= 1;
+      if (left <= 0) { reload(); return; }
+      secEl.textContent = left;
+    }, 1000);
+    document.querySelector('[data-retry]').addEventListener('click', reload);
+  }
+
+  document.querySelectorAll('[data-action="back"]').forEach(function (el) {
+    // Opened directly (no page to go back to): offer only the other action.
+    if (window.history.length <= 1) { el.hidden = true; return; }
+    el.addEventListener('click', function () { window.history.back(); });
+  });
+  document.querySelectorAll('[data-action="reload"]').forEach(function (el) {
+    el.addEventListener('click', function () { window.location.reload(); });
+  });
+})();
+</script>
+</body>
+</html>

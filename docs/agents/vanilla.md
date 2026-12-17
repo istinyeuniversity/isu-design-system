@@ -136,7 +136,13 @@ types, with defaults and descriptions:
 | `configure` | `{ locale: 'tr' \| 'en', labels, assetsPath }` — built-in texts and logo path |
 | `getConfig` | Current configuration |
 | `getMessages` | All built-in texts of a locale (keys for `labels`) |
-| `init` | `init(root)` / `ISU.init(root)`: upgrade `data-isu-*` markup inside `root` (call after HTMX/partial swaps or a React render) |
+| `setTheme` | `setTheme('light' \| 'dark' \| 'system')`: switch the whole app, remembered (localStorage `isu-theme`); see [theming.md](theming.md) |
+| `toggleTheme` | Light ↔ dark; returns the theme now applied |
+| `getTheme` | Theme applied now: `'light'` \| `'dark'` |
+| `getThemePreference` | The choice: `'light'` \| `'dark'` \| `'system'` |
+| `onThemeChange` | `onThemeChange(({ theme, preference }) => …)` → unsubscribe function |
+| `getThemeScript` | Inline `<head>` script source that applies the saved theme before first paint (same as `dist/isu-theme.js`) |
+| `init` | `init(root)` / `ISU.init(root)`: upgrade `data-isu-*` markup inside `root` (call after HTMX or partial page updates) |
 | `version` | Package version |
 
 ## Declarative API (`data-isu-*`)

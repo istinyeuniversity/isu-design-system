@@ -12,6 +12,13 @@ const withLocale = (storyFn, context) => {
   return storyFn();
 };
 
+// Light / dark for every story, chosen in the toolbar (CLAUDE.md rule 12).
+// Sets the attribute directly so the choice does not leak into localStorage.
+const withTheme = (storyFn, context) => {
+  document.documentElement.setAttribute('data-theme', context.globals.theme || 'light');
+  return storyFn();
+};
+
 /** @type { import('@storybook/html-vite').Preview } */
 const preview = {
   globalTypes: {
@@ -28,9 +35,21 @@ const preview = {
         dynamicTitle: true,
       },
     },
+    theme: {
+      description: 'Light / dark theme (data-theme on <html>)',
+      toolbar: {
+        title: 'Tema',
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Açık', icon: 'sun' },
+          { value: 'dark', title: 'Koyu', icon: 'moon' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { locale: 'tr' },
-  decorators: [withLocale],
+  initialGlobals: { locale: 'tr', theme: 'light' },
+  decorators: [withLocale, withTheme],
   parameters: {
     controls: {
       matchers: {

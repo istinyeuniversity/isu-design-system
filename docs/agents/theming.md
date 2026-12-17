@@ -2,14 +2,49 @@
 
 ## Dark mode
 
-Set `data-theme="dark"` on `<html>` (`"light"` or no attribute = light).
-Every `isu-*` class and CSS variable switches with it. The library does not
-follow `prefers-color-scheme` by itself; the app decides:
+The CSS follows `data-theme` on `<html>`: `"dark"` = dark, anything else =
+light. Switch it with the library instead of setting the attribute by hand:
+the choice is remembered (localStorage `isu-theme`, shared by every tab and
+app on the same origin), `'system'` follows the OS and tracks its changes,
+and other tabs switch along.
+
+**1. No flash on load.** In `<head>`, before the stylesheet:
+
+```html
+<script src="/static/isu-design-system/dist/isu-theme.js"></script>
+```
+
+(`isu-design-system/isu-theme.js` from the package; under 1 KB.) For server-rendered HTML, inline the result of `getThemeScript()` in the head before loading CSS.
+
+**2. One button for the whole app** (no JS to write; see
+[classes.md](classes.md#theme-switch--behavior-data-isu-theme-toggle-data-isu-theme-set)):
+
+```html
+<button type="button" class="isu-icon-button isu-icon-button-md isu-icon-button-ghost" data-isu-theme-toggle aria-label="Koyu tema">…</button>
+```
+
+**3. Or from code:**
 
 ```ts
-const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+import { setTheme, toggleTheme, getTheme, getThemePreference, onThemeChange } from 'isu-design-system';
+
+setTheme('dark');            // 'light' | 'dark' | 'system'
+toggleTheme();               // light ↔ dark, returns the theme now applied
+getTheme();                  // 'light' | 'dark' (applied now)
+getThemePreference();        // 'light' | 'dark' | 'system' (the user's choice)
+const stop = onThemeChange(({ theme, preference }) => chart.redraw(theme));
 ```
+
+`onThemeChange` is the same as listening for `isu:themechange` on
+`document`; it also fires for OS and other-tab changes.
+
+**Default** (no saved choice) is what the server renders: `<html
+data-theme="light">` or no attribute = light, `"dark"` = dark,
+`"system"` = follow the OS. Apps that never call the theme API behave as
+before.
+
+Native controls (scrollbars, date inputs, autofill) follow the theme through
+`color-scheme`.
 
 Tailwind in the app: `dark:` variants work with the same attribute when the
 app's CSS declares `@custom-variant dark (&:is([data-theme="dark"] *));`
@@ -54,7 +89,7 @@ For apps that use Tailwind themselves:
 ```js
 // tailwind.config.js (Tailwind v3)
 import isuPreset from 'isu-design-system/tailwind-preset.js';
-export default { presets: [isuPreset], content: ['./src/**/*.{ts,tsx}'] };
+export default { presets: [isuPreset], content: ['./src/**/*.{html,js,ts}'] };
 ```
 
 It provides `primary` / `neutral` colors, the fonts and

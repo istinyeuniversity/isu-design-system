@@ -421,7 +421,7 @@ module.exports = {
     require('isu-design-system/tailwind-preset.js')
   ],
   content: [
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{html,js,ts}",
     "./public/index.html"
   ]
 }
@@ -545,27 +545,7 @@ pager.setPage(3);     // does not call onPageChange
 createPagination({ current: 2, total: 8, getHref: (page) => `?page=${page}` });
 ```
 
-#### React/Vue Integration
-```jsx
-// React Example
-import React from 'react';
-import 'isu-design-system/dist/isu.css';
-
-function App() {
-  return (
-    <div data-theme="light">
-      <button className="isu-button isu-button-primary">
-        Primary Button
-      </button>
-      <div className="isu-card">
-        <h3 className="isu-heading-3">Card Title</h3>
-        <p className="isu-body">Card content here.</p>
-      </div>
-    </div>
-  );
-}
-```
-
+#### Vue Integration
 ```vue
 <!-- Vue Example -->
 <template>
@@ -589,159 +569,20 @@ const theme = ref('light');
 ```
 
 #### Theme Switching
+```html
+<!-- <head>, before isu.css: applies the saved theme before the first paint -->
+<script src="path/to/isu-design-system/dist/isu-theme.js"></script>
+
+<!-- anywhere: one button switches the whole app, remembered on the next visit -->
+<button type="button" class="isu-button isu-button-ghost" data-isu-theme-toggle>Koyu tema</button>
+```
+
 ```javascript
-// JavaScript
-function toggleTheme() {
-  const html = document.documentElement;
-  const currentTheme = html.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', newTheme);
-}
-
-// React Hook
-function useTheme() {
-  const [theme, setTheme] = useState('light');
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
-
-  return { theme, toggleTheme };
-}
+import { setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+setTheme('system'); // 'light' | 'dark' | 'system' (follows the OS)
 ```
 
-## ⚛️ React integration
-
-The core ISU Design System API (CSS, IIFE bundle, ESM bundle, `data-isu-*` declarative API) is unchanged and remains fully supported. The React layer is an **optional** addition built on top of the existing CSS and tokens.
-
-### Installation (React apps)
-
-```bash
-npm install isu-design-system
-```
-
-Peer dependencies expected in your React app:
-
-- `react`, `react-dom`
-- `@jsonforms/core`, `@jsonforms/react` (only if you use the JSON Forms integration)
-
-### Importing React components
-
-```tsx
-import 'isu-design-system/dist/isu.css';
-import {
-  TextInput,
-  TextArea,
-  Select,
-  MultiSelect,
-  Rating,
-  DatePicker, // deprecated: use <input data-isu-date-picker> (ISU calendar)
-  FormField,
-  Label,
-  ValidationMessage,
-  SectionDescription,
-  Button,
-  Card,
-  Alert,
-  EmptyState,
-  LoadingState
-} from 'isu-design-system/react';
-```
-
-Example controlled text input with label, description, error and ARIA wiring:
-
-```tsx
-function ProfileForm() {
-  const [name, setName] = useState('');
-  const hasError = name.trim() === '';
-  return (
-    <FormField
-      id="fullName"
-      label="Full name"
-      description="Please enter your legal name."
-      descriptionId="fullName-description"
-      error={hasError ? 'Name is required' : undefined}
-      errorId="fullName-error"
-      required
-    >
-      <TextInput
-        id="fullName"
-        value={name}
-        onChange={value => setName(value)}
-        required
-        aria-invalid={hasError || undefined}
-        aria-describedby="fullName-description fullName-error"
-      />
-    </FormField>
-  );
-}
-```
-
-All React form controls:
-
-- support controlled and uncontrolled usage (`value` / `defaultValue`)
-- accept `onChange`, `disabled`, `readOnly`, `required`, `error` and any `aria-*` attributes
-- forward focus and keyboard interaction in line with WCAG 2 AA (using the existing `isu-` CSS classes)
-
-## 🧩 JSON Forms integration
-
-The package exposes a small renderer set for [`@jsonforms/react`](https://jsonforms.io) which reuses the ISU form look & feel.
-
-> `@jsonforms/core` and `@jsonforms/react` are optional peer dependencies needed **only** for the `isu-design-system/jsonforms` entry. `isu-design-system/react` does not import them.
-
-### Importing renderers
-
-```tsx
-import 'isu-design-system/dist/isu.css';
-import { JsonForms } from '@jsonforms/react';
-import { isuRenderers, isuCells } from 'isu-design-system/jsonforms';
-
-function ExampleForm({ schema, uischema, data, setData }) {
-  return (
-    <JsonForms
-      schema={schema}
-      uischema={uischema}
-      data={data}
-      renderers={isuRenderers}
-      cells={isuCells}
-      onChange={({ data: next }) => setData(next)}
-    />
-  );
-}
-```
-
-### Supported field types (phase 1)
-
-The ISU renderer set currently provides custom renderers for:
-
-- **String** → `TextInput`
-- **Multiline string** → `TextArea` (`ui:options: { multi: true }`)
-- **Enum / single select** → `Select`
-- **Multi-enum** → multi-select `<select multiple>` (`ui:options: { multi: true }`)
-- **Number / integer** → numeric `TextInput`
-- **Rating** → `Rating` (`ui:options: { format: 'rating' }`)
-- **Date** → `DatePicker` (`ui:options: { format: 'date' }`)
-
-Error messages, required indicators, `enabled`, `visible`, `readOnly` (via `enabled`), `description` and `aria-*` attributes are passed through according to JSON Forms defaults and rendered using `isu-form-group`, `isu-form-label`, `isu-form-help` and `isu-form-error`.
-
-> The default JSON Forms renderers remain available. You can merge them with the ISU renderers if you need additional controls:
->
-> ```ts
-> import { materialRenderers, materialCells } from '@jsonforms/material-renderers';
->
-> const mergedRenderers = [...isuRenderers, ...materialRenderers];
-> const mergedCells = [...isuCells, ...materialCells];
-> ```
-
-## 🌗 Theme & tokens with React / JSON Forms
-
-React components and JSON Forms renderers only use existing `isu-*` classes and CSS custom properties:
-
-- Light/dark theme still controlled via `data-theme="light"` / `data-theme="dark"` on `<html>`
-- No new color or spacing values are hard-coded; everything flows through `tokens/colors.json` → `src/styles/tokens.css`
-- Focus, error and disabled states are rendered with the same classes as vanilla components, so contrast stays within WCAG 2 AA as long as the core tokens comply
+Theme API details and events: [docs/agents/theming.md](docs/agents/theming.md).
 
 ## 🚧 Shared pages: 503 (maintenance), 404, 403, 500
 
@@ -756,9 +597,9 @@ Self-contained pages for apps built on this design system, in `dist/`:
 
 - **Self-contained**: fonts (Poppins, Space Grotesk) and the logo are inlined, so the pages make no network requests and render the same when the app's own assets or the internet are unreachable.
 - **Language** follows the user's system language: Turkish for `tr*`, English otherwise (Turkish without JavaScript).
-- **Theme** follows the OS (`prefers-color-scheme`); `data-theme="light|dark"` on `<html>` overrides it. Animations stop under `prefers-reduced-motion`.
+- **Theme** follows the saved ISU preference, falling back to the OS. Animations stop under `prefers-reduced-motion`.
 
-Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in 3.0). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`base.css` shared styles, `503.html`, `error.html` template for 404/403/500); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
+Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in 3.0). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
 
 ## 🤖 Using with AI coding agents
 
@@ -778,11 +619,9 @@ UI uses isu-design-system: before UI work, read node_modules/isu-design-system/d
 
 ## 🧪 Tests, build & Storybook (summary)
 
-- **Build**: `npm run build` (unchanged, now also builds the React/JSON Forms layer)
-- **Tests**: `npm run test` (Vitest – basic coverage for React components and JSON Forms testers)
-- **Storybook**: `npm run storybook` / `npm run build-storybook` (HTML stories for vanilla components; React usage can be demonstrated by mounting React into HTML stories if needed)
-
-The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwards compatible; no existing consumer code needs to change to benefit from the new React and JSON Forms integrations.
+- **Build**: `npm run build`
+- **Tests**: `npm test -- --run`
+- **Storybook**: `npm run storybook` / `npm run build-storybook`
 
 ## 🎨 Available Components
 
@@ -1117,7 +956,8 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 
 ### Token Sources
 - `tokens/colors.json` - Color palette definitions
-- Auto-generated CSS variables in `src/styles/tokens.css`
+- `tokens/theme-light.json` and `tokens/theme-dark.json` - App and standalone page values. Run `npm run tokens` to regenerate CSS and Tailwind preset colors.
+- Auto-generated CSS variables in `src/css/generated/tokens.css`
 
 ### Colors
 - **Primary**: `var(--color-primary)` → `#007fff`
@@ -1158,12 +998,10 @@ The design system supports comprehensive dark mode with automatic theme switchin
 
 #### Theme Switching
 ```javascript
-// Switch to dark mode
-document.documentElement.setAttribute('data-theme', 'dark');
-
-// Switch to light mode
-document.documentElement.setAttribute('data-theme', 'light');
+ISU.setTheme('dark');   // 'light' | 'dark' | 'system'; remembered (localStorage), synced across tabs
+ISU.toggleTheme();      // light ↔ dark
 ```
+Or without JavaScript: a button with `data-isu-theme-toggle`, or `data-isu-theme-set="light|dark|system"`. Add `dist/isu-theme.js` to `<head>` so the saved theme applies before the first paint. See [docs/agents/theming.md](docs/agents/theming.md).
 
 #### CSS Classes
 All components automatically adapt to the current theme:
@@ -1174,7 +1012,7 @@ All components automatically adapt to the current theme:
 
 ### Token Pipeline
 ```bash
-# Edit tokens/colors.json
+# Edit tokens/colors.json, tokens/theme-light.json or tokens/theme-dark.json
 # Run token build
 npm run tokens
 
@@ -1286,9 +1124,10 @@ isu-design-system/
 │   │   ├── index.js             # Package entry (named exports + ISU object)
 │   │   ├── auto-init.js         # Declarative data-isu-* API
 │   │   └── config.js            # configure(): locale, labels, assetsPath
-│   ├── styles/
+│   ├── css/generated/
 │   │   └── tokens.css           # Auto-generated design tokens
-│   ├── pages/                   # Maintenance + error page sources, fonts (OFL)
+│   ├── pages/                   # Maintenance + error page sources
+│   ├── assets/fonts/            # Embedded standalone page fonts (OFL)
 │   └── assets/logos/            # University logos (EN/TR variants)
 ├── docs/agents/                # Guide for AI coding agents (shipped in the package)
 ├── scripts/build-pages.mjs     # Builds dist/{503,404,403,500}.html

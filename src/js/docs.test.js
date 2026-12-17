@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ISU from './index.js';
-import * as react from '../react/index.ts';
 
 // Keeps the agent guide shipped in the package (docs/agents) in step with
 // the code: a new export without a catalog entry fails here.
@@ -18,20 +17,9 @@ describe('docs/agents', () => {
     expect(missing).toEqual([]);
   });
 
-  it('lists every React component in react.md', () => {
-    const guide = read('react.md');
-    const components = Object.entries(react)
-      .filter(([, value]) => typeof value === 'function' || typeof value === 'object')
-      .map(([key]) => key);
-    expect(components.length).toBeGreaterThan(10);
-    const missing = components
-      .filter((key) => !guide.includes(`\`${key}\``));
-    expect(missing).toEqual([]);
-  });
-
   it('uses only classes that exist in the CSS (classes.md)', () => {
     const cssDir = resolve(docsDir, '../../src/css');
-    const css = ['isu.css', 'utilities.css', 'utilities.utilities.css']
+    const css = ['isu.css', 'utilities.css', 'custom-utilities.css']
       .map((file) => readFileSync(join(cssDir, file), 'utf8'))
       .join('\n');
     const defined = new Set([
@@ -40,6 +28,7 @@ describe('docs/agents', () => {
     ]);
     const used = new Set([...read('classes.md').matchAll(/(?<![\w-])(isu-[a-z0-9]+(?:-[a-z0-9]+)*)/g)].map((m) => m[1]));
     used.delete('isu-design-system');
+    used.delete('isu-theme'); // dist/isu-theme.js, a file name
     expect(used.size).toBeGreaterThan(100);
     expect([...used].filter((name) => !defined.has(name))).toEqual([]);
   });
@@ -54,7 +43,7 @@ describe('docs/agents', () => {
   });
 
   it('has no broken relative links between guide pages', () => {
-    const files = ['index.md', 'classes.md', 'react.md', 'vanilla.md', 'theming.md', 'pages.md'];
+    const files = ['index.md', 'classes.md', 'vanilla.md', 'theming.md', 'pages.md'];
     const broken = files.flatMap((file) => [...read(file).matchAll(/\]\(([^)#:]+\.md)(#[^)]*)?\)/g)]
       .map((m) => m[1])
       .filter((target) => !existsSync(join(docsDir, target)))

@@ -2,7 +2,7 @@
 
 Look comes from `isu-*` classes; behavior (open/close, keyboard, dismiss)
 comes from `isu.js` through `data-isu-*` attributes. This works the same in
-Django / Jinja / Razor templates, HTMX, plain HTML, React (`className`), Vue.
+Django / Jinja / Razor templates, HTMX, plain HTML, Vue.
 
 ```html
 <link rel="stylesheet" href="…/isu-design-system/dist/isu.css">
@@ -12,7 +12,7 @@ Django / Jinja / Razor templates, HTMX, plain HTML, React (`className`), Vue.
 In a bundler app: `import 'isu-design-system/dist/isu.css'` and, for
 behavior, `import { init, configure } from 'isu-design-system'`, then call
 `init(container)` once the markup is in the DOM (see
-[Behavior in React and HTMX](#behavior-in-react-and-htmx)).
+[Behavior in HTMX](#behavior-in-htmx)).
 
 Built-in texts (close labels, calendar, …) follow `configure({ locale: 'tr' })`
 ([index.md](index.md)). Text you write in the markup is yours.
@@ -387,6 +387,29 @@ Step / timeline states: `completed`, `active`, `pending`.
 Grid: `isu-grid-2`, `-3`, `-4` (responsive). Flex: `isu-flex` + `isu-flex-justify-start` / `-end` / `-center` /
 `-between` / `-around`, `isu-flex-align-start` / `-end` / `-center` / `-stretch`, `isu-flex-column`.
 
+### Theme switch — behavior: `data-isu-theme-toggle`, `data-isu-theme-set`
+```html
+<!-- in <head>, before isu.css: applies the saved theme before the first paint -->
+<script src="/static/isu-design-system/dist/isu-theme.js"></script>
+
+<!-- one button: light ↔ dark for the whole app, remembered on the next visit -->
+<button type="button" class="isu-icon-button isu-icon-button-md isu-icon-button-ghost" data-isu-theme-toggle aria-label="Koyu tema">
+  <svg aria-hidden="true">…</svg>
+</button>
+
+<!-- or a choice that includes following the operating system -->
+<div class="isu-button-group" role="group" aria-label="Tema">
+  <button type="button" class="isu-button isu-button-outline" data-isu-theme-set="light">Açık</button>
+  <button type="button" class="isu-button isu-button-outline" data-isu-theme-set="dark">Koyu</button>
+  <button type="button" class="isu-button isu-button-outline" data-isu-theme-set="system">Sistem</button>
+</div>
+```
+isu.js keeps `aria-pressed` on these buttons in step with the theme (the
+toggle is pressed in dark theme), so give the toggle a fixed label such as
+"Koyu tema". Default without a saved choice: `<html data-theme>` from the
+server (`light`, `dark`, or `system` = follow the OS). JS API and details:
+[theming.md](theming.md).
+
 ---
 
 ## Data display
@@ -467,7 +490,7 @@ Sizes `isu-avatar-xs` … `-2xl`; shapes `isu-avatar-square`, `-rounded`; colors
 
 ---
 
-## Behavior in React and HTMX
+## Behavior in HTMX
 
 `isu.js` (script tag) runs `init(document)` on page load. Markup added later
 needs one call:
@@ -477,30 +500,9 @@ needs one call:
 <body hx-on::after-swap="ISU.init(event.detail.target)">
 ```
 
-```tsx
-// React: same markup with className; wire behavior once after render
-import { useEffect, useRef } from 'react';
-import { init } from 'isu-design-system';
-
-function Actions() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (ref.current) init(ref.current); }, []);
-  return (
-    <div ref={ref} className="isu-menu-root" data-isu-menu>
-      <button type="button" className="isu-button isu-button-outline">İşlemler</button>
-      <div className="isu-menu isu-menu-bottom-start">
-        <button type="button" className="isu-menu-item" onClick={edit}>Düzenle</button>
-      </div>
-    </div>
-  );
-}
-```
 `init` is idempotent: calling it again on the same markup does nothing.
-Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`)
-work for any markup once `init` has run anywhere on the page. In React,
-prefer React state for things React already renders conditionally (e.g. a
-dismissed alert); use `data-isu-*` where you would otherwise rewrite the
-behavior (menus, date picker, modal focus trap).
+Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
+`data-isu-theme-toggle`, `data-isu-theme-set`) work for any markup once `init` has run anywhere on the page.
 
 ## Reference: every `data-isu-*`
 
@@ -511,6 +513,8 @@ behavior (menus, date picker, modal focus trap).
 | `data-isu-close` | element in a modal/drawer | Closes it |
 | `data-isu-dismiss` | button in alert/banner/toast | Removes it (or the closest match of its value, e.g. `data-isu-dismiss=".my-box"`) |
 | `data-isu-nav-toggle` | button with `aria-controls` | Toggles `is-open` on the target |
+| `data-isu-theme-toggle` | button | Switches the app between light and dark; `aria-pressed` = dark |
+| `data-isu-theme-set="light\|dark\|system"` | button | Switches to that theme (`system` follows the OS); `aria-pressed` = current choice |
 | `data-isu-menu` | `.isu-menu-root` | Dropdown menu behavior |
 | `data-isu-sidebar` | `.isu-sidebar` | Collapsible groups |
 | `data-isu-tabs` | container | Tabs from `data-isu-tab` children |

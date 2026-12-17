@@ -40,6 +40,7 @@ import { createInput, createTextarea, createSelect, createCheckbox, createRadio,
 import { createHeading, createParagraph, createLink, createQuote, createCaption, createTextBlock } from '../components/Typography.js';
 import { configure, getConfig, getMessages } from './config.js';
 import { initAuto } from './auto-init.js';
+import { initTheme, setTheme, getTheme, getThemePreference, toggleTheme, onThemeChange, getThemeScript } from './theme.js';
 
 const ISU = {
   createDrawer,
@@ -127,6 +128,12 @@ const ISU = {
   configure,
   getConfig,
   getMessages,
+  setTheme,
+  getTheme,
+  getThemePreference,
+  toggleTheme,
+  onThemeChange,
+  getThemeScript,
   init: initAuto,
   version: '2.9.0',
 };
@@ -134,6 +141,7 @@ const ISU = {
 if (typeof window !== 'undefined') {
   window.ISU = ISU;
   if (typeof document !== 'undefined') {
+    initTheme();
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => initAuto(), { once: true });
     } else {
@@ -232,6 +240,12 @@ export {
   configure,
   getConfig,
   getMessages,
+  setTheme,
+  getTheme,
+  getThemePreference,
+  toggleTheme,
+  onThemeChange,
+  getThemeScript,
   initAuto,
   initAuto as init,
 };

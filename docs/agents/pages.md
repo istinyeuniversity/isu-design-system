@@ -12,7 +12,7 @@ resolvable as `isu-design-system/<file>`):
 
 - One file each: fonts and logo are inlined, no network requests. They work
   when the app, its assets and the internet are all unreachable.
-- Turkish or English from the browser language; light/dark from the OS.
+- Turkish or English from the browser language; theme from the saved ISU preference, falling back to the OS.
 - Generic text, no app name: the same files serve every app. Do not edit the
   copies in `node_modules`; ask for a change in the design system instead.
 - "Home" links to `/`. "Back" is hidden when there is no page to go back to.
@@ -99,7 +99,7 @@ async def http_error(request, exc):
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
 ```
 
-Single-page apps (React router etc.): the server answers every route with
+Single-page apps: the server answers every route with
 `index.html`, so a missing route is the router's job. Build that screen
 inside the app with `isu-*` classes (`isu-empty-state`, see
 [classes.md](classes.md)); use `500.html` / `503.html` for server and

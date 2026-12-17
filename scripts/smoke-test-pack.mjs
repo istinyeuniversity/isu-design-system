@@ -1,15 +1,10 @@
 #!/usr/bin/env node
 // Packs the library with `npm pack`, installs the tarball into a throwaway
 // project and imports every public JS entry with Node's own ESM resolver.
-// Catches packaging bugs that bundlers hide (extensionless imports, optional
-// peer dependencies leaking into an entry, files missing from the tarball).
-//
-// Peer dependencies are symlinked from this repo's node_modules, so the check
-// runs offline. `@jsonforms/*` is left out for the first pass on purpose:
-// `isu-design-system/react` must load without it.
+// Check the package without installing dependencies in the consumer.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,13 +13,6 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workDir = mkdtempSync(join(tmpdir(), 'isu-pack-'));
 const consumerDir = join(workDir, 'consumer');
 const consumerModules = join(consumerDir, 'node_modules');
-
-function linkFromRepo(name) {
-  const target = join(repoRoot, 'node_modules', name);
-  const link = join(consumerModules, name);
-  mkdirSync(dirname(link), { recursive: true });
-  symlinkSync(target, link, 'dir');
-}
 
 function importEntry(specifier, check) {
   const script = `const m = await import(${JSON.stringify(specifier)});\n${check}`;
@@ -47,7 +35,7 @@ function checkTypes() {
   const typesDir = join(consumerDir, 'types-check');
   mkdirSync(typesDir, { recursive: true });
   writeFileSync(join(typesDir, 'consumer.ts'), `
-import ISU, { createButton, createDataTable, createPagination, configure } from 'isu-design-system';
+import ISU, { createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
 
 const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primary' });
@@ -62,6 +50,9 @@ configure({ locale: 'en', labels: { 'common.close': 'Close' } });
 const modal: HTMLDivElement = createModal({ title: 'Hi' });
 ISU.createAlert({ variant: 'success' });
 ISU.init(document);
+setTheme('system');
+const applied: 'light' | 'dark' = toggleTheme();
+const stop: () => void = onThemeChange(({ theme, preference }) => [theme.toUpperCase(), preference]);
 
 // @ts-expect-error unknown variant
 createButton({ variant: 'nope' });
@@ -69,7 +60,9 @@ createButton({ variant: 'nope' });
 configure({ locale: 'de' });
 // @ts-expect-error factories take one options object
 createButton('Save');
-void [button, page, modal];
+// @ts-expect-error unknown theme
+setTheme('blue');
+void [button, page, modal, applied, stop];
 `);
   // Every public factory must have documented (JSDoc) parameter types.
   const componentTypes = join(consumerModules, 'isu-design-system/dist/types/components');
@@ -117,6 +110,11 @@ try {
     process.exitCode = 1;
   }
 
+  if (!files.some((f) => f.path === 'dist/isu-theme.js')) {
+    console.error('FAIL dist/isu-theme.js is missing from the tarball');
+    process.exitCode = 1;
+  }
+
   const sharedPages = ['503.html', 'maintenance.html', '404.html', '403.html', '500.html'].map((file) => `dist/${file}`);
   for (const page of sharedPages) {
     if (!files.some((f) => f.path === page)) {
@@ -146,20 +144,8 @@ try {
   console.log('Type declarations of the vanilla entry:');
   checkTypes();
 
-  ['react', 'react-dom'].forEach(linkFromRepo);
-
-  console.log('Without @jsonforms/* installed:');
   importEntry('isu-design-system', "for (const k of ['createModal', 'createButton', 'createTable']) if (typeof m[k] !== 'function' || m[k] !== m.default?.[k]) throw new Error(k + ' missing');");
-  importEntry(
-    'isu-design-system/react',
-    "if (typeof m.Alert !== 'function') throw new Error('Alert missing');\n" +
-      "if ('isuRenderers' in m) throw new Error('react entry must not re-export JSON Forms');",
-  );
-
-  ['@jsonforms/core', '@jsonforms/react'].forEach(linkFromRepo);
-
-  console.log('With @jsonforms/* installed:');
-  importEntry('isu-design-system/jsonforms', "if (!Array.isArray(m.isuRenderers)) throw new Error('isuRenderers missing');");
+  importEntry('isu-design-system/tailwind-preset.js', "if (!m.default?.theme?.extend?.colors?.primary) throw new Error('Missing preset colors');");
 } finally {
   rmSync(workDir, { recursive: true, force: true });
 }

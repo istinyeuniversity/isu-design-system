@@ -9,6 +9,7 @@ import { createDatePicker } from '../components/DatePicker.js';
 import { createCopyLink } from '../components/CopyLink.js';
 import { wireMenu } from './behaviors/menu.js';
 import { enhanceSidebarInteractions } from './behaviors/sidebar.js';
+import { getTheme, getThemePreference, onThemeChange, setTheme, toggleTheme } from './theme.js';
 
 const INIT_FLAG = 'isuInitialized';
 
@@ -356,6 +357,8 @@ function initCopyLinks(root) {
 //   data-isu-close         closes the modal or drawer it is inside
 //   data-isu-nav-toggle    opens/closes the element named in aria-controls
 //                          (navbar mobile menu) and updates aria-expanded
+//   data-isu-theme-toggle  switches the whole app between light and dark
+//   data-isu-theme-set     switches to its value: light, dark or system
 const DISMISSABLE = '.isu-alert, .isu-banner, .isu-toast-item, .isu-toast';
 
 function onDelegatedClick(event) {
@@ -386,7 +389,31 @@ function onDelegatedClick(event) {
     if (!panel) return;
     const open = panel.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
+    return;
   }
+
+  if (target.closest('[data-isu-theme-toggle]')) {
+    toggleTheme();
+    return;
+  }
+
+  const themeSet = target.closest('[data-isu-theme-set]');
+  if (themeSet) setTheme(/** @type {import('./theme.js').ThemePreference} */ (themeSet.getAttribute('data-isu-theme-set')));
+}
+
+// Theme buttons show their state with aria-pressed: the toggle is pressed in
+// dark theme, a data-isu-theme-set button when its value is the current choice.
+function syncThemeControls(root) {
+  const controls = root.querySelectorAll('[data-isu-theme-toggle], [data-isu-theme-set]');
+  if (controls.length === 0) return;
+  const theme = getTheme();
+  const preference = getThemePreference();
+  controls.forEach((el) => {
+    const pressed = el.hasAttribute('data-isu-theme-toggle')
+      ? theme === 'dark'
+      : el.getAttribute('data-isu-theme-set') === preference;
+    el.setAttribute('aria-pressed', String(pressed));
+  });
 }
 
 let delegatedInstalled = false;
@@ -395,6 +422,7 @@ function installDelegatedActions() {
   if (delegatedInstalled || typeof document === 'undefined') return;
   delegatedInstalled = true;
   document.addEventListener('click', onDelegatedClick);
+  onThemeChange(() => syncThemeControls(document));
 }
 
 /**
@@ -416,6 +444,7 @@ export function initAuto(root) {
   initSidebars(scope);
   initDatePickers(scope);
   initCopyLinks(scope);
+  syncThemeControls(scope);
   installDelegatedActions();
 }
 

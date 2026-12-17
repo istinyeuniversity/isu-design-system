@@ -1,6 +1,6 @@
 ---
 name: isu-design-system
-description: Use when building or changing UI in an app that depends on isu-design-system (Istinye University design system) — isu-* CSS classes, data-isu-* behavior (isu.js), JS factories, React components, theming, i18n, or the shared maintenance / error pages.
+description: Use when building or changing UI in an app that depends on isu-design-system (Istinye University design system) — isu-* CSS classes, data-isu-* behavior (isu.js), JS factories, theming, i18n, or the shared maintenance / error pages.
 ---
 
 # isu-design-system — guide for coding agents
@@ -17,22 +17,17 @@ UI uses isu-design-system: before UI work, read node_modules/isu-design-system/d
 
 ## How to use it (in this order)
 
-1. **Classes for the look.** Write normal HTML/JSX with `isu-*` classes:
+1. **Classes for the look.** Write normal HTML with `isu-*` classes:
    `<button class="isu-button isu-button-primary">`. Works in every stack
-   (Django, Razor, Jinja, HTMX, React `className`, Vue). Markup for every
+   (Django, Razor, Jinja, HTMX, Vue). Markup for every
    component: [classes.md](classes.md).
 2. **`data-isu-*` for behavior.** Modals, drawers, menus, tabs, accordions,
    date picker, multi-select, dismissible alerts, mobile navbar: add the
    attribute shown in [classes.md](classes.md) and load `dist/isu.js` (or call
-   `init(container)` from `isu-design-system` in a bundler/React app).
+   `init(container)` from `isu-design-system` in a bundled app).
 3. **JS factories only when the UI is built in JS** — e.g. a data table with
    sorting and paging (`createDataTable`), or toasts from code
    (`createToast`): [vanilla.md](vanilla.md).
-4. **React components are optional.** `isu-design-system/react` has a few
-   form controls and simple components ([react.md](react.md)). Classes +
-   `data-isu-*` work in React too; do not wait for a React version.
-5. JSON Schema forms: `isu-design-system/jsonforms` ([react.md](react.md#json-forms)).
-
 Always load the stylesheet once, at the app root:
 
 ```ts
