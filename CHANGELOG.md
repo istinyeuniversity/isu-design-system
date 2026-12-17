@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.8.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.3...v2.8.0) (2026-12-17)
+
+### Features
+
+* **maintenance:** shared maintenance page at `dist/maintenance.html` (also resolvable as `isu-design-system/maintenance.html`) for apps to show while they are down or being rebuilt. The page is a single self-contained file: Poppins / Space Grotesk fonts and the logo are inlined, so it makes no network requests. Language follows the system language (Turkish for `tr*`, English otherwise), theme follows the OS or `data-theme`, animations respect `prefers-reduced-motion`, and the page refreshes itself every 30 seconds (also without JavaScript) so users return to the app as soon as it is back
+* **maintenance:** `npm run build:maintenance` builds the page from `src/maintenance/` and runs as part of `npm run build`; `npm run test:pack` now fails if the page is missing from the tarball or references external resources
+
 ## [2.7.3](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.2...v2.7.3) (2026-11-11)
 
 ### Bug Fixes
