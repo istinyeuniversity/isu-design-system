@@ -663,6 +663,17 @@ React components and JSON Forms renderers only use existing `isu-*` classes and 
 - No new color or spacing values are hard-coded; everything flows through `tokens/colors.json` → `src/styles/tokens.css`
 - Focus, error and disabled states are rendered with the same classes as vanilla components, so contrast stays within WCAG 2 AA as long as the core tokens comply
 
+## 🚧 Maintenance page
+
+`dist/maintenance.html` is a shared maintenance page for apps built on this design system: show it while an app is down or being rebuilt.
+
+- **Self-contained**: fonts (Poppins, Space Grotesk) and the logo are inlined, so the page makes no network requests and renders the same when the app's own assets or the internet are unreachable.
+- **Language** follows the user's system language: Turkish for `tr*`, English otherwise (Turkish without JavaScript).
+- **Theme** follows the OS (`prefers-color-scheme`); `data-theme="light|dark"` on `<html>` overrides it. Animations stop under `prefers-reduced-motion`.
+- **Auto refresh** every 30 seconds (also without JavaScript), plus a "try now" button, so users return to the app as soon as it is back.
+
+Find it in an installed package at `node_modules/isu-design-system/dist/maintenance.html` (or resolve `isu-design-system/maintenance.html`). Source: `src/maintenance/maintenance.html`; `npm run build:maintenance` (part of `npm run build`) inlines the fonts and logo into the built file.
+
 ## 🧪 Tests, build & Storybook (summary)
 
 - **Build**: `npm run build` (unchanged, now also builds the React/JSON Forms layer)
@@ -1160,8 +1171,11 @@ isu-design-system/
 │   │   └── Table.js              # Data table component
 │   ├── styles/
 │   │   └── tokens.css           # Auto-generated design tokens
+│   ├── maintenance/             # Maintenance page source + fonts (OFL)
 │   └── assets/logos/            # University logos (EN/TR variants)
+├── scripts/build-maintenance.mjs # Builds dist/maintenance.html (inlines fonts + logo)
 ├── dist/isu.css                # Built CSS for distribution
+├── dist/maintenance.html       # Self-contained maintenance page
 ├── tailwind-preset.js          # Tailwind CSS preset
 ├── tokens/colors.json          # Color token definitions
 ├── build-tokens.js             # Style Dictionary build script
