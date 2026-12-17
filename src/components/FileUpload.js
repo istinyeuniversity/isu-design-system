@@ -1,9 +1,23 @@
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} FileUploadOptions
+ * @property {string} [icon='📄'] Text/emoji icon (inserted as text).
+ * @property {string} [text='Dosyanızı seçin']
+ * @property {string} [hint='PDF veya DOC, max 20MB']
+ * @property {((file: File) => void) | null} [onFileSelect=null] Called with the first chosen or dropped file.
+ */
+
+/**
+ * Click or drag-and-drop file picker area (single file).
+ * @param {FileUploadOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createFileUpload({ 
   icon = '📄', 
-  text = 'Dosyanızı seçin', 
-  hint = 'PDF veya DOC, max 20MB',
+  text = t('fileUpload.text', 'Dosyanızı seçin'),
+  hint = t('fileUpload.hint', 'PDF veya DOC, max 20MB'),
   onFileSelect = null 
-}) {
+} = {}) {
   const container = document.createElement('div');
   container.className = 'isu-file-upload';
 
@@ -11,7 +25,7 @@ export function createFileUpload({
   area.className = 'isu-file-upload-area';
   area.setAttribute('tabindex', '0');
   area.setAttribute('role', 'button');
-  area.setAttribute('aria-label', 'Dosya yükleme alanı');
+  area.setAttribute('aria-label', t('fileUpload.label', 'Dosya yükleme alanı'));
 
   const iconEl = document.createElement('div');
   iconEl.className = 'isu-file-upload-icon';

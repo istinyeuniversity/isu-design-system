@@ -1,4 +1,17 @@
-export function createScoreDisplay({ value = 0, label = 'Puan', max = 100 }) {
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} ScoreDisplayOptions
+ * @property {number} [value=0]
+ * @property {string} [label='Puan']
+ * @property {number} [max=100]
+ */
+
+/**
+ * Large score readout ("85 / 100").
+ * @param {ScoreDisplayOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createScoreDisplay({ value = 0, label = t('scoreDisplay.label', 'Puan'), max = 100 } = {}) {
   const display = document.createElement('div');
   display.className = 'isu-score-display';
   display.setAttribute('role', 'status');

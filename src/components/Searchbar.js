@@ -1,15 +1,37 @@
+import { t } from '../js/config.js';
 const SEARCH_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
 
 const CLEAR_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
 
+/**
+ * @typedef {object} SearchbarOptions
+ * @property {string} [placeholder='Search…']
+ * @property {string} [value='']
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [disabled=false]
+ * @property {string} [name='']
+ * @property {string} [id]
+ * @property {string} [ariaLabel='Search']
+ * @property {number} [debounce=0] Milliseconds to wait after typing before `onSearch`.
+ * @property {(value: string, event?: Event) => void} [onSearch] Called while typing (debounced) and with '' on clear.
+ * @property {(value: string, event: Event) => void} [onInput] Called on every keystroke.
+ * @property {() => void} [onClear]
+ * @property {(value: string, event: SubmitEvent) => void} [onSubmit] Enter key; the form submit is prevented.
+ */
+
+/**
+ * Search field with icon and clear button (`role="search"` form).
+ * @param {SearchbarOptions} [options]
+ * @returns {HTMLFormElement}
+ */
 export function createSearchbar({
-  placeholder = 'Search…',
+  placeholder = t('searchbar.placeholder', 'Search…'),
   value = '',
   size = 'md',
   disabled = false,
   name = '',
   id,
-  ariaLabel = 'Search',
+  ariaLabel = t('searchbar.label', 'Search'),
   debounce = 0,
   onSearch,
   onInput,
@@ -51,7 +73,7 @@ export function createSearchbar({
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
   clearBtn.className = 'isu-searchbar-clear';
-  clearBtn.setAttribute('aria-label', 'Clear search');
+  clearBtn.setAttribute('aria-label', t('searchbar.clear', 'Clear search'));
   clearBtn.innerHTML = CLEAR_ICON;
   clearBtn.addEventListener('click', () => {
     input.value = '';

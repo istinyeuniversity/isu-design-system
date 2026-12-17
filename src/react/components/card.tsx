@@ -19,16 +19,16 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   let className = hover ? 'isu-card-hover' : 'isu-card';
   if (variant === 'hover-lift') {
-    className = 'isu-card hover-lift';
+    className = 'isu-card isu-card-hover-lift';
   } else if (variant === 'stat-card') {
-    className = 'isu-card stat-card';
+    className = 'isu-card isu-card-stat';
   }
   return (
     <div className={className}>
-      {title ? <h3 className="isu-heading-4 mb-3">{title}</h3> : null}
+      {title ? <h3 className="isu-heading-4 isu-card-title">{title}</h3> : null}
       {children ? <div className="isu-body">{children}</div> : null}
       {footer ? (
-        <div className="mt-4 pt-4 border-t border-neutral/20">{footer}</div>
+        <div className="isu-card-footer">{footer}</div>
       ) : null}
     </div>
   );

@@ -1,22 +1,58 @@
-export function createAlert({ type = 'info', title = '', description = '', dismissible = false }) {
+import { t, warnDeprecated } from '../js/config.js';
+
+const FEEDBACK_VARIANTS = ['success', 'error', 'warning', 'info'];
+
+/**
+ * Resolves `variant` with the deprecated `type` alias (Alert, Toast).
+ * @param {string | undefined} variant
+ * @param {string | undefined} type
+ * @param {string} component
+ * @returns {string}
+ */
+function resolveFeedbackVariant(variant, type, component) {
+  if (type !== undefined) {
+    warnDeprecated(`${component}.type`, `${component}({ type }) — use { variant } instead.`);
+  }
+  const value = variant ?? type ?? 'info';
+  return FEEDBACK_VARIANTS.includes(value) ? value : 'info';
+}
+
+/**
+ * @typedef {object} AlertOptions
+ * @property {'success' | 'error' | 'warning' | 'info'} [variant='info']
+ * @property {'success' | 'error' | 'warning' | 'info'} [type] Deprecated alias of `variant`.
+ * @property {string} [title='']
+ * @property {string} [description='']
+ * @property {boolean} [dismissible=false] Adds a close button that removes the alert.
+ */
+
+/**
+ * Inline alert message with a variant icon (`role="alert"` for error/warning, `status` otherwise).
+ * @param {AlertOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createAlert({ variant, type, title = '', description = '', dismissible = false } = {}) {
+  const resolved = resolveFeedbackVariant(variant, type, 'createAlert');
   const alert = document.createElement('div');
 
-  const typeClasses = {
+  const variantClasses = {
     success: 'isu-alert-success',
     error: 'isu-alert-error',
     warning: 'isu-alert-warning',
     info: 'isu-alert-info'
   };
 
-  alert.className = `isu-alert ${typeClasses[type] || 'isu-alert-info'}`;
+  alert.className = `isu-alert ${variantClasses[resolved]}`;
+  alert.setAttribute('role', resolved === 'error' || resolved === 'warning' ? 'alert' : 'status');
 
   const content = document.createElement('div');
-  content.className = 'isu-alert-icon';
+  content.className = 'isu-alert-body';
 
   // Icon
   const icon = document.createElement('div');
   icon.className = 'isu-alert-icon';
-  icon.innerHTML = getAlertIcon(type);
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = getAlertIcon(resolved);
   content.appendChild(icon);
 
   // Text content
@@ -42,8 +78,10 @@ export function createAlert({ type = 'info', title = '', description = '', dismi
   // Dismiss button
   if (dismissible) {
     const dismissBtn = document.createElement('button');
-    dismissBtn.className = 'ml-4 text-current opacity-60 hover:opacity-100';
-    dismissBtn.innerHTML = '×';
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'isu-alert-dismiss';
+    dismissBtn.setAttribute('aria-label', t('common.close', 'Close'));
+    dismissBtn.innerHTML = '<span aria-hidden="true">×</span>';
     dismissBtn.onclick = () => alert.remove();
     content.appendChild(dismissBtn);
   }
@@ -54,16 +92,16 @@ export function createAlert({ type = 'info', title = '', description = '', dismi
 
 function getAlertIcon(type) {
   const icons = {
-    success: `<svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+    success: `<svg class="isu-feedback-icon isu-feedback-icon-success" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
     </svg>`,
-    error: `<svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+    error: `<svg class="isu-feedback-icon isu-feedback-icon-error" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 00-1.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
     </svg>`,
-    warning: `<svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+    warning: `<svg class="isu-feedback-icon isu-feedback-icon-warning" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
     </svg>`,
-    info: `<svg class="w-5 h-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+    info: `<svg class="isu-feedback-icon isu-feedback-icon-info" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
     </svg>`
   };
@@ -71,7 +109,19 @@ function getAlertIcon(type) {
   return icons[type] || icons.info;
 }
 
-export function createBadge({ text = '', variant = 'primary', size = 'sm' }) {
+/**
+ * @typedef {object} BadgeOptions
+ * @property {string} [text='']
+ * @property {'primary' | 'secondary' | 'success' | 'warning' | 'error'} [variant='primary']
+ * @property {'sm' | 'md' | 'lg'} [size='sm']
+ */
+
+/**
+ * Small status/label pill.
+ * @param {BadgeOptions} [options]
+ * @returns {HTMLSpanElement}
+ */
+export function createBadge({ text = '', variant = 'primary', size = 'sm' } = {}) {
   const badge = document.createElement('span');
 
   const variantClasses = {
@@ -83,18 +133,28 @@ export function createBadge({ text = '', variant = 'primary', size = 'sm' }) {
   };
 
   const sizeClasses = {
-    sm: 'text-xs px-2.5 py-0.5',
-    md: 'text-sm px-3 py-1',
-    lg: 'text-base px-4 py-1.5'
+    sm: 'isu-badge-sm',
+    md: 'isu-badge-md',
+    lg: 'isu-badge-lg'
   };
 
-  badge.className = `isu-badge ${variantClasses[variant] || 'isu-badge-primary'} ${sizeClasses[size] || 'text-xs px-2.5 py-0.5'}`;
+  badge.className = `isu-badge ${variantClasses[variant] || 'isu-badge-primary'} ${sizeClasses[size] || sizeClasses.sm}`;
   badge.textContent = text;
 
   return badge;
 }
 
-export function createSpinner({ size = 'md' }) {
+/**
+ * @typedef {object} SpinnerOptions
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ */
+
+/**
+ * Loading spinner.
+ * @param {SpinnerOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createSpinner({ size = 'md' } = {}) {
   const spinner = document.createElement('div');
 
   const sizeClasses = {
@@ -108,25 +168,47 @@ export function createSpinner({ size = 'md' }) {
   return spinner;
 }
 
-export function createProgressBar({ value = 0, max = 100, showLabel = true }) {
+/**
+ * @typedef {object} ProgressBarOptions
+ * @property {number} [value=0]
+ * @property {number} [max=100]
+ * @property {boolean} [showLabel=true] Shows the percentage.
+ * @property {string} [label='Progress'] Accessible name (and visible label text).
+ */
+
+/**
+ * Determinate progress bar.
+ * @param {ProgressBarOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createProgressBar({ value = 0, max = 100, showLabel = true, label = t('progress.label', 'Progress') } = {}) {
   const container = document.createElement('div');
+  const percent = max > 0 ? Math.round((value / max) * 100) : 0;
 
   if (showLabel) {
-    const label = document.createElement('div');
-    label.className = 'isu-flex justify-between items-center mb-2';
-    label.innerHTML = `
-      <span class="isu-body-sm">Progress</span>
-      <span class="isu-body-sm text-primary">${Math.round((value / max) * 100)}%</span>
-    `;
-    container.appendChild(label);
+    const header = document.createElement('div');
+    header.className = 'isu-flex isu-progress-header';
+    const labelEl = document.createElement('span');
+    labelEl.className = 'isu-body-sm';
+    labelEl.textContent = label;
+    const valueEl = document.createElement('span');
+    valueEl.className = 'isu-body-sm isu-progress-value';
+    valueEl.textContent = `${percent}%`;
+    header.append(labelEl, valueEl);
+    container.appendChild(header);
   }
 
   const progressContainer = document.createElement('div');
   progressContainer.className = 'isu-progress';
+  progressContainer.setAttribute('role', 'progressbar');
+  progressContainer.setAttribute('aria-valuemin', '0');
+  progressContainer.setAttribute('aria-valuemax', String(max));
+  progressContainer.setAttribute('aria-valuenow', String(value));
+  if (showLabel) progressContainer.setAttribute('aria-label', label);
 
   const progressBar = document.createElement('div');
   progressBar.className = 'isu-progress-bar';
-  progressBar.style.width = `${(value / max) * 100}%`;
+  progressBar.style.width = `${max > 0 ? (value / max) * 100 : 0}%`;
 
   progressContainer.appendChild(progressBar);
   container.appendChild(progressContainer);
@@ -134,40 +216,58 @@ export function createProgressBar({ value = 0, max = 100, showLabel = true }) {
   return container;
 }
 
-export function createToast({ type = 'info', title = '', message = '', duration = 5000 }) {
+/**
+ * @typedef {object} ToastOptions
+ * @property {'success' | 'error' | 'warning' | 'info'} [variant='info']
+ * @property {'success' | 'error' | 'warning' | 'info'} [type] Deprecated alias of `variant`.
+ * @property {string} [title='']
+ * @property {string} [message='']
+ * @property {number} [duration=5000] Milliseconds before the toast removes itself; 0 keeps it.
+ */
+
+/**
+ * Toast notification item (`.isu-toast-item`). It is not positioned: append it
+ * to your own fixed-position stack (e.g. bottom-right of the viewport).
+ * @param {ToastOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createToast({ variant, type, title = '', message = '', duration = 5000 } = {}) {
+  const resolved = resolveFeedbackVariant(variant, type, 'createToast');
   const toast = document.createElement('div');
 
-  const typeClasses = {
+  const variantClasses = {
     success: 'isu-toast-success',
     error: 'isu-toast-error',
     warning: 'isu-toast-warning',
     info: 'isu-toast-info'
   };
 
-  toast.className = `isu-toast-item ${typeClasses[type] || 'isu-toast-info'}`;
+  toast.className = `isu-toast-item ${variantClasses[resolved]}`;
+  toast.setAttribute('role', resolved === 'error' || resolved === 'warning' ? 'alert' : 'status');
 
   const content = document.createElement('div');
-  content.className = 'isu-flex items-start space-x-3';
+  content.className = 'isu-flex isu-toast-content';
 
   // Icon
   const iconDiv = document.createElement('div');
-  iconDiv.innerHTML = getAlertIcon(type);
+  iconDiv.setAttribute('aria-hidden', 'true');
+  iconDiv.innerHTML = getAlertIcon(resolved);
   content.appendChild(iconDiv);
 
   // Text
   const textDiv = document.createElement('div');
-  textDiv.className = 'flex-1';
+  textDiv.className = 'isu-toast-text';
 
   if (title) {
     const titleEl = document.createElement('h4');
-    titleEl.className = 'font-medium';
+    titleEl.className = 'isu-toast-title';
     titleEl.textContent = title;
     textDiv.appendChild(titleEl);
   }
 
   if (message) {
     const messageEl = document.createElement('p');
-    messageEl.className = 'text-sm';
+    messageEl.className = 'isu-toast-message';
     messageEl.textContent = message;
     textDiv.appendChild(messageEl);
   }
@@ -187,12 +287,23 @@ export function createToast({ type = 'info', title = '', message = '', duration 
   return toast;
 }
 
-export function createLoadingOverlay({ text = 'Loading...' }) {
+/**
+ * @typedef {object} LoadingOverlayOptions
+ * @property {string} [text='Loading...']
+ */
+
+/**
+ * Overlay with a spinner and text, for blocking a region while loading.
+ * @param {LoadingOverlayOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createLoadingOverlay({ text = t('loadingOverlay.text', 'Loading...') } = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'isu-loading-overlay';
+  overlay.setAttribute('role', 'status');
 
   const content = document.createElement('div');
-  content.className = 'isu-flex items-center';
+  content.className = 'isu-flex isu-loading-overlay-content';
 
   const spinner = createSpinner({ size: 'lg' });
   const textEl = document.createElement('span');
@@ -206,6 +317,29 @@ export function createLoadingOverlay({ text = 'Loading...' }) {
   return overlay;
 }
 
+/**
+ * @typedef {object} BannerAction
+ * @property {string} label
+ * @property {(event: MouseEvent) => void} [onClick]
+ */
+
+/**
+ * @typedef {object} BannerOptions
+ * @property {'info' | 'success' | 'warning' | 'error'} [variant='info'] `warning`/`error` use `role="alert"`, others `role="status"`.
+ * @property {string} [title='']
+ * @property {string | Element} [description=''] Inserted as text when a string.
+ * @property {string | Element} [icon] Overrides the variant icon. String values are inserted as HTML: pass only trusted markup.
+ * @property {Element | BannerAction} [action] Call-to-action button.
+ * @property {boolean} [dismissible=true]
+ * @property {boolean} [sticky=false] Sticks to the top of the viewport.
+ * @property {() => void} [onDismiss]
+ */
+
+/**
+ * Full-width announcement banner (system notices, maintenance warnings).
+ * @param {BannerOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createBanner({
   variant = 'info',
   title = '',
@@ -244,10 +378,10 @@ export function createBanner({
   const content = document.createElement('div');
   content.className = 'isu-banner-content';
   if (title) {
-    const t = document.createElement('div');
-    t.className = 'isu-banner-title';
-    t.textContent = title;
-    content.appendChild(t);
+    const titleEl = document.createElement('div');
+    titleEl.className = 'isu-banner-title';
+    titleEl.textContent = title;
+    content.appendChild(titleEl);
   }
   if (description) {
     const d = document.createElement('div');
@@ -280,7 +414,7 @@ export function createBanner({
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'isu-banner-close';
-    closeBtn.setAttribute('aria-label', 'Kapat');
+    closeBtn.setAttribute('aria-label', t('banner.dismiss', 'Kapat'));
     closeBtn.innerHTML = '<span aria-hidden="true">×</span>';
     closeBtn.addEventListener('click', () => {
       banner.remove();

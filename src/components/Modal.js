@@ -1,3 +1,4 @@
+import { t } from '../js/config.js';
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'area[href]',
@@ -47,6 +48,24 @@ function trapFocus(e, dialog) {
   }
 }
 
+/**
+ * @typedef {object} ModalOptions
+ * @property {string} [title='']
+ * @property {string} [description=''] Text under the title (`aria-describedby`).
+ * @property {string | Element} [content=''] Body. String values are inserted as HTML: pass only trusted markup.
+ * @property {string | Element | Element[] | null} [footer=null] Footer actions. String values are inserted as HTML: pass only trusted markup.
+ * @property {'sm' | 'md' | 'lg' | 'xl' | 'full'} [size='md']
+ * @property {boolean} [closable=true] Shows the close button.
+ * @property {boolean} [closeOnBackdrop=true]
+ * @property {boolean} [closeOnEscape=true]
+ * @property {() => void} [onClose]
+ */
+
+/**
+ * Modal dialog (focus trap, Esc to close, scroll lock). Call `openModal(modal)` to show it.
+ * @param {ModalOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createModal({
   title = '',
   description = '',
@@ -111,7 +130,7 @@ export function createModal({
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'isu-modal-close';
-      closeBtn.setAttribute('aria-label', 'Close dialog');
+      closeBtn.setAttribute('aria-label', t('modal.close', 'Close dialog'));
       closeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
       closeBtn.addEventListener('click', () => closeModal(modal));
       header.appendChild(closeBtn);
@@ -155,6 +174,11 @@ export function createModal({
   return modal;
 }
 
+/**
+ * Opens a modal created by `createModal` (appends it to `document.body` if detached) and moves focus into it.
+ * @param {Element} modal
+ * @returns {Element | undefined}
+ */
 export function openModal(modal) {
   if (!modal || !(modal instanceof Element)) return;
   if (!modal.isConnected) {
@@ -192,6 +216,11 @@ export function openModal(modal) {
   return modal;
 }
 
+/**
+ * Closes a modal: removes it after the transition, restores focus, then calls `onClose`.
+ * @param {Element} modal
+ * @returns {void}
+ */
 export function closeModal(modal) {
   if (!modal || !(modal instanceof Element)) return;
   if (modal.__isuClosing) return;
@@ -220,11 +249,25 @@ export function closeModal(modal) {
   }, transitionMs);
 }
 
+/**
+ * @typedef {object} ConfirmModalOptions
+ * @property {string} [title='Confirm']
+ * @property {string} [message='']
+ * @property {string} [confirmLabel='Confirm']
+ * @property {string} [cancelLabel='Cancel']
+ * @property {'primary' | 'secondary' | 'outline' | 'ghost' | 'success' | 'warning' | 'error'} [variant='primary'] Confirm button variant (`error` for destructive actions).
+ */
+
+/**
+ * Opens a confirmation dialog and resolves when it closes.
+ * @param {ConfirmModalOptions} [options]
+ * @returns {Promise<boolean>} true when confirmed, false when cancelled or dismissed.
+ */
 export function confirmModal({
-  title = 'Confirm',
+  title = t('confirm.title', 'Confirm'),
   message = '',
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = t('confirm.confirm', 'Confirm'),
+  cancelLabel = t('confirm.cancel', 'Cancel'),
   variant = 'primary',
 } = {}) {
   return new Promise((resolve) => {

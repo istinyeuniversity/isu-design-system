@@ -9,11 +9,14 @@ import type {
 } from '@jsonforms/core';
 import {
   and,
+  hasType,
+  isDateControl,
   isEnumControl,
   isNumberControl,
   isStringControl,
   optionIs,
   rankWith,
+  schemaMatches,
   uiTypeIs
 } from '@jsonforms/core';
 import {
@@ -390,6 +393,9 @@ const LabelRenderer: React.FC<LabelRendererProps> = ({ text, visible }) => {
   return <p className="isu-body-sm">{text}</p>;
 };
 
+// Ranks: the generic string/number controls are 3; anything more specific
+// (enum, date, multi-enum, rating) must rank higher, otherwise JSON Forms
+// keeps the first registered tester on a tie and renders a plain text input.
 export const isuStringControlTester: RankedTester = rankWith(3, isStringControl);
 
 export const isuMultilineStringControlTester: RankedTester = rankWith(
@@ -397,11 +403,24 @@ export const isuMultilineStringControlTester: RankedTester = rankWith(
   and(isStringControl, optionIs('multi', true))
 );
 
-export const isuEnumControlTester: RankedTester = rankWith(3, isEnumControl);
+export const isuEnumControlTester: RankedTester = rankWith(4, isEnumControl);
 
+const hasEnumItems = schemaMatches(
+  schema =>
+    hasType(schema, 'array') &&
+    typeof schema.items === 'object' &&
+    !Array.isArray(schema.items) &&
+    (Array.isArray(schema.items.enum) || Array.isArray(schema.items.oneOf))
+);
+
+// An array whose items are an enum (`{ type: 'array', items: { enum: [...] } }`),
+// or, as before, an enum control with `options.multi: true`.
 export const isuMultiEnumControlTester: RankedTester = rankWith(
-  4,
-  and(isEnumControl, optionIs('multi', true))
+  5,
+  and(uiTypeIs('Control'), (uischema, schema, context) =>
+    hasEnumItems(uischema, schema, context) ||
+    and(isEnumControl, optionIs('multi', true))(uischema, schema, context)
+  )
 );
 
 export const isuNumberControlTester: RankedTester = rankWith(3, isNumberControl);
@@ -411,10 +430,8 @@ export const isuRatingControlTester: RankedTester = rankWith(
   and(isNumberControl, optionIs('format', 'rating'))
 );
 
-export const isuDateControlTester: RankedTester = rankWith(
-  3,
-  and(isStringControl, optionIs('format', 'date'))
-);
+// `format: 'date'` in the schema or in the UI schema options.
+export const isuDateControlTester: RankedTester = rankWith(4, and(isStringControl, isDateControl));
 
 export const isuGroupTester: RankedTester = rankWith(3, uiTypeIs('Group'));
 
@@ -444,3 +461,6 @@ export const isuRenderers: JsonFormsRendererRegistryEntry[] = [
 
 export const isuCells: JsonFormsCellRendererRegistryEntry[] = [];
 
+
+export type { IsuJsonFormsI18nOptions, IsuJsonFormsLocale } from './i18n.js';
+export { createIsuJsonFormsI18n } from './i18n.js';

@@ -1,8 +1,40 @@
+import { t } from '../js/config.js';
 const CHEVRON_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
 
 let uidCounter = 0;
 const uid = () => `isu-acc-${++uidCounter}`;
 
+/**
+ * @typedef {object} AccordionItem
+ * @property {string | Element} title Header text, or an Element (cloned).
+ * @property {string | Element} [content] Panel body. String values are inserted as HTML: pass only trusted markup, never raw user input (use an Element or escape it).
+ * @property {string} [value] Stable identifier; defaults to the item index as a string.
+ * @property {boolean} [disabled]
+ */
+
+/**
+ * @typedef {object} AccordionOptions
+ * @property {AccordionItem[]} [items=[]]
+ * @property {'single' | 'multiple'} [type='single'] `multiple` lets several panels stay open.
+ * @property {string | string[]} [defaultValue] Initially open item value(s).
+ * @property {boolean} [collapsible=true] In `single` mode, whether the open panel can be closed.
+ * @property {boolean} [ghost=false] Borderless variant.
+ * @property {1 | 2 | 3 | 4 | 5 | 6} [headingLevel=3] Heading level wrapping each trigger.
+ * @property {string} [ariaLabel='Accordion']
+ * @property {(value: string | string[] | null) => void} [onChange] Open value(s) after a change.
+ */
+
+/**
+ * @typedef {object} AccordionInstance
+ * @property {() => string | string[] | null} getValue
+ * @property {(value: string | string[] | null) => void} setValue
+ */
+
+/**
+ * Accessible accordion (WAI-ARIA disclosure pattern, Arrow/Home/End keys).
+ * @param {AccordionOptions} [options]
+ * @returns {HTMLDivElement & AccordionInstance}
+ */
 export function createAccordion({
   items = [],
   type = 'single',
@@ -10,7 +42,7 @@ export function createAccordion({
   collapsible = true,
   ghost = false,
   headingLevel = 3,
-  ariaLabel = 'Accordion',
+  ariaLabel = t('accordion.label', 'Accordion'),
   onChange,
 } = {}) {
   const hLevel = Math.min(6, Math.max(1, Number(headingLevel) || 3));

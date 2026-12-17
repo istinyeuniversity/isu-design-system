@@ -1,6 +1,39 @@
+import { t } from '../js/config.js';
 let uidCounter = 0;
 const uid = () => `isu-tabs-${++uidCounter}`;
 
+/**
+ * @typedef {object} TabItem
+ * @property {string | Element} label
+ * @property {string | Element} [content] Panel content. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [value] Defaults to the tab index as a string.
+ * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
+ * @property {boolean} [disabled]
+ */
+
+/**
+ * @typedef {object} TabsOptions
+ * @property {TabItem[]} [tabs=[]]
+ * @property {string} [defaultValue] Initially selected tab value.
+ * @property {'horizontal' | 'vertical'} [orientation='horizontal']
+ * @property {'line' | 'pills'} [variant='line']
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [activateOnFocus=true] Arrow keys select immediately (false: Enter/Space selects).
+ * @property {string} [ariaLabel='Tabs']
+ * @property {(value: string) => void} [onChange]
+ */
+
+/**
+ * @typedef {object} TabsInstance
+ * @property {() => string} getValue
+ * @property {(value: string) => void} setValue
+ */
+
+/**
+ * Accessible tabs (WAI-ARIA tabs pattern: Arrow/Home/End keys).
+ * @param {TabsOptions} [options]
+ * @returns {HTMLDivElement & TabsInstance}
+ */
 export function createTabs({
   tabs = [],
   defaultValue,
@@ -8,7 +41,7 @@ export function createTabs({
   variant = 'line',
   size = 'md',
   activateOnFocus = true,
-  ariaLabel = 'Tabs',
+  ariaLabel = t('tabs.label', 'Tabs'),
   onChange,
 } = {}) {
   const isVertical = orientation === 'vertical';
@@ -31,8 +64,8 @@ export function createTabs({
   const panels = document.createElement('div');
   panels.className = 'isu-tabs-panels';
 
-  const values = tabs.map((t, i) => (t.value != null ? t.value : String(i)));
-  const firstEnabledIdx = tabs.findIndex((t) => !t.disabled);
+  const values = tabs.map((tab, i) => (tab.value != null ? tab.value : String(i)));
+  const firstEnabledIdx = tabs.findIndex((tab) => !tab.disabled);
   const defaultIdx = values.indexOf(defaultValue);
   let current;
   if (defaultIdx >= 0 && !tabs[defaultIdx].disabled) {

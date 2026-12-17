@@ -766,7 +766,8 @@
     opacity: 0.6;
   }
 
-  &.error {
+  &.error,
+  &[aria-invalid='true'] {
     border-color: var(--error);
     --tw-ring-color: rgba(var(--error-rgb), 0.2);
   }
@@ -1012,6 +1013,43 @@
 @utility isu-flex-column {
   @apply flex flex-col;
 }
+@utility isu-card-title {
+  @apply mb-3;
+}
+@utility isu-card-footer {
+  @apply mt-4 pt-4 border-t border-neutral/20;
+}
+@utility isu-choice-label {
+  /* Checkbox / radio wrapped in its label */
+  @apply items-center space-x-3 cursor-pointer;
+}
+@utility isu-flex-justify-start {
+  @apply justify-start;
+}
+@utility isu-flex-justify-end {
+  @apply justify-end;
+}
+@utility isu-flex-justify-center {
+  @apply justify-center;
+}
+@utility isu-flex-justify-between {
+  @apply justify-between;
+}
+@utility isu-flex-justify-around {
+  @apply justify-around;
+}
+@utility isu-flex-align-start {
+  @apply items-start;
+}
+@utility isu-flex-align-end {
+  @apply items-end;
+}
+@utility isu-flex-align-center {
+  @apply items-center;
+}
+@utility isu-flex-align-stretch {
+  @apply items-stretch;
+}
 @utility isu-card {
   @apply rounded-lg border-2 p-6 shadow-xs;
   background-color: white;
@@ -1019,44 +1057,44 @@
   border-color: var(--border-primary);
 
   /* ------ Card Variants ------ */
-  &.hover-lift {
+  &:is(.hover-lift, .isu-card-hover-lift) {
     @apply transition-all duration-300 cursor-pointer;
   }
 
-  &.hover-lift:hover {
+  &:is(.hover-lift, .isu-card-hover-lift):hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 
-  &.stat-card {
+  &:is(.stat-card, .isu-card-stat) {
     @apply text-center;
   }
 
-  &.stat-card .isu-heading-3 {
+  &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
-  &.stat-card {
+  &:is(.stat-card, .isu-card-stat) {
     @apply rounded-lg border-2 p-6 shadow-xs text-center;
     background-color: var(--bg-secondary);
     color: var(--text-primary);
     border-color: var(--border-primary);
   }
 
-  &.stat-card .isu-heading-3 {
+  &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
-  &.hover-lift {
+  &:is(.hover-lift, .isu-card-hover-lift) {
     @apply rounded-lg border-2 p-6 shadow-xs transition-all duration-300 cursor-pointer;
     background-color: var(--bg-secondary);
     color: var(--text-primary);
     border-color: var(--border-primary);
   }
 
-  &.hover-lift:hover {
+  &:is(.hover-lift, .isu-card-hover-lift):hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
@@ -1069,21 +1107,21 @@
   }
 
   /* Card variants dark theme */
-  [data-theme='dark'] &.hover-lift:hover {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift):hover {
     box-shadow: var(--shadow-lg);
   }
 
-  [data-theme='dark'] &.stat-card {
+  [data-theme='dark'] &:is(.stat-card, .isu-card-stat) {
     background-color: var(--bg-tertiary);
     border-color: var(--border-primary);
   }
 
-  [data-theme='dark'] &.hover-lift {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift) {
     background-color: var(--bg-tertiary);
     border-color: var(--border-primary);
   }
 
-  [data-theme='dark'] &.hover-lift:hover {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift):hover {
     box-shadow: var(--shadow-lg);
   }
 }
@@ -1125,6 +1163,21 @@
 }
 @utility isu-logo {
   @apply h-12 w-auto;
+}
+@utility isu-logo-sm {
+  @apply h-8 w-auto;
+}
+@utility isu-logo-lg {
+  @apply h-16 w-auto;
+}
+@utility isu-logo-xl {
+  @apply h-20 w-auto;
+}
+@utility isu-logo-with-text {
+  @apply items-center space-x-3;
+}
+@utility isu-logo-text {
+  @apply text-gray-900;
 }
 @utility isu-logo-link {
   display: inline-flex;
@@ -1906,15 +1959,6 @@
     transform: translate(0, 0);
   }
 
-  & [data-tooltip]::before {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  & [data-tooltip]::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
 }
 @utility isu-sidebar-divider {
   border: 0;
@@ -1941,17 +1985,13 @@
   font-family: var(--font-heading);
   color: var(--text-primary);
 
-  .isu-card.stat-card & {
+  .isu-card.stat-card &,
+  .isu-card.isu-card-stat & {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
   .stat-card & {
-    @apply mb-2;
-    color: var(--isu-primary);
-  }
-
-  .isu-card.stat-card & {
     @apply mb-2;
     color: var(--isu-primary);
   }
@@ -2052,6 +2092,10 @@
   @apply mx-2 text-gray-400;
   font-family: var(--font-body);
 }
+@utility isu-breadcrumb-current {
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
 @utility isu-pagination {
   @apply flex items-center justify-center space-x-1 mt-8;
 }
@@ -2059,6 +2103,11 @@
   @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
            text-gray-600 hover:text-primary hover:bg-primary/5;
   font-family: var(--font-body);
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
 
   &.active {
     @apply text-primary bg-primary/10;
@@ -2076,6 +2125,23 @@
   @apply px-2 py-2 text-sm;
   font-family: var(--font-body);
   color: var(--text-tertiary);
+}
+@utility isu-pagination-ellipsis {
+  @apply text-gray-400;
+}
+@utility isu-nav-tabs {
+  /* Legacy Navigation.createTabs strip */
+  @apply border-b border-neutral/20 mb-4;
+}
+@utility isu-nav-tab {
+  @apply px-4 py-2;
+
+  &.active {
+    @apply border-b-2 border-primary;
+  }
+}
+@utility isu-nav-brand-logo {
+  @apply h-8 w-auto;
 }
 @utility isu-nav {
   width: 100%;
@@ -2287,6 +2353,11 @@
     border-color: var(--info-border);
   }
 }
+/* Row: icon + content + dismiss button. `isu-alert-icon` on the wrapper is the
+   pre-2.9 name of this layout and keeps working. */
+@utility isu-alert-body {
+  @apply flex items-start space-x-3;
+}
 @utility isu-alert-icon {
   @apply flex items-start space-x-3;
 }
@@ -2304,6 +2375,55 @@
 @utility isu-badge {
   @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   font-family: var(--font-body);
+}
+@utility isu-badge-sm {
+  @apply text-xs px-2.5 py-0.5;
+}
+@utility isu-badge-md {
+  @apply text-sm px-3 py-1;
+}
+@utility isu-badge-lg {
+  @apply text-base px-4 py-1.5;
+}
+@utility isu-feedback-icon {
+  /* Status icons in Alert, Toast and Banner */
+  @apply w-5 h-5;
+}
+@utility isu-feedback-icon-success {
+  @apply text-green-400;
+}
+@utility isu-feedback-icon-error {
+  @apply text-red-400;
+}
+@utility isu-feedback-icon-warning {
+  @apply text-yellow-400;
+}
+@utility isu-feedback-icon-info {
+  @apply text-blue-400;
+}
+@utility isu-alert-dismiss {
+  @apply ml-4 text-current opacity-60 hover:opacity-100;
+}
+@utility isu-progress-header {
+  @apply justify-between items-center mb-2;
+}
+@utility isu-progress-value {
+  @apply text-primary;
+}
+@utility isu-toast-content {
+  @apply items-start space-x-3;
+}
+@utility isu-toast-text {
+  @apply flex-1;
+}
+@utility isu-toast-title {
+  @apply font-medium;
+}
+@utility isu-toast-message {
+  @apply text-sm;
+}
+@utility isu-loading-overlay-content {
+  @apply items-center;
 }
 @utility isu-badge-primary {
   background-color: rgba(96, 165, 250, 0.1);
@@ -7597,6 +7717,16 @@
     transform: translateY(-50%) translateX(-4px);
     border-top-color: transparent;
     border-right-color: #111827;
+  }
+
+  [data-tooltip]:hover::before,
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::before,
+  [data-tooltip]:focus-visible::after,
+  [data-tooltip].is-open::before,
+  [data-tooltip].is-open::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   [data-tooltip][data-tooltip-placement="left"]:hover::before,

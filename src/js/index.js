@@ -24,8 +24,6 @@ import { createStat, createStatCard, createStatGroup } from '../components/Stat.
 import { createStepIndicator } from '../components/StepIndicator.js';
 import { createTimeline } from '../components/Timeline.js';
 import { createTable, createDataTable } from '../components/Table.js';
-import { createNumberInput, createPinInput } from '../components/Input.js';
-import { createBanner } from '../components/Feedback.js';
 import { createBreadcrumb, createPagination, createNavBar } from '../components/Navigation.js';
 import { createFooter } from '../components/Footer.js';
 import { createEmptyState } from '../components/EmptyState.js';
@@ -35,6 +33,12 @@ import { createScoreDisplay } from '../components/ScoreDisplay.js';
 import { createLogo, createLogoLink, createLogoWithText } from '../components/Logo.js';
 import { createSidebar, createSidebarShell } from '../components/Sidebar.js';
 import { ISUMultiSelect, createMultiSelect, ISUFilterSelect, createFilterSelect } from '../components/MultiSelect.js';
+import { createMenu } from '../components/Menu.js';
+import { createIconButton } from '../components/IconButton.js';
+import { createAlert, createBadge, createSpinner, createProgressBar, createToast, createLoadingOverlay, createBanner } from '../components/Feedback.js';
+import { createInput, createTextarea, createSelect, createCheckbox, createRadio, createFormGroup, createNumberInput, createPinInput } from '../components/Input.js';
+import { createHeading, createParagraph, createLink, createQuote, createCaption, createTextBlock } from '../components/Typography.js';
+import { configure, getConfig, getMessages } from './config.js';
 import { initAuto } from './auto-init.js';
 
 const ISU = {
@@ -100,8 +104,31 @@ const ISU = {
   createMultiSelect,
   ISUFilterSelect,
   createFilterSelect,
+  createMenu,
+  createIconButton,
+  createAlert,
+  createBadge,
+  createSpinner,
+  createProgressBar,
+  createToast,
+  createLoadingOverlay,
+  createInput,
+  createTextarea,
+  createSelect,
+  createCheckbox,
+  createRadio,
+  createFormGroup,
+  createHeading,
+  createParagraph,
+  createLink,
+  createQuote,
+  createCaption,
+  createTextBlock,
+  configure,
+  getConfig,
+  getMessages,
   init: initAuto,
-  version: '2.8.0',
+  version: '2.9.0',
 };
 
 if (typeof window !== 'undefined') {
@@ -116,6 +143,9 @@ if (typeof window !== 'undefined') {
 }
 
 export default ISU;
+
+/** Package version (same as `ISU.version`; also `window.ISU.version` in the script build). */
+export const version = ISU.version;
 export {
   createDrawer,
   openDrawer,
@@ -179,5 +209,29 @@ export {
   createMultiSelect,
   ISUFilterSelect,
   createFilterSelect,
+  createMenu,
+  createIconButton,
+  createAlert,
+  createBadge,
+  createSpinner,
+  createProgressBar,
+  createToast,
+  createLoadingOverlay,
+  createInput,
+  createTextarea,
+  createSelect,
+  createCheckbox,
+  createRadio,
+  createFormGroup,
+  createHeading,
+  createParagraph,
+  createLink,
+  createQuote,
+  createCaption,
+  createTextBlock,
+  configure,
+  getConfig,
+  getMessages,
   initAuto,
+  initAuto as init,
 };

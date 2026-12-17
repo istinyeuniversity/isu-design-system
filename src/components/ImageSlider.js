@@ -1,3 +1,40 @@
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} ImageSlide
+ * @property {string} src
+ * @property {string} [alt]
+ * @property {string | Element} [caption] String values are inserted as HTML: pass only trusted markup.
+ * @property {'lazy' | 'eager'} [loading]
+ */
+
+/**
+ * @typedef {object} ImageSliderOptions
+ * @property {Array<ImageSlide | Element | string>} [slides=[]] Slide objects, Elements, or HTML strings (String values are inserted as HTML: pass only trusted markup.)
+ * @property {number} [startIndex=0]
+ * @property {boolean} [autoplay=false] Pauses on hover/focus; never runs under `prefers-reduced-motion`.
+ * @property {number} [interval=5000] Autoplay interval in milliseconds.
+ * @property {boolean} [loop=true]
+ * @property {boolean} [showArrows=true]
+ * @property {boolean} [showIndicators=true]
+ * @property {string} [ariaLabel='Image slider']
+ * @property {(index: number) => void} [onChange]
+ */
+
+/**
+ * @typedef {object} ImageSliderInstance
+ * @property {(index: number) => void} goTo
+ * @property {() => void} next
+ * @property {() => void} prev
+ * @property {() => void} play
+ * @property {() => void} pause
+ * @property {() => number} getIndex
+ */
+
+/**
+ * Carousel with arrows, indicators, keyboard and optional autoplay.
+ * @param {ImageSliderOptions} [options]
+ * @returns {HTMLDivElement & ImageSliderInstance}
+ */
 export function createImageSlider({
   slides = [],
   startIndex = 0,
@@ -6,13 +43,13 @@ export function createImageSlider({
   loop = true,
   showArrows = true,
   showIndicators = true,
-  ariaLabel = 'Image slider',
+  ariaLabel = t('imageSlider.label', 'Image slider'),
   onChange,
 } = {}) {
   const root = document.createElement('div');
   root.className = 'isu-image-slider';
   root.setAttribute('role', 'region');
-  root.setAttribute('aria-roledescription', 'carousel');
+  root.setAttribute('aria-roledescription', t('imageSlider.roleDescription', 'carousel'));
   root.setAttribute('aria-label', ariaLabel);
   root.tabIndex = 0;
 
@@ -65,7 +102,7 @@ export function createImageSlider({
     prevBtn = document.createElement('button');
     prevBtn.type = 'button';
     prevBtn.className = 'isu-image-slider-prev';
-    prevBtn.setAttribute('aria-label', 'Previous slide');
+    prevBtn.setAttribute('aria-label', t('imageSlider.prev', 'Previous slide'));
     prevBtn.innerHTML = '<span aria-hidden="true">‹</span>';
     prevBtn.addEventListener('click', () => prev());
     root.appendChild(prevBtn);
@@ -73,7 +110,7 @@ export function createImageSlider({
     nextBtn = document.createElement('button');
     nextBtn.type = 'button';
     nextBtn.className = 'isu-image-slider-next';
-    nextBtn.setAttribute('aria-label', 'Next slide');
+    nextBtn.setAttribute('aria-label', t('imageSlider.next', 'Next slide'));
     nextBtn.innerHTML = '<span aria-hidden="true">›</span>';
     nextBtn.addEventListener('click', () => next());
     root.appendChild(nextBtn);
@@ -83,13 +120,13 @@ export function createImageSlider({
     const dots = document.createElement('div');
     dots.className = 'isu-image-slider-indicators';
     dots.setAttribute('role', 'tablist');
-    dots.setAttribute('aria-label', 'Slide selection');
+    dots.setAttribute('aria-label', t('imageSlider.dots', 'Slide selection'));
     slides.forEach((_, i) => {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = 'isu-image-slider-dot';
       dot.setAttribute('role', 'tab');
-      dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      dot.setAttribute('aria-label', t('imageSlider.goTo', (n) => `Go to slide ${n}`, i + 1));
       dot.addEventListener('click', () => goTo(i));
       dots.appendChild(dot);
       indicators.push(dot);

@@ -1,3 +1,5 @@
+import { currentLocale } from '../js/config.js';
+
 const LOCALES = {
   tr: {
     months: [
@@ -96,11 +98,62 @@ function parseDate(str, fmt) {
 let uidCounter = 0;
 const uid = () => `isu-date-picker-${++uidCounter}`;
 
+/**
+ * @typedef {object} DatePickerLocale
+ * @property {string[]} months 12 month names.
+ * @property {string[]} weekdaysShort 7 short weekday names, Monday first.
+ * @property {0 | 1} weekStartsOn 0 = Sunday, 1 = Monday.
+ * @property {string} format Display/parse format using YYYY, MM, DD, M, D (e.g. 'DD.MM.YYYY').
+ * @property {string} todayLabel
+ * @property {string} clearLabel
+ * @property {string} openCalendarLabel
+ * @property {string} prevMonthLabel
+ * @property {string} nextMonthLabel
+ * @property {string} placeholderHint
+ */
+
+/**
+ * @typedef {object} DatePickerOptions
+ * @property {Date | string | number | null} [value=null] Initial date.
+ * @property {Date | string | number} [min] Earliest selectable date.
+ * @property {Date | string | number} [max] Latest selectable date.
+ * @property {'tr' | 'en' | DatePickerLocale} [locale='tr'] Built-in locale or a full custom locale.
+ * @property {string} [format] Overrides the locale format (YYYY, MM, DD, M, D).
+ * @property {string} [placeholder] Defaults to the locale's `placeholderHint`.
+ * @property {(date: Date) => boolean} [disableDates] Return true to disable a date.
+ * @property {boolean} [showToday=true]
+ * @property {boolean} [showClear=true]
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [required=false]
+ * @property {string} [name] Name of the text input; a submitted form carries the displayed (formatted) date.
+ * @property {string} [id]
+ * @property {string} [ariaLabel]
+ * @property {(date: Date | null) => void} [onChange]
+ * @property {() => void} [onOpen]
+ * @property {() => void} [onClose]
+ */
+
+/**
+ * @typedef {object} DatePickerInstance
+ * @property {() => Date | null} getValue
+ * @property {(date: Date | string | number | null) => void} setValue
+ * @property {() => void} open
+ * @property {() => void} close
+ * @property {() => void} disable
+ * @property {() => void} enable
+ * @property {() => void} destroy Removes document listeners; call when unmounting.
+ */
+
+/**
+ * Date input with a keyboard-accessible calendar popover (tr/en locales).
+ * @param {DatePickerOptions} [options]
+ * @returns {HTMLDivElement & DatePickerInstance}
+ */
 export function createDatePicker({
   value = null,
   min,
   max,
-  locale = 'tr',
+  locale = currentLocale('tr'),
   format,
   placeholder,
   disableDates,

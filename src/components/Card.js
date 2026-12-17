@@ -1,18 +1,32 @@
-export function createCard({ title = '', content = '', footer = '', hover = false, variant = null }) {
+/**
+ * @typedef {object} CardOptions
+ * @property {string} [title='']
+ * @property {string} [content=''] Body text (inserted as text).
+ * @property {string} [footer=''] Footer. String values are inserted as HTML: pass only trusted markup.
+ * @property {boolean} [hover=false] Hover elevation.
+ * @property {'hover-lift' | 'stat-card' | null} [variant=null]
+ */
+
+/**
+ * Content card with optional title and footer.
+ * @param {CardOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createCard({ title = '', content = '', footer = '', hover = false, variant = null } = {}) {
   const card = document.createElement('div');
   let className = hover ? 'isu-card-hover' : 'isu-card';
   
   if (variant === 'hover-lift') {
-    className = 'isu-card hover-lift';
+    className = 'isu-card isu-card-hover-lift';
   } else if (variant === 'stat-card') {
-    className = 'isu-card stat-card';
+    className = 'isu-card isu-card-stat';
   }
   
   card.className = className;
 
   if (title) {
     const titleEl = document.createElement('h3');
-    titleEl.className = 'isu-heading-4 mb-3';
+    titleEl.className = 'isu-heading-4 isu-card-title';
     titleEl.textContent = title;
     card.appendChild(titleEl);
   }
@@ -26,7 +40,7 @@ export function createCard({ title = '', content = '', footer = '', hover = fals
 
   if (footer) {
     const footerEl = document.createElement('div');
-    footerEl.className = 'mt-4 pt-4 border-t border-neutral/20';
+    footerEl.className = 'isu-card-footer';
     footerEl.innerHTML = footer;
     card.appendChild(footerEl);
   }
@@ -34,7 +48,18 @@ export function createCard({ title = '', content = '', footer = '', hover = fals
   return card;
 }
 
-export function createGrid({ columns = 3, children = [] }) {
+/**
+ * @typedef {object} GridOptions
+ * @property {2 | 3 | 4} [columns=3] Responsive column count on large screens.
+ * @property {Element[]} [children=[]]
+ */
+
+/**
+ * Responsive grid layout (`isu-grid-*`).
+ * @param {GridOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createGrid({ columns = 3, children = [] } = {}) {
   const grid = document.createElement('div');
 
   const gridClasses = {
@@ -54,7 +79,17 @@ export function createGrid({ columns = 3, children = [] }) {
   return grid;
 }
 
-export function createContainer({ children = [] }) {
+/**
+ * @typedef {object} ContainerOptions
+ * @property {Element[]} [children=[]]
+ */
+
+/**
+ * Centered, max-width page container (`isu-container`).
+ * @param {ContainerOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createContainer({ children = [] } = {}) {
   const container = document.createElement('div');
   container.className = 'isu-container';
 
@@ -67,25 +102,37 @@ export function createContainer({ children = [] }) {
   return container;
 }
 
-export function createFlex({ justify = 'start', align = 'center', children = [] }) {
+/**
+ * @typedef {object} FlexOptions
+ * @property {'start' | 'end' | 'center' | 'between' | 'around'} [justify='start']
+ * @property {'start' | 'end' | 'center' | 'stretch'} [align='center']
+ * @property {Element[]} [children=[]]
+ */
+
+/**
+ * Flex row layout.
+ * @param {FlexOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createFlex({ justify = 'start', align = 'center', children = [] } = {}) {
   const flex = document.createElement('div');
 
   const justifyClasses = {
-    start: 'justify-start',
-    end: 'justify-end',
-    center: 'justify-center',
-    between: 'justify-between',
-    around: 'justify-around'
+    start: 'isu-flex-justify-start',
+    end: 'isu-flex-justify-end',
+    center: 'isu-flex-justify-center',
+    between: 'isu-flex-justify-between',
+    around: 'isu-flex-justify-around'
   };
 
   const alignClasses = {
-    start: 'items-start',
-    end: 'items-end',
-    center: 'items-center',
-    stretch: 'items-stretch'
+    start: 'isu-flex-align-start',
+    end: 'isu-flex-align-end',
+    center: 'isu-flex-align-center',
+    stretch: 'isu-flex-align-stretch'
   };
 
-  flex.className = `isu-flex ${justifyClasses[justify] || 'justify-start'} ${alignClasses[align] || 'items-center'}`;
+  flex.className = `isu-flex ${justifyClasses[justify] || justifyClasses.start} ${alignClasses[align] || alignClasses.center}`;
 
   children.forEach(child => {
     if (child instanceof Element) {

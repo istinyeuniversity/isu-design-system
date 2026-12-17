@@ -1,3 +1,4 @@
+import { t } from '../js/config.js';
 const KEY_MAP = {
   cmd: '⌘',
   command: '⌘',
@@ -27,6 +28,19 @@ function normalizeKey(key) {
   return KEY_MAP[k] || (key.length === 1 ? key.toUpperCase() : key);
 }
 
+/**
+ * @typedef {object} KbdOptions
+ * @property {string[]} [keys] Key combination; names like `cmd`, `ctrl`, `shift`, `enter`, `esc` become symbols.
+ * @property {string} [label=''] Single key (used when `keys` is empty).
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {string} [separator='+'] Shown between keys.
+ */
+
+/**
+ * Keyboard key or shortcut display (`<kbd>`).
+ * @param {KbdOptions} [options]
+ * @returns {HTMLElement}
+ */
 export function createKbd({
   keys,
   label = '',
@@ -38,7 +52,7 @@ export function createKbd({
   if (Array.isArray(keys) && keys.length > 0) {
     const group = document.createElement('span');
     group.className = 'isu-kbd-group';
-    const aria = `Keyboard shortcut: ${keys.join(' ' + separator + ' ')}`;
+    const aria = `${t('kbd.shortcut', 'Keyboard shortcut')}: ${keys.join(' ' + separator + ' ')}`;
     group.setAttribute('aria-label', aria);
 
     keys.forEach((k, i) => {

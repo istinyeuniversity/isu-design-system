@@ -22,7 +22,7 @@ export type { ButtonProps, ButtonVariant, ButtonSize } from './button.js';
 export { Button } from './button.js';
 export type { CardProps, CardVariant } from './card.js';
 export { Card } from './card.js';
-export type { AlertProps, AlertType } from './alert.js';
+export type { AlertProps, AlertType, AlertVariant } from './alert.js';
 export { Alert } from './alert.js';
 export type { EmptyStateProps } from './empty-state.js';
 export { EmptyState } from './empty-state.js';

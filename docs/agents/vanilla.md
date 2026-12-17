@@ -1,0 +1,153 @@
+# Vanilla JS factories and CSS
+
+```ts
+import 'isu-design-system/dist/isu.css';
+import { createButton, createDataTable } from 'isu-design-system';
+// or one module (tree-shaking): import { createModal } from 'isu-design-system/src/components/Modal.js';
+```
+
+In a `<script>` tag, `dist/isu.js` exposes everything below on `window.ISU`
+and upgrades `data-isu-*` markup on `DOMContentLoaded`.
+
+Every factory takes **one options object** and returns a DOM element.
+"Instance" lists methods attached to the returned element. Full option
+types, with defaults and descriptions:
+`node_modules/isu-design-system/dist/types/components/<Module>.d.ts`.
+
+## Catalog
+
+### Actions
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createButton` | Button | `<button>` | Text button; `variant`, `size`, `loading`, `iconLeft` / `iconRight`, `onClick` |
+| `createButtonGroup` | Button | `<div>` | Joined row/column of buttons |
+| `createToggleGroup` | Button | `<div>` · getValue, setValue | Single or multi toggle buttons (segmented control) |
+| `createIconButton` | IconButton | `<button>` | Icon-only button; `ariaLabel` required; `pressed` for toggles |
+| `createFab` | Fab | `<button>` | Floating action button |
+| `createCopyLink` | CopyLink | `<div>` · getValue, setValue, copy | URL with copy / open buttons |
+| `createMenu` | Menu | `<div>` · open, close, toggle, isOpen | Dropdown action menu (WAI-ARIA menu) |
+
+### Forms
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createInput` | Input | `<input>` | Text-like input |
+| `createTextarea` | Input | `<textarea>` | Multi-line text |
+| `createSelect` | Input | `<select>` | Native single select |
+| `createCheckbox` | Input | `<label>` | Checkbox with label |
+| `createRadio` | Input | `<label>` | Radio with label |
+| `createFormGroup` | Input | `<div>` | Label + control + help + error wrapper |
+| `createNumberInput` | Input | `<div>` · getValue, setValue | Stepper input with − / + buttons |
+| `createPinInput` | Input | `<div>` · getValue, setValue, clear, focus | One-time code (OTP) boxes |
+| `createSwitch` | Switch | `<label>` | On/off switch (`role="switch"`) |
+| `createSlider` | Slider | `<div>` · getValue, setValue | Range slider |
+| `createRating` | Rating | `<div>` · getValue, setValue | Star rating input / display |
+| `createDatePicker` | DatePicker | `<div>` · getValue, setValue, open, close, destroy | Calendar date picker, ISO `YYYY-MM-DD` values |
+| `createSearchbar` | Searchbar | `<form>` | Search field with debounce, clear and submit |
+| `createFileUpload` | FileUpload | `<div>` | Drag-and-drop file area |
+| `createInlineEdit` | InlineEdit | `<span>` · getValue, setValue, startEdit, disable, enable | Click-to-edit text |
+| `createMultiSelect` | MultiSelect | `ISUMultiSelect` (`.element`) | Checkbox multi-select; enhances a `<select multiple>` or host element |
+| `createFilterSelect` | MultiSelect | `ISUFilterSelect` | Compact multi-select for filter bars |
+| `ISUMultiSelect`, `ISUFilterSelect` | MultiSelect | class | Classes behind the two factories above |
+| `createRequirementCheck` | RequirementCheck | `<div>` | One met/unmet rule line (e.g. password rules) |
+
+### Feedback
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createAlert` | Feedback | `<div>` | Inline message; `variant` `success` / `error` / `warning` / `info` |
+| `createBanner` | Feedback | `<div>` | Page-wide announcement bar, optional action and dismiss |
+| `createToast` | Feedback | `<div>` | Transient notification item; not positioned: append to your own fixed-position stack |
+| `createBadge` | Feedback | `<span>` | Small status label |
+| `createSpinner` | Feedback | `<div>` | Indeterminate loading indicator |
+| `createProgressBar` | Feedback | `<div>` | Determinate progress (`role="progressbar"`) |
+| `createLoadingOverlay` | Feedback | `<div>` | Covering loading layer with text |
+| `createSkeleton` | Skeleton | `<span>` / `<div>` | Loading placeholder shapes |
+| `createEmptyState` | EmptyState | `<div>` | "Nothing here yet" with actions |
+
+### Overlays
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createModal` | Modal | `<div>` | Dialog; open with `openModal(el)`, close with `closeModal(el)` |
+| `openModal`, `closeModal` | Modal | — | Open (appends to `body` if needed, traps focus) / close |
+| `confirmModal` | Modal | `Promise<boolean>` | Yes/no confirmation |
+| `createDrawer` | Drawer | `<div>` | Side panel; `openDrawer(el)` / `closeDrawer(el)` |
+| `openDrawer`, `closeDrawer` | Drawer | — | Open / close a drawer |
+| `attachTooltip`, `removeTooltip` | Tooltip | the element | Add / remove a tooltip on an existing element |
+| `createTooltipWrapper` | Tooltip | `<span>` | Wrap an element with a tooltip |
+
+### Navigation and layout
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createTabs` | Tabs | `<div>` · getValue, setValue | Accessible tabs (`line` / `pills`) |
+| `createAccordion` | Accordion | `<div>` · getValue, setValue | Expandable sections |
+| `createBreadcrumb` | Navigation | `<nav>` | Breadcrumb trail; last item is the current page |
+| `createPagination` | Navigation | `<nav>` · getPage, setPage, setTotal | Page links (`getHref`) or buttons (`onPageChange`) |
+| `createNavBar` | Navigation | `<nav>` | Top bar with brand, links, mobile toggle |
+| `createSidebar` | Sidebar | `<aside>` | Vertical app navigation |
+| `createSidebarShell` | Sidebar | `<div>` · isSidebarCollapsed, setSidebarCollapsed | Responsive app layout: sidebar + content |
+| `createFooter` | Footer | `<footer>` | University footer |
+| `createStepIndicator` | StepIndicator | `<div>` | Multi-step form progress |
+| `createSplitter` | Splitter | `<div>` · getRatio, setRatio, getPanels, destroy | Two resizable panels |
+| `createCard` | Card | `<div>` | Card with title, content, footer |
+| `createGrid` | Card | `<div>` | Responsive grid |
+| `createContainer` | Card | `<div>` | Centered page-width container |
+| `createFlex` | Card | `<div>` | Flex row with `justify` / `align` |
+
+### Data display
+
+| Export | Module | Returns / instance | Use for |
+|---|---|---|---|
+| `createTable` | Table | `<table>` | Simple static table |
+| `createDataTable` | Table | `<div>` · getSelectedRows, setSort, setPage, setSearch, … | Sorting, search, paging, selection, resizable columns |
+| `createDescriptionList` | DescriptionList | `<dl>` | Label/value pairs (detail pages) |
+| `createTree` | Tree | `<ul>` · expand, collapse, select, … | Hierarchical tree (e.g. organization units) |
+| `createTimeline` | Timeline | `<div>` | Process / status history |
+| `createStat` | Stat | `<div>` | Key figure with trend |
+| `createStatCard` | Stat | `<div>` | `createStat` inside a card |
+| `createStatGroup` | Stat | `<div>` | Row of stats |
+| `createScoreDisplay` | ScoreDisplay | `<div>` | Large "85 / 100" score |
+| `createAvatar` | Avatar | `<span>` | User image or initials, status dot |
+| `createAvatarGroup` | Avatar | `<div>` | Overlapping avatars with "+N" |
+| `createImageSlider` | ImageSlider | `<div>` · next, prev, goTo, play, pause, getIndex | Image carousel |
+| `createKbd` | Kbd | `<kbd>` / `<span>` | Keyboard shortcut keys |
+| `createLogo` | Logo | `<img>` | University logo (see `assetsPath` in [index.md](index.md)) |
+| `createLogoLink` | Logo | `<a>` | Logo linking home |
+| `createLogoWithText` | Logo | `<div>` | Logo with a text label |
+
+### Typography
+
+| Export | Module | Returns | Use for |
+|---|---|---|---|
+| `createHeading` | Typography | `<h1>`–`<h6>` | Heading with `isu-heading-*` style |
+| `createParagraph` | Typography | `<p>` | Body text (`body`, `body-sm`, `body-lg`, `lead`) |
+| `createLink` | Typography | `<a>` | Styled link |
+| `createQuote` | Typography | `<div>` | Block quote with author |
+| `createCaption` | Typography | `<p>` | Caption text |
+| `createTextBlock` | Typography | `<div>` | Trusted rich-text HTML |
+
+### Setup
+
+| Export | Use for |
+|---|---|
+| `configure` | `{ locale: 'tr' \| 'en', labels, assetsPath }` — built-in texts and logo path |
+| `getConfig` | Current configuration |
+| `getMessages` | All built-in texts of a locale (keys for `labels`) |
+| `init` | `init(root)` / `ISU.init(root)`: upgrade `data-isu-*` markup inside `root` (call after HTMX/partial swaps or a React render) |
+| `version` | Package version |
+
+## Declarative API (`data-isu-*`)
+
+Server-rendered markup gets its behavior from attributes instead of factory
+calls: modals, drawers, menus, tabs, accordions, date picker, multi-select,
+dismiss, navbar toggle, sidebar groups. Markup and the full attribute list:
+[classes.md](classes.md).
+
+## Classes first
+
+Most UI needs no factory: write the markup from [classes.md](classes.md).
+Use a factory when the UI is created from JS anyway, or for components that
+exist only in JS (`createDataTable`, `createToast`, `confirmModal`, …).

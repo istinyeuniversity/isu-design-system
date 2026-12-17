@@ -1,3 +1,23 @@
+/**
+ * @typedef {object} DescriptionListItem
+ * @property {string} label
+ * @property {string | number | Element | null} [value]
+ * @property {string} [hint] Secondary text under the value.
+ */
+
+/**
+ * @typedef {object} DescriptionListOptions
+ * @property {DescriptionListItem[]} [items=[]]
+ * @property {'horizontal' | 'stacked'} [layout='horizontal']
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {string} [ariaLabel]
+ */
+
+/**
+ * Label/value pairs (`<dl>`), e.g. record details.
+ * @param {DescriptionListOptions} [options]
+ * @returns {HTMLDListElement}
+ */
 export function createDescriptionList({
   items = [],
   layout = 'horizontal',

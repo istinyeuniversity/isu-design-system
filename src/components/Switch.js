@@ -1,3 +1,21 @@
+/**
+ * @typedef {object} SwitchOptions
+ * @property {string} [label='']
+ * @property {string} [description='']
+ * @property {boolean} [checked=false]
+ * @property {boolean} [disabled=false]
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {string} [name='']
+ * @property {string} [value='']
+ * @property {string} [id]
+ * @property {(checked: boolean, event: Event) => void} [onChange]
+ */
+
+/**
+ * On/off switch (`role="switch"` checkbox) with label and description.
+ * @param {SwitchOptions} [options]
+ * @returns {HTMLLabelElement}
+ */
 export function createSwitch({
   label = '',
   description = '',

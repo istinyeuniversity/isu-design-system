@@ -15,6 +15,13 @@ export interface RatingProps {
 const clamp = (value: number, min: number, max: number): number =>
   Math.max(min, Math.min(max, value));
 
+// Same star as the vanilla Rating; the CSS sizes it and clips the filled copy.
+const StarIcon: React.FC = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+  </svg>
+);
+
 export const Rating: React.FC<RatingProps> = ({
   value = 0,
   max = 5,
@@ -149,8 +156,12 @@ export const Rating: React.FC<RatingProps> = ({
         onClick={handleClick}
       >
         <span className="isu-rating-star-wrap">
-          <span className="isu-rating-star-empty" aria-hidden="true" />
-          <span className="isu-rating-star-filled" aria-hidden="true" />
+          <span className="isu-rating-star-empty" aria-hidden="true">
+            <StarIcon />
+          </span>
+          <span className="isu-rating-star-filled" aria-hidden="true">
+            <StarIcon />
+          </span>
         </span>
       </button>
     );

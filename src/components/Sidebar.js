@@ -1,4 +1,6 @@
 import { createDrawer, openDrawer, closeDrawer } from './Drawer.js';
+import { enhanceSidebarInteractions } from '../js/behaviors/sidebar.js';
+import { t } from '../js/config.js';
 
 const CHEVRON_ICON = `
   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -72,62 +74,6 @@ function createLinkInner(item) {
   }
 
   return frag;
-}
-
-function setGroupOpenState(group, open) {
-  const trigger = group.querySelector('.isu-sidebar-group-trigger');
-  const body = group.querySelector('.isu-sidebar-group-items');
-  if (!trigger || !body) return;
-
-  group.classList.toggle('is-open', open);
-  trigger.setAttribute('aria-expanded', String(open));
-  if (open) body.removeAttribute('hidden');
-  else body.setAttribute('hidden', '');
-}
-
-function enhanceSidebarInteractions(sidebarRoot, onNavigate) {
-  const groups = sidebarRoot.querySelectorAll('.isu-sidebar-group');
-  groups.forEach((group) => {
-    const trigger = group.querySelector('.isu-sidebar-group-trigger');
-    if (!trigger) return;
-
-    const initialOpen = group.getAttribute('data-open') === 'true';
-    setGroupOpenState(group, initialOpen);
-
-    trigger.addEventListener('click', () => {
-      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-      setGroupOpenState(group, !isOpen);
-    });
-
-    trigger.addEventListener('keydown', (e) => {
-      const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        setGroupOpenState(group, !isOpen);
-      } else if (e.key === 'ArrowRight' && !isOpen) {
-        e.preventDefault();
-        setGroupOpenState(group, true);
-      } else if (e.key === 'ArrowLeft' && isOpen) {
-        e.preventDefault();
-        setGroupOpenState(group, false);
-      }
-    });
-  });
-
-  const links = sidebarRoot.querySelectorAll('.isu-sidebar-link[href], .isu-sidebar-child-link[href]');
-  links.forEach((link) => {
-    link.addEventListener('click', (e) => {
-      if (typeof onNavigate === 'function') {
-        onNavigate(
-          {
-            href: link.getAttribute('href') || '#',
-            label: link.getAttribute('data-label') || link.textContent.trim(),
-          },
-          e
-        );
-      }
-    });
-  });
 }
 
 function buildSidebarBrand(brand) {
@@ -247,10 +193,60 @@ function buildSidebarItem(item) {
   return link;
 }
 
+/**
+ * @typedef {object} SidebarChildItem
+ * @property {string} label
+ * @property {string} [href]
+ * @property {boolean} [active]
+ * @property {boolean} [disabled]
+ * @property {boolean} [divider] Renders a separator instead of a link.
+ */
+
+/**
+ * @typedef {object} SidebarItem
+ * @property {string} label
+ * @property {string} [href]
+ * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
+ * @property {string | number} [badge]
+ * @property {boolean} [active]
+ * @property {boolean} [disabled]
+ * @property {boolean} [divider]
+ * @property {SidebarChildItem[]} [children] Collapsible sub-items.
+ * @property {boolean} [open] Initially expanded (items with children).
+ */
+
+/**
+ * @typedef {object} SidebarSection
+ * @property {string} [title]
+ * @property {SidebarItem[]} items
+ */
+
+/**
+ * @typedef {object} SidebarBrand
+ * @property {string} [label]
+ * @property {string} [href]
+ * @property {string | Element} [logo] String values are inserted as HTML: pass only trusted markup.
+ */
+
+/**
+ * @typedef {object} SidebarOptions
+ * @property {SidebarSection[]} [sections=[]] Grouped items; takes precedence over `items`.
+ * @property {SidebarItem[]} [items=[]] Ungrouped items.
+ * @property {string} [ariaLabel='Primary navigation']
+ * @property {string | Element | SidebarBrand} [brand]
+ * @property {string | Element} [footer] String values are inserted as HTML: pass only trusted markup.
+ * @property {(link: { href: string, label: string }, event: MouseEvent) => void} [onNavigate] Called on link clicks (call `event.preventDefault()` for client-side routing).
+ */
+
+/**
+ * Vertical app navigation with sections, icons, badges and collapsible groups.
+ * @param {SidebarOptions} [options]
+ * @returns {HTMLElement}
+ */
 export function createSidebar({
   sections = [],
   items = [],
-  ariaLabel = 'Primary navigation',
+  ariaLabel = t('sidebar.label', 'Primary navigation'),
   brand,
   footer,
   onNavigate,
@@ -337,15 +333,38 @@ function createMobileSidebarFrom(sidebarEl, drawer, drawerTitle) {
   return clone;
 }
 
+/**
+ * @typedef {object} SidebarShellOptions
+ * @property {Element | SidebarOptions} [sidebar] A sidebar Element or options for `createSidebar`.
+ * @property {string | Element} [content] Main area. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [mobileTriggerLabel='Menu'] Mobile button that opens the sidebar in a drawer.
+ * @property {string} [drawerTitle='Navigation']
+ * @property {boolean} [desktopCollapsible=false] Adds a collapse toggle on desktop.
+ * @property {boolean} [defaultCollapsed=false]
+ * @property {string} [collapseLabel='Collapse sidebar']
+ * @property {string} [expandLabel='Expand sidebar']
+ */
+
+/**
+ * @typedef {object} SidebarShellInstance
+ * @property {() => boolean} isSidebarCollapsed
+ * @property {(collapsed: boolean) => void} setSidebarCollapsed
+ */
+
+/**
+ * Responsive app layout: sidebar + content, sidebar becomes a drawer on small screens.
+ * @param {SidebarShellOptions} [options]
+ * @returns {HTMLDivElement & SidebarShellInstance}
+ */
 export function createSidebarShell({
   sidebar,
   content,
-  mobileTriggerLabel = 'Menu',
-  drawerTitle = 'Navigation',
+  mobileTriggerLabel = t('sidebarShell.trigger', 'Menu'),
+  drawerTitle = t('sidebarShell.drawerTitle', 'Navigation'),
   desktopCollapsible = false,
   defaultCollapsed = false,
-  collapseLabel = 'Collapse sidebar',
-  expandLabel = 'Expand sidebar',
+  collapseLabel = t('sidebarShell.collapse', 'Collapse sidebar'),
+  expandLabel = t('sidebarShell.expand', 'Expand sidebar'),
 } = {}) {
   const sidebarEl = resolveSidebarElement(sidebar);
 

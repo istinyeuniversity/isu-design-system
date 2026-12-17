@@ -1,12 +1,49 @@
+import { t } from '../js/config.js';
 let uidCounter = 0;
 const uid = () => `isu-tree-node-${++uidCounter}`;
 
+/**
+ * @typedef {object} TreeItem
+ * @property {string | number} id
+ * @property {string} label
+ * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
+ * @property {string | number} [badge]
+ * @property {TreeItem[]} [children]
+ * @property {(item: TreeItem) => void} [onClick]
+ */
+
+/**
+ * @typedef {object} TreeOptions
+ * @property {TreeItem[]} [items=[]]
+ * @property {Array<string | number>} [defaultExpanded=[]] Ids of initially expanded nodes.
+ * @property {boolean} [selectable=true]
+ * @property {string | number | null} [selected=null] Initially selected id.
+ * @property {string} [ariaLabel='Tree']
+ * @property {(id: string, item: TreeItem | null) => void} [onSelect]
+ * @property {(id: string, expanded: boolean, item: TreeItem) => void} [onToggle]
+ */
+
+/**
+ * @typedef {object} TreeInstance
+ * @property {(id: string | number) => void} expand
+ * @property {(id: string | number) => void} collapse
+ * @property {(id: string | number) => void} toggle
+ * @property {(id: string | number) => void} select
+ * @property {() => string | null} getSelected
+ * @property {() => string[]} getExpanded
+ */
+
+/**
+ * Hierarchical tree view (WAI-ARIA tree pattern: Arrow keys, Home/End).
+ * @param {TreeOptions} [options]
+ * @returns {HTMLUListElement & TreeInstance}
+ */
 export function createTree({
   items = [],
   defaultExpanded = [],
   selectable = true,
   selected = null,
-  ariaLabel = 'Tree',
+  ariaLabel = t('tree.label', 'Tree'),
   onSelect,
   onToggle,
 } = {}) {
@@ -57,7 +94,7 @@ export function createTree({
       toggle.type = 'button';
       toggle.className = 'isu-tree-toggle';
       if (expanded.has(id)) toggle.classList.add('isu-tree-toggle-expanded');
-      toggle.setAttribute('aria-label', expanded.has(id) ? 'Daralt' : 'Genişlet');
+      toggle.setAttribute('aria-label', expanded.has(id) ? t('tree.collapse', 'Daralt') : t('tree.expand', 'Genişlet'));
       toggle.tabIndex = -1;
       toggle.innerHTML = '<span aria-hidden="true">›</span>';
       toggle.addEventListener('click', (e) => {
@@ -155,7 +192,7 @@ export function createTree({
     const toggle = li.querySelector(':scope > .isu-tree-row > .isu-tree-toggle');
     if (toggle) {
       toggle.classList.toggle('isu-tree-toggle-expanded', willOpen);
-      toggle.setAttribute('aria-label', willOpen ? 'Daralt' : 'Genişlet');
+      toggle.setAttribute('aria-label', willOpen ? t('tree.collapse', 'Daralt') : t('tree.expand', 'Genişlet'));
     }
     const childList = li.querySelector(':scope > .isu-tree-children');
     if (childList) childList.classList.toggle('isu-tree-children-show', willOpen);

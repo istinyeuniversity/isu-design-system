@@ -1,3 +1,23 @@
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} ButtonOptions
+ * @property {string} [label] Visible text. Omit for icon-only buttons and set `ariaLabel`.
+ * @property {'primary' | 'secondary' | 'outline' | 'ghost' | 'success' | 'warning' | 'error'} [variant='primary']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [loading=false] Shows a spinner, sets `aria-busy` and disables the button.
+ * @property {'button' | 'submit' | 'reset'} [type='button']
+ * @property {(event: MouseEvent) => void} [onClick]
+ * @property {string | Element} [iconLeft] SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
+ * @property {string | Element} [iconRight] SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [ariaLabel] Required for icon-only buttons.
+ */
+
+/**
+ * Button with variants, sizes, icons and a loading state.
+ * @param {ButtonOptions} [options]
+ * @returns {HTMLButtonElement}
+ */
 export function createButton({
   label,
   variant = 'primary',
@@ -9,7 +29,7 @@ export function createButton({
   iconLeft,
   iconRight,
   ariaLabel,
-}) {
+} = {}) {
   const btn = document.createElement('button');
   btn.type = type;
 
@@ -79,7 +99,19 @@ export function createButton({
   return btn;
 }
 
-export function createButtonGroup({ buttons = [], vertical = false, ariaLabel = 'Button group' }) {
+/**
+ * @typedef {object} ButtonGroupOptions
+ * @property {Array<Element | ButtonOptions>} [buttons=[]] Ready Elements or `createButton` options.
+ * @property {boolean} [vertical=false]
+ * @property {string} [ariaLabel='Button group']
+ */
+
+/**
+ * Visually joined group of buttons (`role="group"`).
+ * @param {ButtonGroupOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createButtonGroup({ buttons = [], vertical = false, ariaLabel = t('buttonGroup.label', 'Button group') } = {}) {
   const group = document.createElement('div');
   group.className = vertical ? 'isu-button-group isu-button-group-vertical' : 'isu-button-group';
   group.setAttribute('role', 'group');
@@ -96,6 +128,40 @@ export function createButtonGroup({ buttons = [], vertical = false, ariaLabel = 
   return group;
 }
 
+/**
+ * @typedef {object} ToggleGroupItem
+ * @property {string} value
+ * @property {string} [label]
+ * @property {string | Element} [icon] SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [ariaLabel] Required when the item has no label.
+ * @property {boolean} [disabled]
+ */
+
+/**
+ * @typedef {object} ToggleGroupOptions
+ * @property {ToggleGroupItem[]} [items=[]]
+ * @property {string | null} [value] Initially pressed value (`single` mode).
+ * @property {string[]} [values] Initially pressed values (`multiple` mode).
+ * @property {'single' | 'multiple'} [mode='single']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {'primary' | 'secondary' | 'outline' | 'ghost'} [variant='outline']
+ * @property {boolean} [vertical=false]
+ * @property {boolean} [disabled=false]
+ * @property {string} [ariaLabel='Toggle group']
+ * @property {(value: string | null | string[]) => void} [onChange] Pressed value (`single`) or values (`multiple`).
+ */
+
+/**
+ * @typedef {object} ToggleGroupInstance
+ * @property {() => string | null | string[]} getValue
+ * @property {(value: string | null | string[]) => void} setValue
+ */
+
+/**
+ * Segmented control of toggle buttons (single or multiple selection, roving focus).
+ * @param {ToggleGroupOptions} [options]
+ * @returns {HTMLDivElement & ToggleGroupInstance}
+ */
 export function createToggleGroup({
   items = [],
   value,
@@ -105,7 +171,7 @@ export function createToggleGroup({
   variant = 'outline',
   vertical = false,
   disabled = false,
-  ariaLabel = 'Toggle group',
+  ariaLabel = t('toggleGroup.label', 'Toggle group'),
   onChange,
 } = {}) {
   const multiple = mode === 'multiple';

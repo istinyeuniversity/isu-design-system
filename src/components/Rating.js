@@ -1,9 +1,35 @@
+import { t } from '../js/config.js';
 const STAR_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
 }
 
+/**
+ * @typedef {object} RatingOptions
+ * @property {number} [value=0]
+ * @property {number} [max=5]
+ * @property {1 | 0.5} [precision=1] 0.5 allows half stars.
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [readonly=false]
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [showValue=false] Shows the value next to the stars.
+ * @property {(value: number, max: number) => string} [formatValue]
+ * @property {string} [ariaLabel='Rating']
+ * @property {(value: number) => void} [onChange]
+ */
+
+/**
+ * @typedef {object} RatingInstance
+ * @property {() => number} getValue
+ * @property {(value: number) => void} setValue
+ */
+
+/**
+ * Star rating input (radio-group semantics, Arrow keys) or read-only display.
+ * @param {RatingOptions} [options]
+ * @returns {HTMLDivElement & RatingInstance}
+ */
 export function createRating({
   value = 0,
   max = 5,
@@ -13,7 +39,7 @@ export function createRating({
   disabled = false,
   showValue = false,
   formatValue,
-  ariaLabel = 'Rating',
+  ariaLabel = t('rating.label', 'Rating'),
   onChange,
 } = {}) {
   const sizeClass = { sm: 'isu-rating-sm', md: '', lg: 'isu-rating-lg' }[size] || '';
@@ -47,7 +73,7 @@ export function createRating({
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'isu-rating-button';
-    btn.setAttribute('aria-label', `${i} ${i === 1 ? 'star' : 'stars'}`);
+    btn.setAttribute('aria-label', t('rating.star', (n) => `${n} ${n === 1 ? 'star' : 'stars'}`, i));
     btn.tabIndex = -1;
     if (!isInteractive) btn.disabled = true;
 

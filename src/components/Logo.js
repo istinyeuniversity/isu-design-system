@@ -1,47 +1,67 @@
-export function createLogo({ variant = 'blue', size = 'md', className = '' }) {
+import { getConfig, t } from '../js/config.js';
+
+/**
+ * @typedef {'blue' | 'white' | 'blue-tr' | 'white-tr'} LogoVariant
+ * `white*` variants are for dark backgrounds; `*-tr` are the Turkish logos.
+ */
+
+const LOGO_FILES = {
+  blue: 'en/logo-blue.svg',
+  white: 'en/logo-white.svg',
+  'blue-tr': 'tr/logo-blue.svg',
+  'white-tr': 'tr/logo-white.svg',
+};
+
+const SIZE_CLASSES = {
+  sm: 'isu-logo-sm',
+  md: 'isu-logo',
+  lg: 'isu-logo-lg',
+  xl: 'isu-logo-xl',
+};
+
+/**
+ * @typedef {object} LogoOptions
+ * @property {LogoVariant} [variant='blue']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {string} [className=''] Extra classes for the `<img>`.
+ */
+
+/**
+ * University logo image. Loads `<assetsPath>/<en|tr>/logo-<blue|white>.svg`;
+ * `assetsPath` defaults to `/assets/logos` (see `configure({ assetsPath })`),
+ * so the app must serve the package's `src/assets/logos` folder there.
+ * @param {LogoOptions} [options]
+ * @returns {HTMLImageElement}
+ */
+export function createLogo({ variant = 'blue', size = 'md', className = '' } = {}) {
   const logo = document.createElement('img');
+  const file = LOGO_FILES[variant] || LOGO_FILES.blue;
 
-  // Detect if we're in Storybook
-  const isStorybook = typeof window !== 'undefined' && 
-    (window.location.href.includes('localhost:6006') || 
-     window.location.href.includes('storybook') ||
-     window.location.pathname.includes('iframe.html'));
+  logo.src = `${getConfig().assetsPath}/${file}`;
+  logo.alt = t('logo.alt', 'Istinye University Logo');
+  logo.className = `${SIZE_CLASSES[size] || SIZE_CLASSES.md} ${className}`.trim();
 
-  // Logo paths - Storybook uses /logos/... (from .storybook/static)
-  // Production uses /assets/logos/... (from src/assets)
-  const logoPaths = isStorybook ? {
-    'blue': '/logos/en/logo-blue.svg',
-    'white': '/logos/en/logo-white.svg',
-    'blue-tr': '/logos/tr/logo-blue.svg',
-    'white-tr': '/logos/tr/logo-white.svg'
-  } : {
-    'blue': '/assets/logos/en/logo-blue.svg',
-    'white': '/assets/logos/en/logo-white.svg',
-    'blue-tr': '/assets/logos/tr/logo-blue.svg',
-    'white-tr': '/assets/logos/tr/logo-white.svg'
-  };
-
-  // Size classes
-  const sizeClasses = {
-    sm: 'h-8 w-auto',
-    md: 'h-12 w-auto',
-    lg: 'h-16 w-auto',
-    xl: 'h-20 w-auto'
-  };
-
-  logo.src = logoPaths[variant] || logoPaths.blue;
-  logo.alt = 'Istinye University Logo';
-  logo.className = `${sizeClasses[size] || sizeClasses.md} ${className}`.trim();
-  
-  // Add error handler to help debug
-  logo.onerror = function() {
-    console.warn(`Logo not found: ${logo.src}. Expected path: ${logoPaths[variant]}`);
+  logo.onerror = function onLogoError() {
+    console.warn(`[ISU] Logo not found: ${logo.src}. Serve src/assets/logos at that path or call configure({ assetsPath }).`);
   };
 
   return logo;
 }
 
-export function createLogoLink({ variant = 'blue', size = 'md', href = '/', className = '' }) {
+/**
+ * @typedef {object} LogoLinkOptions
+ * @property {LogoVariant} [variant='blue']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {string} [href='/']
+ * @property {string} [className='']
+ */
+
+/**
+ * Logo wrapped in a link (usually to the home page).
+ * @param {LogoLinkOptions} [options]
+ * @returns {HTMLAnchorElement}
+ */
+export function createLogoLink({ variant = 'blue', size = 'md', href = '/', className = '' } = {}) {
   const link = document.createElement('a');
   link.href = href;
   link.className = 'isu-logo-link';
@@ -52,13 +72,26 @@ export function createLogoLink({ variant = 'blue', size = 'md', href = '/', clas
   return link;
 }
 
-export function createLogoWithText({ variant = 'blue', size = 'md', text = 'Istinye University', className = '' }) {
+/**
+ * @typedef {object} LogoWithTextOptions
+ * @property {LogoVariant} [variant='blue']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {string} [text='Istinye University']
+ * @property {string} [className='']
+ */
+
+/**
+ * Logo followed by a text label.
+ * @param {LogoWithTextOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createLogoWithText({ variant = 'blue', size = 'md', text = 'Istinye University', className = '' } = {}) {
   const container = document.createElement('div');
-  container.className = `isu-flex items-center space-x-3 ${className}`.trim();
+  container.className = `isu-flex isu-logo-with-text ${className}`.trim();
 
   const logo = createLogo({ variant, size });
   const textSpan = document.createElement('span');
-  textSpan.className = 'isu-heading-4 text-gray-900';
+  textSpan.className = 'isu-heading-4 isu-logo-text';
   textSpan.textContent = text;
 
   container.appendChild(logo);

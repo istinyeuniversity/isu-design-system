@@ -1,4 +1,23 @@
-export function createStepIndicator({ steps = [], ariaLabel = 'Form adımları' }) {
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} Step
+ * @property {string} label
+ * @property {'completed' | 'active' | 'pending'} [status='pending']
+ * @property {string | number} [number] Defaults to the step position.
+ */
+
+/**
+ * @typedef {object} StepIndicatorOptions
+ * @property {Step[]} [steps=[]]
+ * @property {string} [ariaLabel='Form adımları']
+ */
+
+/**
+ * Multi-step form progress indicator.
+ * @param {StepIndicatorOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createStepIndicator({ steps = [], ariaLabel = t('stepIndicator.label', 'Form adımları') } = {}) {
   const indicator = document.createElement('div');
   indicator.className = 'isu-step-indicator';
   indicator.setAttribute('role', 'progressbar');
@@ -30,7 +49,7 @@ export function createStepIndicator({ steps = [], ariaLabel = 'Form adımları' 
       const label = document.createElement('div');
       label.className = 'isu-step-label';
       label.textContent = step.label;
-      label.setAttribute('aria-label', `Adım ${index + 1}: ${step.label}`);
+      label.setAttribute('aria-label', t('stepIndicator.step', (n, s) => `Adım ${n}: ${s}`, index + 1, step.label));
       stepEl.appendChild(label);
     }
 

@@ -1,3 +1,31 @@
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} SplitterPanel
+ * @property {string | Element} [content] String values are inserted as HTML: pass only trusted markup.
+ * @property {number} [defaultSize] First panel size in percent (default 50).
+ * @property {number} [minSize] Minimum size in percent.
+ */
+
+/**
+ * @typedef {object} SplitterOptions
+ * @property {'horizontal' | 'vertical'} [orientation='horizontal'] `horizontal` = side by side.
+ * @property {[SplitterPanel, SplitterPanel] | SplitterPanel[]} [panels]
+ * @property {string} [ariaLabel]
+ */
+
+/**
+ * @typedef {object} SplitterInstance
+ * @property {() => number} getRatio First panel size in percent.
+ * @property {(percent: number) => void} setRatio
+ * @property {() => [HTMLDivElement, HTMLDivElement]} getPanels
+ * @property {() => void} destroy Removes document listeners.
+ */
+
+/**
+ * Two resizable panels with a draggable, keyboard-accessible divider.
+ * @param {SplitterOptions} [options]
+ * @returns {HTMLDivElement & SplitterInstance}
+ */
 export function createSplitter({
   orientation = 'horizontal',
   panels = [{}, {}],
@@ -27,7 +55,9 @@ export function createSplitter({
   handle.className = 'isu-splitter-handle';
   handle.setAttribute('role', 'separator');
   handle.setAttribute('aria-orientation', isHorizontal ? 'vertical' : 'horizontal');
-  handle.setAttribute('aria-label', isHorizontal ? 'Sütun ayırıcısı' : 'Satır ayırıcısı');
+  handle.setAttribute('aria-label', isHorizontal
+    ? t('splitter.columns', 'Sütun ayırıcısı')
+    : t('splitter.rows', 'Satır ayırıcısı'));
   handle.tabIndex = 0;
 
   let ratio = typeof p1Opts.defaultSize === 'number' ? p1Opts.defaultSize : 50;
@@ -90,9 +120,9 @@ export function createSplitter({
   }, { passive: false });
   const onTouchMove = (e) => {
     if (!dragging) return;
-    const t = e.touches[0];
-    if (t) {
-      moveDrag(t.clientX, t.clientY);
+    const touch = e.touches[0];
+    if (touch) {
+      moveDrag(touch.clientX, touch.clientY);
       e.preventDefault();
     }
   };

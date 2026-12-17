@@ -16,6 +16,15 @@ function isFocusable(el) {
   return false;
 }
 
+/**
+ * Adds a CSS tooltip to an existing element. Makes it focusable and gives it an
+ * accessible name from `text` when it has none.
+ * @template {Element} T
+ * @param {T} el
+ * @param {string} text
+ * @param {'top' | 'bottom' | 'left' | 'right'} [placement='top']
+ * @returns {T}
+ */
 export function attachTooltip(el, text, placement = 'top') {
   if (!(el instanceof Element)) return el;
   el.setAttribute('data-tooltip', text);
@@ -33,6 +42,12 @@ export function attachTooltip(el, text, placement = 'top') {
   return el;
 }
 
+/**
+ * Removes a tooltip added by `attachTooltip` (and the label it added).
+ * @template {Element} T
+ * @param {T} el
+ * @returns {T}
+ */
 export function removeTooltip(el) {
   if (!(el instanceof Element)) return el;
   el.removeAttribute('data-tooltip');
@@ -44,7 +59,19 @@ export function removeTooltip(el) {
   return el;
 }
 
-export function createTooltipWrapper({ text, placement = 'top', child }) {
+/**
+ * @typedef {object} TooltipWrapperOptions
+ * @property {string} [text]
+ * @property {'top' | 'bottom' | 'left' | 'right'} [placement='top']
+ * @property {Element} [child] Element the tooltip describes.
+ */
+
+/**
+ * Wraps an element in a span that carries the tooltip.
+ * @param {TooltipWrapperOptions} [options]
+ * @returns {HTMLSpanElement}
+ */
+export function createTooltipWrapper({ text, placement = 'top', child } = {}) {
   const wrapper = document.createElement('span');
   wrapper.style.display = 'inline-block';
   if (child instanceof Element) wrapper.appendChild(child);

@@ -1,3 +1,31 @@
+/**
+ * @typedef {object} InlineEditOptions
+ * @property {string} [value='']
+ * @property {string} [placeholder='']
+ * @property {'text' | 'textarea'} [type='text']
+ * @property {'blur' | 'enter'} [commitOn='blur'] Enter (Ctrl/Cmd+Enter for textarea) always commits; with `enter`, blur cancels instead of committing.
+ * @property {(value: string) => boolean | string} [validate] Return true to accept, false or an error message to reject.
+ * @property {(value: string, previous: string) => void} [onCommit]
+ * @property {() => void} [onCancel]
+ * @property {boolean} [disabled=false]
+ * @property {string} [ariaLabel]
+ * @property {number} [maxLength]
+ */
+
+/**
+ * @typedef {object} InlineEditInstance
+ * @property {() => string} getValue
+ * @property {(value: string) => void} setValue
+ * @property {() => void} startEdit
+ * @property {() => void} disable
+ * @property {() => void} enable
+ */
+
+/**
+ * Text that turns into an input on click/Enter (Esc cancels).
+ * @param {InlineEditOptions} [options]
+ * @returns {HTMLSpanElement & InlineEditInstance}
+ */
 export function createInlineEdit({
   value = '',
   placeholder = '',
