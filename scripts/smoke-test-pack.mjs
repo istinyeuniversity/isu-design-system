@@ -9,7 +9,7 @@
 // `isu-design-system/react` must load without it.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,10 +54,27 @@ try {
     process.exitCode = 1;
   }
 
+  if (!files.some((f) => f.path === 'dist/maintenance.html')) {
+    console.error('FAIL dist/maintenance.html is missing from the tarball');
+    process.exitCode = 1;
+  }
+
   const pkgDir = join(consumerModules, 'isu-design-system');
   mkdirSync(pkgDir, { recursive: true });
   execFileSync('tar', ['-xzf', join(workDir, filename), '-C', pkgDir, '--strip-components=1']);
   writeFileSync(join(consumerDir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
+
+  const maintenancePath = join(pkgDir, 'dist/maintenance.html');
+  if (existsSync(maintenancePath)) {
+    // Shown while the app is down: it must not load anything from the network.
+    const external = readFileSync(maintenancePath, 'utf8').match(/(?:src|href)=["']?https?:|url\(["']?https?:|@import/g);
+    if (external) {
+      console.error(`FAIL dist/maintenance.html references external resources: ${external.join(', ')}`);
+      process.exitCode = 1;
+    } else {
+      console.log('  ok   dist/maintenance.html (self-contained)');
+    }
+  }
 
   ['react', 'react-dom'].forEach(linkFromRepo);
 
