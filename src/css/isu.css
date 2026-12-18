@@ -118,16 +118,18 @@
     color: var(--isu-primary);
   }
 
-  /* Button dark theme overrides */
+  /* Dark theme: cards and modals sit on --bg-tertiary with a --border-primary
+     edge, so the button takes the next surface step and a stronger border to
+     stay visible on them. */
   [data-theme='dark'] & {
-    background-color: var(--bg-tertiary);
+    background-color: var(--bg-hover);
     color: var(--text-primary);
-    border-color: var(--border-primary);
+    border-color: var(--text-disabled);
   }
 
   [data-theme='dark'] &:hover {
-    background-color: var(--bg-hover);
-    border-color: var(--border-secondary);
+    background-color: var(--isu-neutral);
+    border-color: var(--text-muted);
   }
 }
 @utility isu-button-ghost {
@@ -978,16 +980,19 @@
   @apply mb-6;
 }
 @utility isu-form-label {
-  @apply block text-sm font-medium text-gray-700 mb-2;
+  @apply block text-sm font-medium mb-2;
   font-family: var(--font-body);
+  color: var(--text-secondary);
 }
 @utility isu-form-help {
-  @apply text-sm text-gray-500 mt-1;
+  @apply text-sm mt-1;
   font-family: var(--font-body);
+  color: var(--text-tertiary);
 }
 @utility isu-form-error {
-  @apply text-sm text-red-600 mt-1;
+  @apply text-sm mt-1;
   font-family: var(--font-body);
+  color: var(--error-solid);
 }
 @utility isu-container {
   /* ------ Layout Components ------ */
@@ -1198,7 +1203,7 @@
   @apply items-center space-x-3;
 }
 @utility isu-logo-text {
-  @apply text-gray-900;
+  color: var(--text-primary);
 }
 @utility isu-logo-link {
   display: inline-flex;
@@ -2077,9 +2082,13 @@
   }
 }
 @utility isu-link-subtle {
-  @apply hover:text-gray-900 transition-colors;
+  @apply transition-colors;
   font-family: var(--font-body);
   color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text-primary);
+  }
 
   [data-theme='dark'] & {
     color: var(--text-tertiary);
@@ -2102,16 +2111,18 @@
 }
 @utility isu-breadcrumb {
   /* ------ Navigation Components ------ */
-  @apply flex items-center space-x-2 text-sm text-gray-500 mb-4;
+  @apply flex items-center space-x-2 text-sm mb-4;
   font-family: var(--font-body);
+  color: var(--text-tertiary);
 }
 @utility isu-breadcrumb-link {
   @apply hover:text-primary transition-colors;
   font-family: var(--font-body);
 }
 @utility isu-breadcrumb-separator {
-  @apply mx-2 text-gray-400;
+  @apply mx-2;
   font-family: var(--font-body);
+  color: var(--text-muted);
 }
 @utility isu-breadcrumb-current {
   color: var(--text-primary);
@@ -2122,8 +2133,9 @@
 }
 @utility isu-pagination-link {
   @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
-           text-gray-600 hover:text-primary hover:bg-primary/5;
+           hover:text-primary hover:bg-primary/5;
   font-family: var(--font-body);
+  color: var(--text-secondary);
 
   &:focus-visible {
     outline: 2px solid var(--isu-primary);
@@ -2135,11 +2147,13 @@
   }
 }
 @utility isu-pagination-prev {
-  @apply px-2 py-2 text-gray-400 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-primary transition-colors;
+  color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply px-2 py-2 text-gray-400 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-primary transition-colors;
+  color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-item {
@@ -2148,7 +2162,7 @@
   color: var(--text-tertiary);
 }
 @utility isu-pagination-ellipsis {
-  @apply text-gray-400;
+  color: var(--text-muted);
 }
 @utility isu-nav-tabs {
   /* Legacy Navigation.createTabs strip */
