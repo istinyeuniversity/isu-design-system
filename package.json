@@ -1,49 +1,69 @@
 {
   "name": "isu-design-system",
-  "version": "2.8.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "Official design system for Istinye University - Tailwind CSS based components and styles",
   "main": "dist/isu.js",
   "style": "dist/isu.css",
+  "types": "./dist/types/js/index.d.ts",
   "tailwind": "./tailwind-preset.js",
   "exports": {
     ".": {
-      "import": "./dist/isu.esm.js",
-      "require": "./dist/isu.js",
+      "import": {
+        "types": "./dist/types/js/index.d.ts",
+        "default": "./dist/isu.esm.js"
+      },
+      "require": {
+        "types": "./dist/types/js/index.d.cts",
+        "default": "./dist/isu.js"
+      },
       "default": "./dist/isu.js"
-    },
-    "./react": {
-      "types": "./dist/react/index.d.ts",
-      "import": "./dist/react/index.js",
-      "default": "./dist/react/index.js"
-    },
-    "./jsonforms": {
-      "types": "./dist/react/jsonforms/index.d.ts",
-      "import": "./dist/react/jsonforms/index.js",
-      "default": "./dist/react/jsonforms/index.js"
     },
     "./dist/isu.js": "./dist/isu.js",
     "./dist/isu.esm.js": "./dist/isu.esm.js",
     "./dist/isu.css": "./dist/isu.css",
+    "./isu-theme.js": "./dist/isu-theme.js",
+    "./dist/isu-theme.js": "./dist/isu-theme.js",
+    "./503.html": "./dist/503.html",
+    "./dist/503.html": "./dist/503.html",
     "./maintenance.html": "./dist/maintenance.html",
     "./dist/maintenance.html": "./dist/maintenance.html",
+    "./404.html": "./dist/404.html",
+    "./dist/404.html": "./dist/404.html",
+    "./403.html": "./dist/403.html",
+    "./dist/403.html": "./dist/403.html",
+    "./500.html": "./dist/500.html",
+    "./dist/500.html": "./dist/500.html",
     "./tailwind-preset.js": "./tailwind-preset.js",
     "./src/css/isu.css": "./src/css/isu.css",
+    "./src/js/theme.js": {
+      "types": "./dist/types/js/theme.d.ts",
+      "default": "./src/js/theme.js"
+    },
+    "./src/components/*.js": {
+      "types": "./dist/types/components/*.d.ts",
+      "default": "./src/components/*.js"
+    },
     "./src/components/*": "./src/components/*"
   },
   "files": [
-    "dist/",
+    "dist/*.js",
+    "dist/*.css",
+    "dist/*.html",
+    "dist/types/",
     "src/",
+    "docs/agents/",
     "tailwind-preset.js"
   ],
   "scripts": {
     "tokens": "node build-tokens.js",
     "build:css": "npx tailwindcss -i ./src/css/isu.css -o ./dist/isu.css --minify",
-    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v2.8.0 | MIT */\"",
-    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v2.8.0 | MIT */\"",
-    "build:react": "tsc -p tsconfig.react.json",
-    "build:maintenance": "node scripts/build-maintenance.mjs",
-    "build": "npm run tokens && npm run build:css && npm run build:js && npm run build:esm && npm run build:react && npm run build:maintenance",
+    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v3.0.0 | MIT */\"",
+    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v3.0.0 | MIT */\"",
+    "build:theme": "esbuild src/js/theme-boot.js --bundle --format=iife --minify --outfile=dist/isu-theme.js",
+    "build:types": "node scripts/build-types.mjs",
+    "build:pages": "npm run tokens && node scripts/build-pages.mjs",
+    "build": "npm run tokens && npm run build:css && npm run build:js && npm run build:esm && npm run build:theme && npm run build:types && node scripts/build-pages.mjs",
     "dev": "npm run tokens && npx tailwindcss -i ./src/css/isu.css -o ./dist/isu.css --watch",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
@@ -73,45 +93,17 @@
     "url": "https://github.com/istinyeuniversity/isu-design-system/issues"
   },
   "homepage": "https://github.com/istinyeuniversity/isu-design-system#readme",
-  "peerDependencies": {
-    "@jsonforms/core": "^3.0.0",
-    "@jsonforms/react": "^3.0.0",
-    "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
-  },
-  "peerDependenciesMeta": {
-    "react": {
-      "optional": true
-    },
-    "react-dom": {
-      "optional": true
-    },
-    "@jsonforms/core": {
-      "optional": true
-    },
-    "@jsonforms/react": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "@jsonforms/core": "^3.0.0",
-    "@jsonforms/react": "^3.0.0",
     "@storybook/addon-docs": "^10.3.6",
     "@storybook/addon-links": "^10.3.6",
     "@storybook/html": "^10.3.6",
     "@storybook/html-vite": "^10.3.6",
     "@tailwindcss/cli": "^4.2.4",
     "@tailwindcss/postcss": "^4.2.4",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.0.1",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
     "esbuild": "^0.28.0",
     "jsdom": "^24.1.3",
     "postcss": "^8.5.6",
     "publint": "^0.3.25",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
     "standard-version": "^9.5.0",
     "storybook": "^10.3.6",
     "style-dictionary": "^5.1.1",

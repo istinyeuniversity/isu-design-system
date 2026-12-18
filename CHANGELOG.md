@@ -2,6 +2,66 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.0.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v3.0.0) (2026-12-18)
+
+The only breaking change is the removal of the React and JSON Forms integrations. Markup, `isu-*` class names, vanilla factory options and default texts from 2.x keep working. (2.9.0 was prepared but never published; its changes are part of this release.)
+
+### ⚠ BREAKING CHANGES
+
+* **react:** the `isu-design-system/react` and `isu-design-system/jsonforms` entry points are removed, together with the optional `react`, `react-dom` and `@jsonforms/*` peer dependencies. Use the `isu-*` classes (e.g. React `className`) and the vanilla API / `data-isu-*` attributes instead; see `docs/agents/classes.md`
+
+### Features
+
+* **theme:** one theme API for every stack: `initTheme`, `setTheme`, `getTheme`, `getThemePreference`, `toggleTheme`, `onThemeChange` and `getThemeScript` from the main entry, as the standalone subpath `isu-design-system/src/js/theme.js`, and as the tiny `dist/isu-theme.js` boot script; `data-isu-theme-toggle` / `data-isu-theme-set` buttons work without extra code. Light and dark colors are generated from `tokens/theme-*.json`
+* **combobox:** searchable `createCombobox` and `data-isu-combobox`; responsive form layouts with shared width tokens
+* **date range picker:** `createDateRangePicker` and `data-isu-date-range-picker`, sharing the calendar logic with the date picker
+* **toast:** central `toast` manager with a queue and deduplication of identical messages
+* **popover:** `createPopover` and `data-isu-popover`; menus, modals, drawers and popovers share one popup and focus behavior
+
+* **pages:** shared `404.html`, `403.html` and `500.html` in `dist/` (also resolvable as `isu-design-system/404.html` etc.): self-contained, Turkish/English from the browser language, light/dark from the OS. 404/403 offer "home" and "back", 500 offers "try again" and "home". Serving examples for nginx, Django and FastAPI in `docs/agents/pages.md`
+* **pages:** the maintenance page is now `dist/503.html` (also `isu-design-system/503.html`), named after the status it is served with
+* **pages:** page sources moved to `src/pages/` with shared `base.css`; `npm run build:maintenance` is now `npm run build:pages`
+* **types:** TypeScript declarations for the whole vanilla API, generated from JSDoc into `dist/types` (`npm run build:types`, part of `npm run build`). The main entry (`import`) and per-file imports (`isu-design-system/src/components/<Name>.js`) resolve them; options, return types and instance methods (`table.setPage`, `tabs.setValue`, …) are checked. `createDataTable<Row>` is generic over the row type
+* **i18n:** `configure({ locale: 'tr' | 'en', labels, assetsPath })`, `getConfig()` and `getMessages(locale)`. Every built-in text (close buttons, pagination, table, multi-select, date picker, file upload, …) can be switched to one language or overridden per key. Without `configure()` the historical defaults are unchanged
+* **exports:** `createMenu`, `createIconButton`, the form factories (`createInput`, `createTextarea`, `createSelect`, `createCheckbox`, `createRadio`, `createFormGroup`), the feedback factories (`createAlert`, `createBadge`, `createSpinner`, `createProgressBar`, `createToast`, `createLoadingOverlay`) and the typography factories are now exported from the main entry and `window.ISU`
+* **pagination:** `createPagination` works: `onPageChange(page)` with buttons, or real links with `getHref(page)`; `maxVisible`, `aria-current="page"`, localized labels, and `getPage` / `setPage` / `setTotal` instance methods
+* **alert / toast:** `variant` option (same values as before), `role="alert"` for error/warning and `role="status"` otherwise; the dismiss button has an accessible label
+* **progress bar:** `role="progressbar"` with `aria-value*` and a `label` option
+* **classes first:** `docs/agents/classes.md` documents copyable markup for every component — `isu-*` classes for the look, `data-isu-*` for behavior — usable from any stack (templates, HTMX, React `className`). `npm test` renders every example and checks that every class in it exists and every `data-isu-*` attribute is handled
+* **declarative behavior:** new `data-isu-*` attributes that work on the app's own markup: `data-isu-menu` (dropdown menu; items keep their links, forms and `hx-*`), `data-isu-date-picker` (ISU calendar on an `<input>`, submits `YYYY-MM-DD`), `data-isu-sidebar` (collapsible groups), `data-isu-copy-link`, and click actions `data-isu-close` (closes the surrounding modal/drawer), `data-isu-dismiss` (removes an alert/banner/toast), `data-isu-nav-toggle` (navbar mobile menu)
+* `init` is also a named export (same as `initAuto` / `ISU.init`)
+* **forms:** `aria-invalid="true"` shows the error style on `isu-input`, `isu-select`, `isu-textarea` (the `error` class still works)
+* **alert:** `isu-alert-body` is the row wrapper of the alert (the old `isu-alert-icon` wrapper keeps working)
+* **docs:** a guide for AI coding agents ships in the package (`docs/agents/`): layer choice, component catalog, theming, maintenance page. Point a project's `AGENTS.md` / `CLAUDE.md` at `node_modules/isu-design-system/docs/agents/index.md`. `npm test` fails when an export is missing from the catalog
+
+### Bug Fixes
+
+* **dark theme:** form, breadcrumb, pagination and logo text use theme colors instead of fixed grays, so they stay readable in dark mode; the dark secondary button no longer blends into cards
+* **menu / popover:** menus and popovers stay visible inside scrolling containers instead of being clipped
+* **focus:** buttons, checkboxes, radios and `isu-focus-ring` show their focus ring only for keyboard focus (`:focus-visible`); nav links use the library's focus outline
+* **button:** the error button meets AA contrast through the new `--error-solid` token (4.83:1 in light)
+* **css:** every `isu-*` utility is shipped in `dist/isu.css`; the text scale is documented
+* **tooltip:** tooltips show again on hover and keyboard focus (the rule was lost in the Tailwind v4 migration); tooltips inside an open modal or drawer are no longer always visible
+* **storybook:** the shared pages are shown under Pages; the *Integrations / JSON Forms* example was removed (form fields are shown under their components; renderer behavior is covered by tests)
+* **pagination:** page links no longer log to the console and point to `#`
+* **navigation:** the legacy `createTabs` in `src/components/Navigation.js` switches tabs instead of logging; breadcrumb marks the current page with `aria-current`
+* **nav bar:** `brand` is inserted as text, not HTML (XSS); new `brandHref` option
+* **logo:** no longer guesses Storybook from the page URL; SVGs load from `configure({ assetsPath })` (default `/assets/logos`, as before)
+* **footer:** the default copyright year is the current year instead of 2025
+* every factory can be called without arguments (`createX()`), as the docs showed
+* factories no longer emit Tailwind utility classes that are missing from `dist/isu.css` when the consuming app does not run Tailwind (badge sizes, feedback icons, card, logo, checkbox/radio layout); the look is unchanged
+* **storybook:** the `outline-solid` button variant control is now `outline`
+* **avatar group:** the "+N" label is localized
+* **storybook:** a *Dil* toolbar switches the built-in texts between Turkish, English and no `configure()`
+
+### Deprecations (still work, warn once in the console)
+
+* **pages:** `dist/maintenance.html` / `isu-design-system/maintenance.html` is still built as an identical copy of `503.html` (a file, so no console warning); it will be removed in a later major release
+
+* `createAlert` / `createToast` option `type` → use `variant`
+* `createIconButton` `variant: 'danger'` → use `'error'`
+* `createTabs` from `src/components/Navigation.js` → use `createTabs` from the main entry (`src/components/Tabs.js`)
+
 ## [2.8.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.3...v2.8.0) (2026-12-17)
 
 ### Features

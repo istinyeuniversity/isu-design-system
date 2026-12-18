@@ -7,7 +7,8 @@ const sampleTabs = [
 ];
 
 export default {
-  title: 'Components/Tabs',
+  title: 'Navigation/Tabs',
+  id: 'components-tabs',
   argTypes: {
     orientation: { control: { type: 'inline-radio' }, options: ['horizontal', 'vertical'] },
     variant: { control: { type: 'inline-radio' }, options: ['line', 'pills'] },

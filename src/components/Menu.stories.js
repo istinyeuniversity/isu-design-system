@@ -1,3 +1,4 @@
+import { placements } from '../js/behaviors/popup.js';
 import { createMenu } from './Menu.js';
 import { createButton } from './Button.js';
 
@@ -7,11 +8,12 @@ const ICON_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const ICON_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
 
 export default {
-  title: 'Components/Menu',
+  title: 'Navigation/Menu',
+  id: 'components-menu',
   argTypes: {
     placement: {
       control: { type: 'select' },
-      options: ['bottom-start', 'bottom-end', 'top-start', 'top-end'],
+      options: Object.keys(placements),
     },
     onOpenChange: { action: 'openChange' },
   },

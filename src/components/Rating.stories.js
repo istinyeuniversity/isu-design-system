@@ -1,7 +1,8 @@
 import { createRating } from './Rating.js';
 
 export default {
-  title: 'Components/Rating',
+  title: 'Forms/Rating',
+  id: 'components-rating',
   argTypes: {
     value: { control: { type: 'number', min: 0, max: 5, step: 0.5 } },
     max: { control: { type: 'number', min: 1, max: 10 } },

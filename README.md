@@ -31,7 +31,9 @@ npm install isu-design-system
 
 ### Plain HTML / Server-Rendered Apps (CSS + JS)
 
-Interactive components (Drawer, Modal, Accordion, Tabs, Tooltip, Switch) require the JavaScript bundle. Add the `dist/isu.js` IIFE bundle; it auto-initializes any element with `data-isu-*` attributes on `DOMContentLoaded` and also exposes a global `window.ISU` for imperative use.
+The recommended way to use the library in any stack is **`isu-*` classes for the look and `data-isu-*` attributes for behavior**. Copyable markup for every component, and every attribute, is in [`docs/agents/classes.md`](docs/agents/classes.md).
+
+Interactive components (Drawer, Modal, Menu, Popover, Accordion, Tabs, Tooltip, Switch, Date picker, Multi select, dismissible alerts, navbar mobile menu, sidebar groups) require the JavaScript bundle. Add the `dist/isu.js` IIFE bundle; it auto-initializes any element with `data-isu-*` attributes on `DOMContentLoaded` and also exposes a global `window.ISU` for imperative use.
 
 ```html
 <!DOCTYPE html>
@@ -348,6 +350,50 @@ Supported state attributes include `data-disabled`, `data-error`, and `data-sear
 <button data-isu-tooltip="Hint text" data-placement="top">?</button>
 ```
 
+#### Popover
+
+Use a popover for details or a small interactive form beside a button.
+
+```js
+const details = ISU.createPopover({
+  trigger: 'Application details',
+  content: 'You can edit your draft until the deadline.',
+  placement: 'bottom-start',
+});
+document.body.append(details);
+```
+
+Pass a live element as `content` to keep its listeners. Strings are plain text.
+The returned element exposes `open()`, `close()`, `toggle()` and `isOpen()`.
+For server-rendered content see the [popover markup](docs/agents/classes.md#popover).
+
+#### Dropdown menu
+```html
+<div class="isu-menu-root" data-isu-menu>
+  <button type="button" class="isu-button isu-button-outline">Actions</button>
+  <div class="isu-menu isu-menu-bottom-start">
+    <a class="isu-menu-item" href="/edit">Edit</a>
+    <button type="button" class="isu-menu-item isu-menu-item-danger" hx-delete="/item/1">Delete</button>
+  </div>
+</div>
+```
+The items stay your own elements (links, form buttons, `hx-*`); isu.js adds the menu roles, keyboard navigation and open/close.
+
+#### Date picker
+```html
+<input name="birth_date" data-isu-date-picker value="2001-05-14" min="1950-01-01" required>
+```
+Shows the ISU calendar; the form still submits `birth_date=2001-05-14` (YYYY-MM-DD) and the input fires `change`.
+
+#### Sidebar groups, navbar mobile menu, close and dismiss
+```html
+<aside class="isu-sidebar" data-isu-sidebar>…`.isu-sidebar-group` items open/close…</aside>
+<button class="isu-nav-mobile-btn" data-isu-nav-toggle aria-controls="main-menu" aria-expanded="false">☰</button>
+<button data-isu-close>Cancel</button>          <!-- inside a modal or drawer -->
+<button data-isu-dismiss aria-label="Close">×</button>  <!-- inside an alert, banner or toast -->
+<div data-isu-copy-link data-url="https://example.edu"></div>
+```
+
 #### Switch
 ```html
 <span data-isu-switch
@@ -376,7 +422,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -392,7 +438,7 @@ module.exports = {
     require('isu-design-system/tailwind-preset.js')
   ],
   content: [
-    "./src/**/*.{js,ts,jsx,tsx}",
+    "./src/**/*.{html,js,ts}",
     "./public/index.html"
   ]
 }
@@ -431,11 +477,9 @@ import 'isu-design-system/dist/isu.css';
 
 #### Component Usage
 ```javascript
-// Import individual components
-import { createButton, createCard, createInput } from 'isu-design-system/src/components/Button.js';
-import { createAlert, createBadge } from 'isu-design-system/src/components/Feedback.js';
-import { createFooter } from 'isu-design-system/src/components/Footer.js';
-import { createTimeline } from 'isu-design-system/src/components/Timeline.js';
+// Every factory is a named export of the package entry
+import { createButton, createAlert, createFooter, createTimeline } from 'isu-design-system';
+// (per-file imports also work: 'isu-design-system/src/components/Feedback.js')
 
 // Use components
 const button = createButton({
@@ -445,7 +489,7 @@ const button = createButton({
 });
 
 const alert = createAlert({
-  type: 'success',
+  variant: 'success', // `type` still works but is deprecated
   title: 'Success!',
   description: 'Operation completed successfully.'
 });
@@ -465,27 +509,60 @@ const footer = createFooter({
 });
 ```
 
-#### React/Vue Integration
-```jsx
-// React Example
-import React from 'react';
-import 'isu-design-system/dist/isu.css';
+#### TypeScript
+The package ships declarations generated from the factories' JSDoc
+(`dist/types`), for the main entry and for per-file imports
+(`isu-design-system/src/components/Modal.js`). Options, return types and
+instance methods are checked:
 
-function App() {
-  return (
-    <div data-theme="light">
-      <button className="isu-button isu-button-primary">
-        Primary Button
-      </button>
-      <div className="isu-card">
-        <h3 className="isu-heading-3">Card Title</h3>
-        <p className="isu-body">Card content here.</p>
-      </div>
-    </div>
-  );
-}
+```ts
+import { createDataTable } from 'isu-design-system';
+
+const table = createDataTable<{ id: number; name: string }>({
+  columns: [{ key: 'name', label: 'Name', sortable: true }],
+  rows,
+  onSelectionChange: (selected) => console.log(selected.map((r) => r.name)),
+});
+table.setPage(2);
 ```
 
+#### Language and labels (`configure`)
+Built-in texts (close buttons, pagination, table and multi-select labels,
+date picker, …) come from one place. Call `configure` once at startup:
+
+```javascript
+import { configure, getMessages } from 'isu-design-system';
+
+configure({ locale: 'tr' });                         // 'tr' | 'en'
+configure({ labels: { 'common.close': 'Kapat' } });  // override single texts
+configure({ assetsPath: '/static/isu/logos' });      // where createLogo loads SVGs from
+getMessages('en');                                   // every key and its text
+```
+
+Precedence: a factory option (e.g. `ariaLabel`) > `labels` > `locale` >
+the historical default. Without `configure()` nothing changes: texts keep
+their previous defaults (a mix of Turkish and English) and logos load from
+`/assets/logos` (copy `src/assets/logos` there, or set `assetsPath`).
+
+#### Pagination
+```javascript
+import { createPagination } from 'isu-design-system';
+
+// Client-side: buttons, page changes reported through onPageChange
+const pager = createPagination({
+  current: 1,
+  total: 12,
+  maxVisible: 5,
+  onPageChange: (page) => loadPage(page),
+});
+pager.setTotal(20);   // after new data arrives
+pager.setPage(3);     // does not call onPageChange
+
+// Server-rendered pages: real links
+createPagination({ current: 2, total: 8, getHref: (page) => `?page=${page}` });
+```
+
+#### Vue Integration
 ```vue
 <!-- Vue Example -->
 <template>
@@ -509,184 +586,101 @@ const theme = ref('light');
 ```
 
 #### Theme Switching
+```html
+<!-- <head>, before isu.css: applies the saved theme before the first paint -->
+<script src="path/to/isu-design-system/dist/isu-theme.js"></script>
+
+<!-- anywhere: one button switches the whole app, remembered on the next visit -->
+<button type="button" class="isu-button isu-button-ghost" data-isu-theme-toggle>Koyu tema</button>
+```
+
 ```javascript
-// JavaScript
-function toggleTheme() {
-  const html = document.documentElement;
-  const currentTheme = html.getAttribute('data-theme');
-  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-  html.setAttribute('data-theme', newTheme);
-}
-
-// React Hook
-function useTheme() {
-  const [theme, setTheme] = useState('light');
-
-  const toggleTheme = () => {
-    const newTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-  };
-
-  return { theme, toggleTheme };
-}
+import { setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+setTheme('system'); // 'light' | 'dark' | 'system' (follows the OS)
 ```
 
-## ⚛️ React integration
+Theme API details and events: [docs/agents/theming.md](docs/agents/theming.md).
 
-The core ISU Design System API (CSS, IIFE bundle, ESM bundle, `data-isu-*` declarative API) is unchanged and remains fully supported. The React layer is an **optional** addition built on top of the existing CSS and tokens.
+## 🚧 Shared pages: 503 (maintenance), 404, 403, 500
 
-### Installation (React apps)
+Self-contained pages for apps built on this design system, in `dist/`:
 
-```bash
-npm install isu-design-system
-```
+| File | When |
+|---|---|
+| `503.html` | maintenance: the app is down or being rebuilt; refreshes itself every 30 seconds, also without JavaScript |
+| `404.html` | the address does not exist |
+| `403.html` | the user may not see the page |
+| `500.html` | unexpected server error |
 
-Peer dependencies expected in your React app:
-
-- `react`, `react-dom`
-- `@jsonforms/core`, `@jsonforms/react` (only if you use the JSON Forms integration)
-
-### Importing React components
-
-```tsx
-import 'isu-design-system/dist/isu.css';
-import {
-  TextInput,
-  TextArea,
-  Select,
-  MultiSelect,
-  Rating,
-  DatePicker,
-  FormField,
-  Label,
-  ValidationMessage,
-  SectionDescription,
-  Button,
-  Card,
-  Alert,
-  EmptyState,
-  LoadingState
-} from 'isu-design-system/react';
-```
-
-Example controlled text input with label, description, error and ARIA wiring:
-
-```tsx
-function ProfileForm() {
-  const [name, setName] = useState('');
-  const hasError = name.trim() === '';
-  return (
-    <FormField
-      id="fullName"
-      label="Full name"
-      description="Please enter your legal name."
-      descriptionId="fullName-description"
-      error={hasError ? 'Name is required' : undefined}
-      errorId="fullName-error"
-      required
-    >
-      <TextInput
-        id="fullName"
-        value={name}
-        onChange={value => setName(value)}
-        required
-        aria-invalid={hasError || undefined}
-        aria-describedby="fullName-description fullName-error"
-      />
-    </FormField>
-  );
-}
-```
-
-All React form controls:
-
-- support controlled and uncontrolled usage (`value` / `defaultValue`)
-- accept `onChange`, `disabled`, `readOnly`, `required`, `error` and any `aria-*` attributes
-- forward focus and keyboard interaction in line with WCAG 2 AA (using the existing `isu-` CSS classes)
-
-## 🧩 JSON Forms integration
-
-The package exposes a small renderer set for [`@jsonforms/react`](https://jsonforms.io) which reuses the ISU form look & feel.
-
-> `@jsonforms/core` and `@jsonforms/react` are optional peer dependencies needed **only** for the `isu-design-system/jsonforms` entry. `isu-design-system/react` does not import them.
-
-### Importing renderers
-
-```tsx
-import 'isu-design-system/dist/isu.css';
-import { JsonForms } from '@jsonforms/react';
-import { isuRenderers, isuCells } from 'isu-design-system/jsonforms';
-
-function ExampleForm({ schema, uischema, data, setData }) {
-  return (
-    <JsonForms
-      schema={schema}
-      uischema={uischema}
-      data={data}
-      renderers={isuRenderers}
-      cells={isuCells}
-      onChange={({ data: next }) => setData(next)}
-    />
-  );
-}
-```
-
-### Supported field types (phase 1)
-
-The ISU renderer set currently provides custom renderers for:
-
-- **String** → `TextInput`
-- **Multiline string** → `TextArea` (`ui:options: { multi: true }`)
-- **Enum / single select** → `Select`
-- **Multi-enum** → multi-select `<select multiple>` (`ui:options: { multi: true }`)
-- **Number / integer** → numeric `TextInput`
-- **Rating** → `Rating` (`ui:options: { format: 'rating' }`)
-- **Date** → `DatePicker` (`ui:options: { format: 'date' }`)
-
-Error messages, required indicators, `enabled`, `visible`, `readOnly` (via `enabled`), `description` and `aria-*` attributes are passed through according to JSON Forms defaults and rendered using `isu-form-group`, `isu-form-label`, `isu-form-help` and `isu-form-error`.
-
-> The default JSON Forms renderers remain available. You can merge them with the ISU renderers if you need additional controls:
->
-> ```ts
-> import { materialRenderers, materialCells } from '@jsonforms/material-renderers';
->
-> const mergedRenderers = [...isuRenderers, ...materialRenderers];
-> const mergedCells = [...isuCells, ...materialCells];
-> ```
-
-## 🌗 Theme & tokens with React / JSON Forms
-
-React components and JSON Forms renderers only use existing `isu-*` classes and CSS custom properties:
-
-- Light/dark theme still controlled via `data-theme="light"` / `data-theme="dark"` on `<html>`
-- No new color or spacing values are hard-coded; everything flows through `tokens/colors.json` → `src/styles/tokens.css`
-- Focus, error and disabled states are rendered with the same classes as vanilla components, so contrast stays within WCAG 2 AA as long as the core tokens comply
-
-## 🚧 Maintenance page
-
-`dist/maintenance.html` is a shared maintenance page for apps built on this design system: show it while an app is down or being rebuilt.
-
-- **Self-contained**: fonts (Poppins, Space Grotesk) and the logo are inlined, so the page makes no network requests and renders the same when the app's own assets or the internet are unreachable.
+- **Self-contained**: fonts (Poppins, Space Grotesk) and the logo are inlined, so the pages make no network requests and render the same when the app's own assets or the internet are unreachable.
 - **Language** follows the user's system language: Turkish for `tr*`, English otherwise (Turkish without JavaScript).
-- **Theme** follows the OS (`prefers-color-scheme`); `data-theme="light|dark"` on `<html>` overrides it. Animations stop under `prefers-reduced-motion`.
-- **Auto refresh** every 30 seconds (also without JavaScript), plus a "try now" button, so users return to the app as soon as it is back.
+- **Theme** follows the saved ISU preference, falling back to the OS. Animations stop under `prefers-reduced-motion`.
 
-Find it in an installed package at `node_modules/isu-design-system/dist/maintenance.html` (or resolve `isu-design-system/maintenance.html`). Source: `src/maintenance/maintenance.html`; `npm run build:maintenance` (part of `npm run build`) inlines the fonts and logo into the built file.
+Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in 3.0). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
+
+## 🤖 Using with AI coding agents
+
+The package ships a short guide for coding agents (Claude Code, Codex,
+Cursor, Copilot, Gemini) in `docs/agents/`: which layer to use, the
+component catalog, theming rules and the maintenance page. It is versioned
+with the package, so it always matches the installed code.
+
+Add one line to the consuming project's `AGENTS.md` (or `CLAUDE.md`,
+`.cursor/rules`, …):
+
+```md
+UI uses isu-design-system: before UI work, read node_modules/isu-design-system/docs/agents/index.md.
+```
+
+`npm test` fails when an export is missing from the guide's catalog.
 
 ## 🧪 Tests, build & Storybook (summary)
 
-- **Build**: `npm run build` (unchanged, now also builds the React/JSON Forms layer)
-- **Tests**: `npm run test` (Vitest – basic coverage for React components and JSON Forms testers)
-- **Storybook**: `npm run storybook` / `npm run build-storybook` (HTML stories for vanilla components; React usage can be demonstrated by mounting React into HTML stories if needed)
-
-The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwards compatible; no existing consumer code needs to change to benefit from the new React and JSON Forms integrations.
+- **Build**: `npm run build`
+- **Tests**: `npm test -- --run`
+- **Storybook**: `npm run storybook` / `npm run build-storybook`
 
 ## 🎨 Available Components
+
+The complete list of JavaScript factories, with their modules and instance
+methods, is in [`docs/agents/vanilla.md`](docs/agents/vanilla.md); option
+types are in `dist/types/components/<Module>.d.ts`. Since 3.0.0 every
+factory is exported from the main entry, including `createMenu`,
+`createIconButton`, the form factories (`createInput`, `createTextarea`,
+`createSelect`, `createCheckbox`, `createRadio`, `createFormGroup`), the
+feedback factories (`createAlert`, `createBadge`, `createSpinner`,
+`createProgressBar`, `createToast`, `createLoadingOverlay`) and the
+typography factories (`createHeading`, `createParagraph`, `createLink`,
+`createQuote`, `createCaption`, `createTextBlock`).
+
+### Toast manager
+
+Use the shared queue for application notifications. The settings below are the defaults.
+
+```js
+ISU.configure({ toast: { position: 'bottom-right', maxVisible: 3, duration: 5000, deduplicate: true } });
+ISU.toast.success('Changes saved.');
+ISU.toast.info('New version available.', { title: 'Update' });
+ISU.toast.warning('Your session will expire soon.');
+const dismiss = ISU.toast.error('Connection lost.', { duration: 0 });
+// On reconnect
+dismiss();
+// On logout
+ISU.toast.clear();
+```
+
+ES modules can import `toast` directly. Choose `top-left`, `top-right`, `bottom-left` or
+`bottom-right` at startup. Messages wait in arrival order. Their timer starts when
+visible and pauses on hover or keyboard focus. A duration of zero keeps the
+notification until dismissed. Matching variant, title and message share a single
+dismiss function while visible or waiting. Clearing the queue leaves standalone
+`createToast()` items untouched.
 
 ### Layout Components
 - `.isu-container` - Responsive container with max-width
 - `.isu-grid`, `.isu-grid-2`, `.isu-grid-3`, `.isu-grid-4` - Responsive grid systems
+- `.isu-form-grid` with `.isu-form-grid-2`, `-3` or `-4` uses the same responsive columns with shrinkable field wrappers.
+- `.isu-width-xs`, `-sm`, `-md`, `-lg`, `-xl`, `-full` cap a block at 15rem, 20rem, 24rem, 30rem, 32rem or 100%. See [responsive forms](docs/agents/classes.md#responsive-forms).
 - `.isu-flex`, `.isu-flex-between`, `.isu-flex-center` - Flexbox utilities
 - `.isu-card`, `.isu-card-hover` - Card components with optional hover effects
 - `.isu-card.hover-lift` - Card with lift animation on hover
@@ -712,6 +706,7 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
 - `.isu-quote`, `.isu-quote-author` - Blockquote components
 
 ### Form Components
+- `createDateRangePicker` / `data-isu-date-range-picker` - [Inclusive date range](docs/agents/classes.md#date-range-picker) with two ISO form values and optional shortcuts
 - `.isu-date-picker` - Date picker input with popover calendar (combobox pattern, TR locale by default)
   - `.isu-date-picker-input-wrap`, `.isu-date-picker-input`, `.isu-date-picker-trigger` - Input field parts
   - `.isu-date-picker-popover` - Calendar dialog
@@ -734,6 +729,7 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
 - `.isu-input` - Styled input fields with focus states
 - `.isu-textarea` - Multi-line text input
 - `.isu-select` - Styled dropdown select
+- `createCombobox` / `<select data-isu-combobox>` - Searchable single select with local or asynchronous options. See [examples](docs/agents/vanilla.md#combobox).
 - `.isu-multi-select` - Checkbox popover multi-select / filter (`ISUMultiSelect`, `ISUFilterSelect`)
   - `.isu-multi-select-trigger`, `.isu-multi-select-summary`, `.isu-multi-select-panel` - Trigger and popover
   - `.isu-multi-select-options`, `.isu-multi-select-option`, `.isu-multi-select-actions` - List and footer
@@ -759,7 +755,7 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
 - `.isu-nav-link` - Navigation link with active state and hover effects
 - `.isu-nav-mobile-link` - Navigation links
 - `.isu-breadcrumb`, `.isu-breadcrumb-link` - Breadcrumb navigation
-- `.isu-pagination` - Pagination controls
+- `.isu-pagination` - Pagination controls (`createPagination`: buttons with `onPageChange`, or links with `getHref`; `aria-current` on the current page)
 - `.isu-sidebar`, `.isu-sidebar-header`, `.isu-sidebar-section`, `.isu-sidebar-group`, `.isu-sidebar-link` - Sidebar structure with nested groups
 - `.isu-sidebar-badge`, `.isu-sidebar-divider`, `.isu-sidebar-footer` - Sidebar utility parts
 
@@ -902,7 +898,7 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
   - `.isu-tabs-sm/lg` - Size variants (default md)
   - `[aria-selected="true"]` - Active trigger state (active indicator via `::after`)
   - Arrow keys, Home, End, Enter/Space - Keyboard navigation
-- `.isu-menu-root` - Dropdown / popover menu
+- `.isu-menu-root` - Dropdown action menu
   - `.isu-menu`, `.isu-menu-item`, `.isu-menu-divider`, `.isu-menu-label` - Menu internal parts
   - `.isu-menu-item-icon`, `.isu-menu-item-label`, `.isu-menu-item-shortcut` - Menu item inner parts
   - `.isu-menu-item-danger` - Danger / destructive item variant
@@ -956,7 +952,7 @@ The vanilla CSS/IIFE/ESM bundles and `data-isu-*` declarative API remain backwar
   - `[aria-checked="true"]` / `[aria-pressed="true"]` - Selected state (single / multiple mode)
 - `.isu-icon-button` - Icon-only button
   - `.isu-icon-button-sm/md/lg` - Size variants
-  - `.isu-icon-button-primary/outline/ghost/danger` - Color variants
+  - `.isu-icon-button-primary/outline/ghost/danger` - Color variants (`createIconButton({ variant: 'error' })` maps to `danger`; the `danger` option is deprecated)
   - `.isu-icon-button-circle` - Circular shape modifier
   - `.active` - Active / pressed state
 - `.isu-fab` - Floating Action Button
@@ -1004,7 +1000,8 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 
 ### Token Sources
 - `tokens/colors.json` - Color palette definitions
-- Auto-generated CSS variables in `src/styles/tokens.css`
+- `tokens/theme-light.json` and `tokens/theme-dark.json` - App and standalone page values. Run `npm run tokens` to regenerate CSS and Tailwind preset colors.
+- Auto-generated CSS variables in `src/css/generated/tokens.css`
 
 ### Colors
 - **Primary**: `var(--color-primary)` → `#007fff`
@@ -1045,12 +1042,10 @@ The design system supports comprehensive dark mode with automatic theme switchin
 
 #### Theme Switching
 ```javascript
-// Switch to dark mode
-document.documentElement.setAttribute('data-theme', 'dark');
-
-// Switch to light mode
-document.documentElement.setAttribute('data-theme', 'light');
+ISU.setTheme('dark');   // 'light' | 'dark' | 'system'; remembered (localStorage), synced across tabs
+ISU.toggleTheme();      // light ↔ dark
 ```
+Or without JavaScript: a button with `data-isu-theme-toggle`, or `data-isu-theme-set="light|dark|system"`. Add `dist/isu-theme.js` to `<head>` so the saved theme applies before the first paint. See [docs/agents/theming.md](docs/agents/theming.md).
 
 #### CSS Classes
 All components automatically adapt to the current theme:
@@ -1061,7 +1056,7 @@ All components automatically adapt to the current theme:
 
 ### Token Pipeline
 ```bash
-# Edit tokens/colors.json
+# Edit tokens/colors.json, tokens/theme-light.json or tokens/theme-dark.json
 # Run token build
 npm run tokens
 
@@ -1084,26 +1079,30 @@ Visit `http://localhost:6006` to view:
 - **Responsive Testing**: View components at different screen sizes
 - **Dark Mode Preview**: Test components in both light and dark themes
 
-### Available Stories
-- **Button**: Primary, secondary, ghost, outline, success, warning, error variants
-- **Forms**: Input, textarea, select, checkbox, radio, form groups
-- **Layout**: Cards (including hover-lift and stat-card variants), grids, containers, flex utilities
-- **Feedback**: Alerts, badges, spinners, progress bars, toasts
-- **Navigation**: Breadcrumbs, pagination, tabs
-- **Typography**: Headings, body text, links, quotes
-- **Timeline**: Process tracking with completed/active/pending states
-- **Step Indicator**: Multi-step form progress indicator
-- **File Upload**: Drag & drop file upload area
-- **Requirement Check**: Validation requirement display
-- **Score Display**: Metric/score display with gradient
-- **Table**: Styled data tables with hover effects
-- **Navigation Link**: Navigation link with active state
-- **Toast**: Toast notifications with multiple variants
-- **Status Badge**: Status badges with various states
-- **Organization Tree**: Expandable tree component
-- **Footer**: Responsive footer component with logo, contact info, and links
-- **Form Step**: Multi-step form component
-- **Language Button**: Language selector button
+### Preview widths
+
+Set `parameters: { previewWidth: 'field' }` on a story or its default export.
+The decorator in `.storybook/preview.js` uses the same width classes as apps.
+It maps `date`, `field`, `search` / `dateRange`, `textarea` and `table` to sizes sm, md, lg, xl and full.
+Tables scroll horizontally within the preview. Omit the parameter for full-page layouts.
+Edit `tokens/layout.json` and run `npm run build` to update widths in both places.
+
+### Storybook sidebar
+
+| Category | Examples |
+|---|---|
+| Foundations | Typography, Logo, Keyboard Shortcuts |
+| Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter |
+| Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload |
+| Actions | Button, Icon Button, FAB, Copy Link |
+| Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
+| Data Display | Card, Badge, Table, Tree, Timeline, Stat |
+| Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
+| Overlays | Modal, Drawer, Tooltip, Popover |
+| Pages | Status Pages (403, 404, 500, 503) |
+
+Use `Category/Component` for a story file's title. Keep existing meta IDs and
+export names stable when moving stories so saved links continue to work.
 
 ## 🤖 Automated Publishing
 
@@ -1169,20 +1168,27 @@ isu-design-system/
 │   │   ├── RequirementCheck.js  # Requirement validation display
 │   │   ├── ScoreDisplay.js      # Score/metric display component
 │   │   └── Table.js              # Data table component
-│   ├── styles/
+│   ├── js/
+│   │   ├── index.js             # Package entry (named exports + ISU object)
+│   │   ├── auto-init.js         # Declarative data-isu-* API
+│   │   └── config.js            # configure(): locale, labels, assetsPath
+│   ├── css/generated/
 │   │   └── tokens.css           # Auto-generated design tokens
-│   ├── maintenance/             # Maintenance page source + fonts (OFL)
+│   ├── pages/                   # Maintenance + error page sources
+│   ├── assets/fonts/            # Embedded standalone page fonts (OFL)
 │   └── assets/logos/            # University logos (EN/TR variants)
-├── scripts/build-maintenance.mjs # Builds dist/maintenance.html (inlines fonts + logo)
+├── docs/agents/                # Guide for AI coding agents (shipped in the package)
+├── scripts/build-pages.mjs     # Builds dist/{503,404,403,500}.html
+├── scripts/build-types.mjs     # JSDoc → dist/types (.d.ts for the vanilla API)
 ├── dist/isu.css                # Built CSS for distribution
-├── dist/maintenance.html       # Self-contained maintenance page
+├── dist/*.html                 # Self-contained maintenance / error pages
+├── dist/types/                 # Generated TypeScript declarations
 ├── tailwind-preset.js          # Tailwind CSS preset
 ├── tokens/colors.json          # Color token definitions
 ├── build-tokens.js             # Style Dictionary build script
 ├── .storybook/                 # Storybook configuration
 ├── .github/workflows/          # GitHub Actions CI/CD
 ├── tailwind.config.js          # Tailwind configuration
-├── index.html                  # Demo and testing page
 └── package.json                # Project configuration
 ```
 

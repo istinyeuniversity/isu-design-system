@@ -47,7 +47,8 @@ function createShellContent(title, description) {
 }
 
 export default {
-  title: 'Components/Sidebar',
+  title: 'Navigation/Sidebar',
+  id: 'components-sidebar',
   parameters: {
     layout: 'fullscreen',
   },

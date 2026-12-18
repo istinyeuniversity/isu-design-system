@@ -1,3 +1,24 @@
+import { t, warnDeprecated } from '../js/config.js';
+
+/**
+ * @typedef {object} IconButtonOptions
+ * @property {string | Element} icon SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} ariaLabel Required: the button has no visible text.
+ * @property {'default' | 'primary' | 'outline' | 'ghost' | 'error' | 'danger'} [variant='default'] `danger` is a deprecated alias of `error`.
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {'square' | 'circle'} [shape='square']
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [active=false] Visual active state.
+ * @property {boolean} [pressed] Makes it a toggle button (`aria-pressed`); overrides `active`.
+ * @property {'button' | 'submit' | 'reset'} [type='button']
+ * @property {(event: MouseEvent) => void} [onClick]
+ */
+
+/**
+ * Icon-only button.
+ * @param {IconButtonOptions} [options]
+ * @returns {HTMLButtonElement}
+ */
 export function createIconButton({
   icon,
   ariaLabel,
@@ -9,7 +30,7 @@ export function createIconButton({
   pressed,
   type = 'button',
   onClick,
-}) {
+} = {}) {
   const btn = document.createElement('button');
   btn.type = type;
   btn.disabled = disabled;
@@ -19,6 +40,7 @@ export function createIconButton({
     primary: 'isu-icon-button-primary',
     outline: 'isu-icon-button-outline',
     ghost: 'isu-icon-button-ghost',
+    error: 'isu-icon-button-danger',
     danger: 'isu-icon-button-danger',
   };
 
@@ -27,6 +49,10 @@ export function createIconButton({
     md: 'isu-icon-button-md',
     lg: 'isu-icon-button-lg',
   };
+
+  if (variant === 'danger') {
+    warnDeprecated('createIconButton.danger', "createIconButton({ variant: 'danger' }) — use variant: 'error'.");
+  }
 
   const isPressedDefined = typeof pressed === 'boolean';
   const isActive = isPressedDefined ? pressed : active;
@@ -43,7 +69,7 @@ export function createIconButton({
 
   if (!ariaLabel) {
     console.warn('[ISU] createIconButton: "ariaLabel" is required for accessibility.');
-    btn.setAttribute('aria-label', 'Icon button');
+    btn.setAttribute('aria-label', t('iconButton.fallbackLabel', 'Icon button'));
   } else {
     btn.setAttribute('aria-label', ariaLabel);
   }

@@ -1,7 +1,8 @@
 import { createSkeleton } from './Skeleton.js';
 
 export default {
-  title: 'Components/Skeleton',
+  title: 'Feedback/Skeleton',
+  id: 'components-skeleton',
   argTypes: {
     type: {
       control: { type: 'inline-radio' },

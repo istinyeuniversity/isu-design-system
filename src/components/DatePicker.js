@@ -1,3 +1,6 @@
+import { addDays, addMonths, calendarDay, formatDate, isSameDay, parseDate, startOfDay, toIsoDate } from '../js/dates.js';
+import { currentLocale, getConfig, getMessages } from '../js/config.js';
+
 const LOCALES = {
   tr: {
     months: [
@@ -31,76 +34,97 @@ const LOCALES = {
   },
 };
 
-function startOfDay(d) {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-}
-function isSameDay(a, b) {
-  return !!(a && b
-    && a.getFullYear() === b.getFullYear()
-    && a.getMonth() === b.getMonth()
-    && a.getDate() === b.getDate());
-}
-function addDays(d, n) {
-  const r = new Date(d);
-  r.setDate(r.getDate() + n);
-  return r;
-}
-function addMonths(d, n) {
-  const r = new Date(d);
-  const targetMonth = r.getMonth() + n;
-  r.setDate(1);
-  r.setMonth(targetMonth);
-  return r;
-}
-
-function formatDate(date, fmt) {
-  const tokens = {
-    YYYY: String(date.getFullYear()),
-    MM: String(date.getMonth() + 1).padStart(2, '0'),
-    DD: String(date.getDate()).padStart(2, '0'),
-    M: String(date.getMonth() + 1),
-    D: String(date.getDate()),
-  };
-  return fmt.replace(/YYYY|MM|DD|M|D/g, (m) => tokens[m]);
-}
-
-function parseDate(str, fmt) {
-  if (!str) return null;
-  const tokens = [];
-  let pattern = '';
-  let i = 0;
-  while (i < fmt.length) {
-    if (fmt.startsWith('YYYY', i)) { tokens.push('Y'); pattern += '(\\d{4})'; i += 4; }
-    else if (fmt.startsWith('MM', i)) { tokens.push('M'); pattern += '(\\d{1,2})'; i += 2; }
-    else if (fmt.startsWith('DD', i)) { tokens.push('D'); pattern += '(\\d{1,2})'; i += 2; }
-    else { pattern += fmt[i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); i++; }
-  }
-  const re = new RegExp('^' + pattern + '$');
-  const m = String(str).trim().match(re);
-  if (!m) return null;
-  let y = 0, mo = 0, d = 0;
-  tokens.forEach((t, idx) => {
-    const v = parseInt(m[idx + 1], 10);
-    if (t === 'Y') y = v;
-    else if (t === 'M') mo = v;
-    else if (t === 'D') d = v;
-  });
-  if (!y || !mo || !d) return null;
-  const result = new Date(y, mo - 1, d);
-  if (result.getFullYear() !== y || result.getMonth() !== mo - 1 || result.getDate() !== d) {
-    return null;
-  }
-  return result;
-}
-
 let uidCounter = 0;
 const uid = () => `isu-date-picker-${++uidCounter}`;
 
-export function createDatePicker({
+/**
+ * @typedef {object} DatePickerLocale
+ * @property {string[]} months 12 month names.
+ * @property {string[]} weekdaysShort 7 short weekday names, Monday first.
+ * @property {0 | 1} weekStartsOn 0 = Sunday, 1 = Monday.
+ * @property {string} format Display/parse format using YYYY, MM, DD, M, D (e.g. 'DD.MM.YYYY').
+ * @property {string} todayLabel
+ * @property {string} clearLabel
+ * @property {string} openCalendarLabel
+ * @property {string} prevMonthLabel
+ * @property {string} nextMonthLabel
+ * @property {string} placeholderHint
+ */
+
+/**
+ * @typedef {object} DatePickerOptions
+ * @property {Date | string | number | null} [value=null] Initial date.
+ * @property {Date | string | number} [min] Earliest selectable date.
+ * @property {Date | string | number} [max] Latest selectable date.
+ * @property {'tr' | 'en' | DatePickerLocale} [locale='tr'] Built-in locale or a full custom locale.
+ * @property {string} [format] Overrides the locale format (YYYY, MM, DD, M, D).
+ * @property {string} [placeholder] Defaults to the locale's `placeholderHint`.
+ * @property {(date: Date) => boolean} [disableDates] Return true to disable a date.
+ * @property {boolean} [showToday=true]
+ * @property {boolean} [showClear=true]
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [required=false]
+ * @property {string} [name] Name of the text input; a submitted form carries the displayed (formatted) date.
+ * @property {string} [id]
+ * @property {string} [ariaLabel]
+ * @property {(date: Date | null) => void} [onChange]
+ * @property {() => void} [onOpen]
+ * @property {() => void} [onClose]
+ */
+
+/**
+ * @typedef {object} DatePickerInstance
+ * @property {() => Date | null} getValue
+ * @property {(date: Date | string | number | null) => void} setValue
+ * @property {() => void} open
+ * @property {() => void} close
+ * @property {() => void} disable
+ * @property {() => void} enable
+ * @property {() => void} destroy Removes document listeners; call when unmounting.
+ */
+
+/**
+ * Date input with a keyboard-accessible calendar popover (tr/en locales).
+ * @param {DatePickerOptions} [options]
+ * @returns {HTMLDivElement & DatePickerInstance}
+ */
+export function createDatePicker(options = {}) {
+  return createPicker(options, false);
+}
+
+/**
+ * @typedef {{start: Date, end: Date}} DateRange
+ * @typedef {{start: Date | string | number, end: Date | string | number}} DateRangeValue
+ * @typedef {Omit<DatePickerOptions, 'value' | 'name' | 'onChange' | 'locale'> & {
+ *   value?: DateRangeValue | null,
+ *   locale?: 'tr' | 'en',
+ *   startName?: string,
+ *   endName?: string,
+ *   inputs?: [HTMLInputElement, HTMLInputElement],
+ *   showPresets?: boolean,
+ *   onChange?: (value: DateRange | null) => void
+ * }} DateRangePickerOptions
+ * @typedef {Omit<DatePickerInstance, 'getValue' | 'setValue'> & {
+ *   getValue: () => DateRange | null,
+ *   setValue: (value: DateRangeValue | null) => boolean
+ * }} DateRangePickerInstance
+ */
+
+/**
+ * Select an inclusive range on one calendar. Only complete ranges are submitted.
+ * @param {DateRangePickerOptions} [options]
+ * @returns {HTMLDivElement & DateRangePickerInstance}
+ */
+export function createDateRangePicker(options = {}) {
+  return createPicker(options, true);
+}
+
+function createPicker({
+  startName, endName, inputs, showPresets = true,
   value = null,
   min,
   max,
-  locale = 'tr',
+  locale = currentLocale('tr'),
   format,
   placeholder,
   disableDates,
@@ -114,23 +138,27 @@ export function createDatePicker({
   onChange,
   onOpen,
   onClose,
-} = {}) {
+}, range) {
   const L = typeof locale === 'object'
     ? { ...LOCALES.tr, ...locale }
     : (LOCALES[locale] || LOCALES.tr);
   const fmt = format || L.format;
-  const placeholderText = placeholder || L.placeholderHint;
-  const minDate = min ? startOfDay(new Date(min)) : null;
-  const maxDate = max ? startOfDay(new Date(max)) : null;
+  const hint = range && format ? format : L.placeholderHint;
+  const placeholderText = placeholder || (range ? hint + ' – ' + hint : hint);
+  const messages = range ? { ...getMessages(locale), ...getConfig().labels } : {};
+  const text = key => messages['dateRange.' + key];
+  const minDate = calendarDay(min);
+  const maxDate = calendarDay(max);
 
-  let selected = value ? startOfDay(new Date(value)) : null;
-  let view = selected ? new Date(selected) : new Date();
-  view.setDate(1);
+  let selected = null;
+  let end = null;
+  let draft = null;
+  let focusedDate = startOfDay(new Date());
+  let view = addMonths(focusedDate, 0);
   let isOpen = false;
-  let focusedDate = selected ? new Date(selected) : startOfDay(new Date());
 
   const root = document.createElement('div');
-  root.className = 'isu-date-picker';
+  root.className = range ? 'isu-date-picker isu-date-range-picker' : 'isu-date-picker';
   const rootId = id || uid();
   const popoverId = `${rootId}-popover`;
   const monthLabelId = `${rootId}-label`;
@@ -148,11 +176,21 @@ export function createDatePicker({
   input.setAttribute('aria-haspopup', 'dialog');
   input.setAttribute('aria-expanded', 'false');
   input.setAttribute('aria-controls', popoverId);
-  if (name) input.name = name;
+  if (!range && name) input.name = name;
   if (required) input.required = true;
   if (disabled) input.disabled = true;
-  if (ariaLabel) input.setAttribute('aria-label', ariaLabel);
-  if (selected) input.value = formatDate(selected, fmt);
+  if (ariaLabel || range) input.setAttribute('aria-label', ariaLabel || text('label'));
+
+  const fields = range ? inputs || [startName, endName].map(fieldName => {
+    const field = document.createElement('input');
+    if (fieldName) field.name = fieldName;
+    return field;
+  }) : [];
+  for (const field of fields) {
+    field.type = 'hidden';
+    field.disabled = disabled;
+    root.append(field);
+  }
 
   const trigger = document.createElement('button');
   trigger.type = 'button';
@@ -214,11 +252,20 @@ export function createDatePicker({
   grid.className = 'isu-date-picker-grid';
   grid.setAttribute('role', 'grid');
   grid.setAttribute('aria-labelledby', monthLabelId);
+  if (range) grid.setAttribute('aria-multiselectable', 'true');
   popover.appendChild(grid);
+
+  const status = document.createElement('div');
+  if (range) {
+    status.className = 'isu-date-range-status';
+    status.setAttribute('role', 'status');
+    popover.append(status);
+  }
 
   let todayBtn = null;
   let clearBtn = null;
-  if (showToday || showClear) {
+  const presets = [];
+  if (showToday || showClear || (range && showPresets)) {
     const footer = document.createElement('div');
     footer.className = 'isu-date-picker-footer';
     if (showToday) {
@@ -227,6 +274,25 @@ export function createDatePicker({
       todayBtn.className = 'isu-date-picker-today-btn';
       todayBtn.textContent = L.todayLabel;
       footer.appendChild(todayBtn);
+    }
+    if (range && showPresets) {
+      for (const [key, days] of [['week', 7], ['month', 30], ['current', 0]]) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'isu-date-picker-today-btn';
+        button.textContent = text(key);
+        const interval = () => {
+          const today = startOfDay(new Date());
+          const y = today.getFullYear(), m = today.getMonth();
+          return days ? { start: addDays(today, 1 - days), end: today }
+            : { start: new Date(y, m, 1), end: new Date(y, m + 1, 0) };
+        };
+        button.addEventListener('click', () => {
+          if (setValue(interval())) close();
+        });
+        presets.push({ button, interval });
+        footer.append(button);
+      }
     }
     if (showClear) {
       clearBtn = document.createElement('button');
@@ -248,12 +314,24 @@ export function createDatePicker({
     return false;
   }
 
+  function valid(start, finish) {
+    if (!start || !finish || start > finish || isDateDisabled(start)) return false;
+    if (start.getTime() === finish.getTime()) return true;
+    if (isDateDisabled(finish)) return false;
+    if (disableDates) {
+      for (let d = addDays(start, 1); d < finish; d = addDays(d, 1)) {
+        if (isDateDisabled(d)) return false;
+      }
+    }
+    return true;
+  }
+
   function renderHeader() {
     monthLabel.textContent = `${L.months[view.getMonth()]} ${view.getFullYear()}`;
   }
 
   function renderGrid() {
-    grid.innerHTML = '';
+    grid.replaceChildren();
     const first = new Date(view.getFullYear(), view.getMonth(), 1);
     const startOffset = (first.getDay() - L.weekStartsOn + 7) % 7;
     let day = addDays(first, -startOffset);
@@ -275,7 +353,10 @@ export function createDatePicker({
         const outside = day.getMonth() !== view.getMonth();
         if (outside) cell.classList.add('isu-date-picker-day-outside');
         if (isSameDay(day, today)) cell.classList.add('isu-date-picker-day-today');
-        const isSel = isSameDay(day, selected);
+        const firstDay = draft || selected;
+        const inside = range && !draft && selected && day > selected && day < end;
+        const isSel = isSameDay(day, firstDay) || (range && !draft && isSameDay(day, end));
+        if (inside) cell.classList.add('isu-date-picker-day-between');
         if (isSel) cell.classList.add('isu-date-picker-day-selected');
         const dis = isDateDisabled(day);
         if (dis) {
@@ -283,7 +364,7 @@ export function createDatePicker({
           cell.setAttribute('aria-disabled', 'true');
           cell.disabled = true;
         }
-        cell.setAttribute('aria-selected', String(isSel));
+        cell.setAttribute('aria-selected', String(Boolean(isSel || inside)));
         cell.setAttribute('aria-label', formatDate(day, fmt));
         const isFocused = isSameDay(day, focusedDate);
         cell.tabIndex = isFocused ? 0 : -1;
@@ -297,29 +378,47 @@ export function createDatePicker({
   function render() {
     renderHeader();
     renderGrid();
+    if (!grid.querySelector('[tabindex="0"]:enabled')) {
+      const first = grid.querySelector('button:enabled:not(.isu-date-picker-day-outside)');
+      if (first) first.tabIndex = 0;
+    }
+  }
+
+  function focusGrid() {
+    const cell = grid.querySelector('[tabindex="0"]:enabled');
+    (cell || nextBtn).focus();
+  }
+
+  function cellDate(cell) {
+    const { year, month, date } = cell.dataset;
+    return new Date(Number(year), Number(month), Number(date));
   }
 
   function open() {
-    if (isOpen || disabled) return;
+    if (isOpen || input.disabled) return;
     isOpen = true;
-    if (selected) {
-      focusedDate = new Date(selected);
-    } else {
-      focusedDate = startOfDay(new Date());
+    focusedDate = selected ? new Date(selected) : startOfDay(new Date());
+    if (minDate && focusedDate < minDate) focusedDate = minDate;
+    if (maxDate && focusedDate > maxDate) focusedDate = maxDate;
+    if (range) {
+      status.textContent = text('start');
+      if (todayBtn) todayBtn.disabled = isDateDisabled(new Date());
+      for (const { button, interval } of presets) {
+        const { start, end } = interval();
+        button.disabled = !valid(start, end);
+      }
     }
-    view = new Date(focusedDate.getFullYear(), focusedDate.getMonth(), 1);
+    view = addMonths(focusedDate, 0);
     render();
     popover.hidden = false;
     input.setAttribute('aria-expanded', 'true');
-    requestAnimationFrame(() => {
-      const focusable = grid.querySelector('[tabindex="0"]');
-      if (focusable) focusable.focus();
-    });
+    focusGrid();
     if (typeof onOpen === 'function') onOpen();
   }
 
   function close({ returnFocus = true } = {}) {
     if (!isOpen) return;
+    draft = null;
     isOpen = false;
     popover.hidden = true;
     input.setAttribute('aria-expanded', 'false');
@@ -327,54 +426,92 @@ export function createDatePicker({
     if (typeof onClose === 'function') onClose();
   }
 
-  function setValue(d, { fire = true } = {}) {
-    const newDate = d ? startOfDay(new Date(d)) : null;
-    if (newDate && isDateDisabled(newDate)) return false;
-    const prev = selected ? selected.getTime() : null;
-    const next = newDate ? newDate.getTime() : null;
-    const changed = prev !== next;
-    selected = newDate;
-    input.value = selected ? formatDate(selected, fmt) : '';
+  function getValue() {
+    if (!selected) return null;
+    const start = new Date(selected);
+    return range ? { start, end: new Date(end) } : start;
+  }
+
+  function display() {
+    if (!selected) return '';
+    return formatDate(selected, fmt) + (range ? ' – ' + formatDate(end, fmt) : '');
+  }
+
+  function setValue(next, { fire = true } = {}) {
+    const start = calendarDay(range ? next?.start : next);
+    const finish = range ? calendarDay(next?.end) : start;
+    if (next != null && !valid(start, finish)) return false;
+    const changed = selected?.getTime() !== start?.getTime() || end?.getTime() !== finish?.getTime();
+    selected = start;
+    end = finish;
+    draft = null;
+    input.value = display();
+    input.setCustomValidity('');
+    const changedFields = [];
+    fields.forEach((field, i) => {
+      const iso = toIsoDate(i ? end : selected);
+      if (field.value !== iso) changedFields.push(field);
+      field.value = iso;
+    });
     if (selected) {
       focusedDate = new Date(selected);
-      view = new Date(selected.getFullYear(), selected.getMonth(), 1);
+      view = addMonths(selected, 0);
     }
-    if (isOpen) render();
-    if (changed && fire && typeof onChange === 'function') onChange(selected);
+    if (isOpen) {
+      if (range) status.textContent = text('start');
+      render();
+    }
+    if (changed && fire) {
+      for (const field of changedFields) field.dispatchEvent(new Event('change', { bubbles: true }));
+      onChange?.(getValue());
+    }
     return true;
+  }
+
+  function chooseDay(day) {
+    if (!range) {
+      setValue(day);
+    } else if (!draft) {
+      draft = day;
+      status.textContent = formatDate(day, fmt) + ' · ' + text('end');
+      moveFocus(day);
+      return;
+    } else {
+      const pair = day < draft ? { start: day, end: draft } : { start: draft, end: day };
+      if (!setValue(pair)) {
+        status.textContent = text('invalid');
+        return;
+      }
+    }
+    close();
   }
 
   function moveFocus(newDate) {
     focusedDate = startOfDay(newDate);
     if (focusedDate.getMonth() !== view.getMonth()
       || focusedDate.getFullYear() !== view.getFullYear()) {
-      view = new Date(focusedDate.getFullYear(), focusedDate.getMonth(), 1);
+      view = addMonths(focusedDate, 0);
     }
     render();
-    requestAnimationFrame(() => {
-      const focusable = grid.querySelector('[tabindex="0"]');
-      if (focusable) focusable.focus();
-    });
+    focusGrid();
   }
 
   trigger.addEventListener('click', () => {
     if (isOpen) close({ returnFocus: false });
     else open();
   });
-  prevBtn.addEventListener('click', () => {
-    view = addMonths(view, -1);
-    render();
-  });
-  nextBtn.addEventListener('click', () => {
-    view = addMonths(view, 1);
-    render();
-  });
+  for (const [button, offset] of [[prevBtn, -1], [nextBtn, 1]]) {
+    button.addEventListener('click', () => {
+      view = addMonths(view, offset);
+      render();
+    });
+  }
 
   if (todayBtn) {
     todayBtn.addEventListener('click', () => {
       const today = startOfDay(new Date());
       if (!isDateDisabled(today)) {
-        setValue(today);
+        setValue(range ? { start: today, end: today } : today);
         close();
       } else {
         view = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -393,11 +530,11 @@ export function createDatePicker({
   grid.addEventListener('click', (e) => {
     const cell = e.target.closest('.isu-date-picker-day');
     if (!cell || cell.disabled) return;
-    const y = parseInt(cell.dataset.year, 10);
-    const m = parseInt(cell.dataset.month, 10);
-    const d = parseInt(cell.dataset.date, 10);
-    setValue(new Date(y, m, d));
-    close();
+    chooseDay(cellDate(cell));
+  });
+
+  grid.addEventListener('focusin', event => {
+    focusedDate = cellDate(event.target);
   });
 
   grid.addEventListener('keydown', (e) => {
@@ -417,8 +554,7 @@ export function createDatePicker({
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (!isDateDisabled(focusedDate)) {
-        setValue(focusedDate);
-        close();
+        chooseDay(focusedDate);
       }
       return;
     } else if (e.key === 'Escape') {
@@ -431,7 +567,15 @@ export function createDatePicker({
       return;
     }
     e.preventDefault();
-    if (next) moveFocus(next);
+    if (next) {
+      const direction = next < focusedDate ? -1 : 1;
+      // Skip blocked dates without getting stuck on a fully disabled calendar.
+      for (let step = 0; step < 366; step++) {
+        if ((minDate && next < minDate) || (maxDate && next > maxDate)) return;
+        if (!isDateDisabled(next)) return moveFocus(next);
+        next = addDays(next, direction);
+      }
+    }
   });
 
   input.addEventListener('keydown', (e) => {
@@ -454,19 +598,31 @@ export function createDatePicker({
       setValue(null);
       return;
     }
-    const parsed = parseDate(raw, fmt);
-    if (parsed && !isDateDisabled(parsed)) {
-      setValue(parsed);
-    } else {
-      input.value = selected ? formatDate(selected, fmt) : '';
-    }
+    const parts = range ? raw.split(/\s*(?:–|—|\s-\s)\s*/) : [raw];
+    const start = parseDate(parts[0], fmt);
+    const finish = range ? parseDate(parts[1], fmt) : start;
+    if (parts.length === (range ? 2 : 1) && start && finish && setValue(range ? { start, end: finish } : start)) return;
+    if (range) input.setCustomValidity(text('invalid'));
+    else input.value = display();
+  }
+
+  if (range) {
+    input.addEventListener('input', () => {
+      if (!input.value) setValue(null);
+      else input.setCustomValidity(text('invalid'));
+    });
+    input.addEventListener('change', commitInputText);
+    input.addEventListener('click', open);
+    popover.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+    });
   }
 
   input.addEventListener('blur', () => {
-    setTimeout(() => {
-      if (root.contains(document.activeElement)) return;
-      commitInputText();
-    }, 150);
+    if (!range && input.value !== display()) commitInputText();
+  });
+  root.addEventListener('focusout', event => {
+    if (event.relatedTarget && !root.contains(event.relatedTarget)) close({ returnFocus: false });
   });
 
   popover.addEventListener('mousedown', (e) => {
@@ -482,23 +638,35 @@ export function createDatePicker({
   }
   document.addEventListener('mousedown', onDocMouseDown);
 
+  if (!setValue(value, { fire: false })) setValue(null, { fire: false });
+  const initial = getValue();
+  input.defaultValue = display();
+  function onReset(event) {
+    if (input.form !== event.target) return;
+    close({ returnFocus: false });
+    setValue(initial, { fire: false });
+  }
+  if (range) document.addEventListener('reset', onReset);
   render();
 
-  root.getValue = () => (selected ? new Date(selected) : null);
+  root.getValue = getValue;
   root.setValue = (d) => setValue(d);
   root.open = open;
   root.close = () => close();
   root.disable = () => {
+    fields.forEach(field => { field.disabled = true; });
     input.disabled = true;
     trigger.disabled = true;
     if (isOpen) close({ returnFocus: false });
   };
   root.enable = () => {
+    fields.forEach(field => { field.disabled = false; });
     input.disabled = false;
     trigger.disabled = false;
   };
   root.destroy = () => {
     document.removeEventListener('mousedown', onDocMouseDown);
+    document.removeEventListener('reset', onReset);
   };
 
   return root;

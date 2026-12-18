@@ -1,7 +1,8 @@
 import { createFileUpload } from './FileUpload.js';
 
 export default {
-  title: 'Components/FileUpload',
+  title: 'Forms/File Upload',
+  id: 'components-fileupload',
   argTypes: {
     icon: { control: 'text' },
     text: { control: 'text' },

@@ -1,7 +1,8 @@
 import { createDrawer, openDrawer, closeDrawer } from './Drawer.js';
 
 export default {
-  title: 'Components/Drawer',
+  title: 'Overlays/Drawer',
+  id: 'components-drawer',
   argTypes: {
     triggerLabel: { control: 'text' },
     title: { control: 'text' },

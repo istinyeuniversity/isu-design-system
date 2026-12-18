@@ -1,7 +1,9 @@
 import { createMultiSelect, ISUMultiSelect } from './MultiSelect.js';
 
 export default {
-  title: 'Components/Multi Select',
+  title: 'Forms/Multi Select',
+  id: 'components-multi-select',
+  parameters: { previewWidth: 'field' },
   tags: ['autodocs'],
 };
 
@@ -15,8 +17,6 @@ const options = [
 
 function mount(config, theme) {
   const wrap = document.createElement('div');
-  wrap.style.maxWidth = '24rem';
-  wrap.style.padding = '1rem';
   if (theme) wrap.setAttribute('data-theme', theme);
   const host = document.createElement('div');
   wrap.appendChild(host);
@@ -60,8 +60,6 @@ ConsumerCopy.parameters = {
 
 export const NativeSelect = () => {
   const wrap = document.createElement('div');
-  wrap.style.maxWidth = '24rem';
-  wrap.style.padding = '1rem';
   const select = document.createElement('select');
   select.id = 'multi-select-demo';
   select.multiple = true;

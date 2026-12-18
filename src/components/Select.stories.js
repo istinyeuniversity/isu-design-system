@@ -1,0 +1,25 @@
+import { createSelect } from './Input.js';
+import { fieldArgTypes } from './story-helpers/fields.js';
+
+export default {
+  title: 'Forms/Select',
+  id: 'components-form-elements',
+  parameters: { previewWidth: 'field' },
+  argTypes: fieldArgTypes,
+};
+
+const SelectTemplate = ({ disabled, value }) => {
+  return createSelect({ disabled, value });
+};
+
+export const Select = SelectTemplate.bind({});
+Select.args = {
+  disabled: false,
+  value: '',
+};
+
+export const DisabledSelect = SelectTemplate.bind({});
+DisabledSelect.args = {
+  disabled: true,
+  value: 'option1',
+};

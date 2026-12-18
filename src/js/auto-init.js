@@ -1,10 +1,18 @@
-import { createDrawer, openDrawer } from '../components/Drawer.js';
+import { createCombobox } from '../components/Combobox.js';
+import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
-import { createModal, openModal } from '../components/Modal.js';
+import { createModal, openModal, closeModal } from '../components/Modal.js';
 import { createTabs } from '../components/Tabs.js';
 import { attachTooltip } from '../components/Tooltip.js';
 import { createSwitch } from '../components/Switch.js';
 import { createMultiSelect } from '../components/MultiSelect.js';
+import { parseIsoDate, toIsoDate } from './dates.js';
+import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
+import { createCopyLink } from '../components/CopyLink.js';
+import { wirePopover } from './behaviors/popover.js';
+import { wireMenu } from './behaviors/menu.js';
+import { enhanceSidebarInteractions } from './behaviors/sidebar.js';
+import { getTheme, getThemePreference, onThemeChange, setTheme, toggleTheme } from './theme.js';
 
 const INIT_FLAG = 'isuInitialized';
 
@@ -252,16 +260,216 @@ function initMultiSelects(root) {
   });
 }
 
+// <div class="isu-menu-root" data-isu-menu>
+//   <button class="isu-button isu-button-outline">İşlemler</button>
+//   <div class="isu-menu isu-menu-bottom-start">
+//     <a role="menuitem" class="isu-menu-item" href="/edit">Düzenle</a>
+//     <button role="menuitem" class="isu-menu-item isu-menu-item-danger" hx-delete="/x">Sil</button>
+//   </div>
+// </div>
+// The items stay the app's own elements (links, form buttons, hx-* attributes).
+function initMenus(root) {
+  root.querySelectorAll('[data-isu-menu]').forEach((el) => {
+    if (isInit(el)) return;
+    const menu = el.querySelector('.isu-menu');
+    const trigger = Array.from(el.children).find((child) => child !== menu);
+    if (!menu || !trigger) return;
+    markInit(el);
+    menu.querySelectorAll('.isu-menu-item:not([role])').forEach((item) => item.setAttribute('role', 'menuitem'));
+    el._isuMenu = wireMenu(el, {
+      trigger,
+      menu,
+      closeOnSelect: boolAttr(el, 'data-close-on-select', true),
+    });
+  });
+}
+
+function initPopovers(root) {
+  root.querySelectorAll('[data-isu-popover]').forEach(el => {
+    if (isInit(el)) return;
+    const [trigger, panel] = el.children;
+    if (!trigger?.matches('button') || !panel) return;
+    markInit(el);
+    wirePopover(el, { trigger, panel, placement: el.dataset.placement });
+  });
+}
+
+// <aside class="isu-sidebar" data-isu-sidebar> … `.isu-sidebar-group` items open and close.
+function initSidebars(root) {
+  root.querySelectorAll('[data-isu-sidebar]').forEach((el) => {
+    if (isInit(el)) return;
+    markInit(el);
+    enhanceSidebarInteractions(el);
+  });
+}
+
+// <input data-isu-date-picker name="birth_date" value="2026-12-01" min="2026-01-01">
+// becomes the ISU calendar. The original input stays in the form as a hidden
+// field and submits the date as YYYY-MM-DD (like a native date input), and
+// fires `change` when the date changes.
+function initDatePickers(root) {
+  root.querySelectorAll('[data-isu-date-range-picker]').forEach(host => {
+    if (isInit(host)) return;
+    const [start, end] = host.querySelectorAll('input[type="date"]');
+    if (!start || !end) return;
+    const picker = createDateRangePicker({
+      inputs: [start, end],
+      value: start.value && end.value ? { start: start.value, end: end.value } : null,
+      min: start.min || undefined,
+      max: end.max || undefined,
+      required: start.required || end.required,
+      disabled: start.disabled || end.disabled,
+      ariaLabel: host.getAttribute('aria-label') || undefined,
+      locale: host.dataset.locale,
+      showPresets: boolAttr(host, 'data-show-presets', true),
+    });
+    host.append(picker);
+    markInit(host);
+  });
+
+  root.querySelectorAll('input[data-isu-date-picker]').forEach((input) => {
+    if (isInit(input)) return;
+    markInit(input);
+    const picker = createDatePicker({
+      value: parseIsoDate(input.value),
+      min: parseIsoDate(input.getAttribute('min')) || undefined,
+      max: parseIsoDate(input.getAttribute('max')) || undefined,
+      locale: input.getAttribute('data-locale') || undefined,
+      placeholder: input.getAttribute('placeholder') || undefined,
+      required: input.required,
+      disabled: input.disabled,
+      id: input.id || undefined,
+      ariaLabel: input.getAttribute('aria-label') || undefined,
+      onChange: (date) => {
+        input.value = toIsoDate(date);
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    });
+    if (input.id) input.removeAttribute('id');
+    input.type = 'hidden';
+    input.removeAttribute('data-isu-date-picker');
+    markInit(picker);
+    input.before(picker);
+    picker.appendChild(input);
+  });
+}
+
+// <div data-isu-copy-link data-url="https://…" data-label="Davet bağlantısı"></div>
+function initCopyLinks(root) {
+  root.querySelectorAll('[data-isu-copy-link]').forEach((el) => {
+    if (isInit(el)) return;
+    markInit(el);
+    const built = createCopyLink({
+      url: el.getAttribute('data-url') || el.getAttribute('data-isu-copy-link') || '',
+      label: el.getAttribute('data-label') || '',
+      description: el.getAttribute('data-description') || '',
+      showOpen: boolAttr(el, 'data-show-open', false),
+    });
+    markInit(built);
+    el.replaceWith(built);
+  });
+}
+
+// Click actions that need no per-element setup; one listener on the document.
+//   data-isu-dismiss       removes the closest alert / banner / toast
+//   data-isu-close         closes the modal or drawer it is inside
+//   data-isu-nav-toggle    opens/closes the element named in aria-controls
+//                          (navbar mobile menu) and updates aria-expanded
+//   data-isu-theme-toggle  switches the whole app between light and dark
+//   data-isu-theme-set     switches to its value: light, dark or system
+const DISMISSABLE = '.isu-alert, .isu-banner, .isu-toast-item, .isu-toast';
+
+function onDelegatedClick(event) {
+  const target = event.target instanceof Element ? event.target : null;
+  if (!target) return;
+
+  const dismiss = target.closest('[data-isu-dismiss]');
+  if (dismiss) {
+    const selector = dismiss.getAttribute('data-isu-dismiss');
+    const box = selector ? dismiss.closest(selector) : dismiss.closest(DISMISSABLE);
+    if (box) box.remove();
+    return;
+  }
+
+  const close = target.closest('[data-isu-close]');
+  if (close) {
+    const modal = close.closest('.isu-modal');
+    if (modal) { closeModal(modal); return; }
+    const drawer = close.closest('.isu-drawer-root');
+    if (drawer) closeDrawer(drawer);
+    return;
+  }
+
+  const toggle = target.closest('[data-isu-nav-toggle]');
+  if (toggle) {
+    const id = toggle.getAttribute('aria-controls');
+    const panel = id ? document.getElementById(id) : null;
+    if (!panel) return;
+    const open = panel.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(open));
+    return;
+  }
+
+  if (target.closest('[data-isu-theme-toggle]')) {
+    toggleTheme();
+    return;
+  }
+
+  const themeSet = target.closest('[data-isu-theme-set]');
+  if (themeSet) setTheme(/** @type {import('./theme.js').ThemePreference} */ (themeSet.getAttribute('data-isu-theme-set')));
+}
+
+// Theme buttons show their state with aria-pressed: the toggle is pressed in
+// dark theme, a data-isu-theme-set button when its value is the current choice.
+function syncThemeControls(root) {
+  const controls = root.querySelectorAll('[data-isu-theme-toggle], [data-isu-theme-set]');
+  if (controls.length === 0) return;
+  const theme = getTheme();
+  const preference = getThemePreference();
+  controls.forEach((el) => {
+    const pressed = el.hasAttribute('data-isu-theme-toggle')
+      ? theme === 'dark'
+      : el.getAttribute('data-isu-theme-set') === preference;
+    el.setAttribute('aria-pressed', String(pressed));
+  });
+}
+
+let delegatedInstalled = false;
+
+function installDelegatedActions() {
+  if (delegatedInstalled || typeof document === 'undefined') return;
+  delegatedInstalled = true;
+  document.addEventListener('click', onDelegatedClick);
+  onThemeChange(() => syncThemeControls(document));
+}
+
+/**
+ * Upgrades every `data-isu-*` element inside `root` (default: `document`).
+ * Safe to call again after HTMX or other partial DOM swaps.
+ * @param {ParentNode} [root]
+ */
 export function initAuto(root) {
   const scope = root || (typeof document !== 'undefined' ? document : null);
   if (!scope) return;
   initAccordions(scope);
   initTabs(scope);
   initSwitches(scope);
+  scope.querySelectorAll('select[data-isu-combobox]:not([multiple])').forEach(select => {
+    if (isInit(select)) return;
+    createCombobox({ select, placeholder: select.dataset.placeholder });
+    markInit(select);
+  });
   initMultiSelects(scope);
   initTooltips(scope);
   initDrawers(scope);
   initModals(scope);
+  initMenus(scope);
+  initPopovers(scope);
+  initSidebars(scope);
+  initDatePickers(scope);
+  initCopyLinks(scope);
+  syncThemeControls(scope);
+  installDelegatedActions();
 }
 
 export default initAuto;

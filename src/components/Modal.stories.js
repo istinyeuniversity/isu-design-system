@@ -1,7 +1,8 @@
 import { createModal, openModal, closeModal, confirmModal } from './Modal.js';
 
 export default {
-  title: 'Components/Modal',
+  title: 'Overlays/Modal',
+  id: 'components-modal',
   argTypes: {
     title: { control: 'text' },
     description: { control: 'text' },

@@ -1,8 +1,10 @@
 import { createDatePicker } from './DatePicker.js';
 
 export default {
-  title: 'Components/DatePicker',
+  title: 'Forms/Date Picker',
+  id: 'components-datepicker',
   parameters: {
+    previewWidth: 'date',
     docs: {
       description: {
         component:
@@ -17,6 +19,8 @@ export default {
 const wrap = (el) => {
   const box = document.createElement('div');
   box.style.minHeight = '440px';
+  box.style.display = 'grid';
+  box.style.alignItems = 'start';
   box.appendChild(el);
   return box;
 };

@@ -1,7 +1,8 @@
 import { createKbd } from './Kbd.js';
 
 export default {
-  title: 'Components/Kbd',
+  title: 'Foundations/Keyboard Shortcuts',
+  id: 'components-kbd',
   argTypes: {
     label: { control: 'text' },
     size: { control: { type: 'inline-radio' }, options: ['sm', 'md', 'lg'] },

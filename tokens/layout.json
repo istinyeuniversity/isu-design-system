@@ -1,0 +1,10 @@
+{
+  "width": {
+    "xs": { "value": "15rem" },
+    "sm": { "value": "20rem" },
+    "md": { "value": "24rem" },
+    "lg": { "value": "30rem" },
+    "xl": { "value": "32rem" },
+    "full": { "value": "100%" }
+  }
+}

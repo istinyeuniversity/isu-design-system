@@ -1,13 +1,26 @@
+import { message, t } from '../js/config.js';
+
 let multiSelectId = 0;
 
 /** UI chrome only. Option values, labels, and initial selection come from the consumer. */
-const DEFAULTS = {
+const HISTORICAL_DEFAULTS = {
   placeholder: 'Seçiniz',
   summaryLabel: (count) => `${count} seçenek seçili`,
   selectAllLabel: 'Tümünü seç',
   clearLabel: 'Temizle',
   openLabel: 'Seçenekleri aç',
 };
+
+/** Defaults after applying `configure({ locale, labels })`. */
+function defaults() {
+  return {
+    placeholder: message('multiSelect.placeholder', HISTORICAL_DEFAULTS.placeholder),
+    summaryLabel: message('multiSelect.summary', HISTORICAL_DEFAULTS.summaryLabel),
+    selectAllLabel: message('multiSelect.selectAll', HISTORICAL_DEFAULTS.selectAllLabel),
+    clearLabel: message('multiSelect.clear', HISTORICAL_DEFAULTS.clearLabel),
+    openLabel: message('multiSelect.open', HISTORICAL_DEFAULTS.openLabel),
+  };
+}
 
 function parseJsonAttribute(element, name, fallback) {
   const value = element.getAttribute(name);
@@ -74,11 +87,40 @@ function createIcon() {
 }
 
 /**
+ * @typedef {object} MultiSelectOption
+ * @property {string | number} value
+ * @property {string} [label] Defaults to the value.
+ * @property {boolean} [disabled]
+ */
+
+/**
+ * @typedef {object} MultiSelectConfig
+ * @property {MultiSelectOption[]} [options] Defaults to the native select's options or `data-options` JSON.
+ * @property {Array<string | number>} [selectedValues] Initial selection.
+ * @property {Array<string | number>} [defaultSelectedValues] Alias of `selectedValues`.
+ * @property {string} [placeholder]
+ * @property {(count: number) => string} [summaryLabel] Trigger text when several values are selected.
+ * @property {string} [selectAllLabel]
+ * @property {string} [clearLabel]
+ * @property {boolean} [searchable=false] Adds a search box to the popover.
+ * @property {boolean} [showBadges=false] Shows selected values as badges.
+ * @property {boolean} [disabled]
+ * @property {boolean} [error]
+ * @property {string} [name] Name of the hidden inputs submitted with forms.
+ * @property {HTMLSelectElement | string} [nativeSelect] Native `<select multiple>` to keep in sync.
+ * @property {boolean} [filter] Filter-bar styling (same as `createFilterSelect`).
+ */
+
+/**
  * Framework-free multi-select filter with a checkbox popover.
  * Accepts a host element, a native `<select multiple>`, or a CSS selector.
  * Option values are opaque strings; this component does not interpret domain codes.
  */
 export class ISUMultiSelect {
+  /**
+   * @param {HTMLElement | string} target Host element, native `<select multiple>` or CSS selector.
+   * @param {MultiSelectConfig} [config]
+   */
   constructor(target, config = {}) {
     const resolved = resolveTarget(target);
     if (!(resolved instanceof HTMLElement)) {
@@ -86,6 +128,7 @@ export class ISUMultiSelect {
     }
     this.config = config;
     this.nativeSelect = this.resolveNativeSelect(resolved, config);
+    /** @type {HTMLElement} Root element; dispatches `change` with `detail.values`. */
     this.element = this.nativeSelect ? wrapNativeSelect(this.nativeSelect) : resolved;
     this.bindDocumentHandlers();
     this.initialiseState();
@@ -129,12 +172,12 @@ export class ISUMultiSelect {
     );
     this.placeholder = this.config.placeholder
       || this.element.getAttribute('data-placeholder')
-      || DEFAULTS.placeholder;
+      || defaults().placeholder;
     this.summaryLabel = typeof this.config.summaryLabel === 'function'
       ? this.config.summaryLabel
-      : DEFAULTS.summaryLabel;
-    this.selectAllLabel = this.config.selectAllLabel || DEFAULTS.selectAllLabel;
-    this.clearLabel = this.config.clearLabel || DEFAULTS.clearLabel;
+      : defaults().summaryLabel;
+    this.selectAllLabel = this.config.selectAllLabel || defaults().selectAllLabel;
+    this.clearLabel = this.config.clearLabel || defaults().clearLabel;
     this.searchable = Boolean(this.config.searchable);
     this.showBadges = Boolean(this.config.showBadges);
     this.disabled = this.config.disabled
@@ -205,7 +248,7 @@ export class ISUMultiSelect {
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', this.popoverId);
-    trigger.setAttribute('aria-label', this.element.getAttribute('aria-label') || this.nativeSelect?.getAttribute('aria-label') || DEFAULTS.openLabel);
+    trigger.setAttribute('aria-label', this.element.getAttribute('aria-label') || this.nativeSelect?.getAttribute('aria-label') || defaults().openLabel);
     this.valueLabel = document.createElement('span');
     this.valueLabel.className = 'isu-multi-select-summary isu-multi-select-value';
     trigger.append(this.valueLabel, createIcon());
@@ -223,8 +266,8 @@ export class ISUMultiSelect {
       this.searchInput = document.createElement('input');
       this.searchInput.type = 'search';
       this.searchInput.className = 'isu-multi-select-search isu-input';
-      this.searchInput.placeholder = 'Ara...';
-      this.searchInput.setAttribute('aria-label', 'Seçeneklerde ara');
+      this.searchInput.placeholder = t('multiSelect.searchPlaceholder', 'Ara...');
+      this.searchInput.setAttribute('aria-label', t('multiSelect.searchLabel', 'Seçeneklerde ara'));
       panel.appendChild(this.searchInput);
     }
     this.selectAllRow = this.createSelectAllRow();
@@ -423,6 +466,7 @@ export class ISUMultiSelect {
     }));
   }
 
+  /** @param {boolean} disabled */
   setDisabled(disabled) {
     this.disabled = Boolean(disabled);
     this.element.classList.toggle('is-disabled', this.disabled);
@@ -436,12 +480,14 @@ export class ISUMultiSelect {
     if (this.disabled) this.close(false);
   }
 
+  /** @param {boolean} error Shows the error style. */
   setError(error) {
     this.error = Boolean(error);
     this.element.classList.toggle('is-error', this.error);
     this.element.classList.toggle('isu-multi-select-error', this.error);
   }
 
+  /** Opens the popover and moves focus into it. */
   open() {
     if (this.disabled || this.isOpen) return;
     this.isOpen = true;
@@ -456,6 +502,10 @@ export class ISUMultiSelect {
     focusTarget?.focus();
   }
 
+  /**
+   * Closes the popover.
+   * @param {boolean} [returnFocus=false] Move focus back to the trigger.
+   */
   close(returnFocus = false) {
     if (!this.isOpen) return;
     this.isOpen = false;
@@ -467,17 +517,28 @@ export class ISUMultiSelect {
     if (returnFocus) this.trigger.focus();
   }
 
+  /** Opens or closes the popover. */
   toggle() {
     if (this.isOpen) this.close(false);
     else this.open();
   }
 
+  /**
+   * Selected values (as strings), in option order.
+   * @returns {string[]}
+   */
   getValue() {
     return this.options
       .filter((option) => this.selectedValues.has(option.value))
       .map((option) => option.value);
   }
 
+  /**
+   * Replaces the selection. Unknown and disabled values are ignored.
+   * @param {Array<string | number>} values
+   * @param {boolean} [emit=true] Dispatch the `change` event.
+   * @returns {this}
+   */
   setValue(values, emit = true) {
     const allowed = new Set(uniqueValues(values));
     this.selectedValues = new Set(
@@ -490,14 +551,20 @@ export class ISUMultiSelect {
     return this;
   }
 
+  /** @returns {this} */
   clear() {
     return this.setValue([]);
   }
 
+  /** Selects every enabled option. @returns {this} */
   selectAll() {
     return this.setValue(this.options.filter((option) => !option.disabled).map((option) => option.value));
   }
 
+  /**
+   * Re-reads options and selection from the native select after it changed.
+   * @returns {this}
+   */
   refreshFromNative() {
     if (!this.nativeSelect) return this;
     this.options = normaliseOptions(Array.from(this.nativeSelect.options).map((option) => ({
@@ -514,6 +581,7 @@ export class ISUMultiSelect {
     return this;
   }
 
+  /** Closes the popover and removes document listeners. */
   destroy() {
     this.close(false);
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
@@ -521,12 +589,26 @@ export class ISUMultiSelect {
   }
 }
 
+/**
+ * Enhances a host element, a native `<select multiple>` or a CSS selector into a
+ * multi-select with a checkbox popover. Listen for the `change` event
+ * (`event.detail.values`) on `instance.element`.
+ * @param {HTMLElement | string} element
+ * @param {MultiSelectConfig} [options]
+ * @returns {ISUMultiSelect}
+ */
 export function createMultiSelect(element, options) {
   return new ISUMultiSelect(element, options);
 }
 
 export class ISUFilterSelect extends ISUMultiSelect {}
 
+/**
+ * Filter-style multi-select (compact trigger for filter bars). Same API as `createMultiSelect`.
+ * @param {HTMLElement | string} element
+ * @param {MultiSelectConfig} [options]
+ * @returns {ISUFilterSelect}
+ */
 export function createFilterSelect(element, options) {
   return new ISUFilterSelect(element, options);
 }

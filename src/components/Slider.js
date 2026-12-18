@@ -1,6 +1,36 @@
+import { t } from '../js/config.js';
 let sliderUid = 0;
 const genSliderId = () => `isu-slider-${++sliderUid}`;
 
+/**
+ * @typedef {object} SliderOptions
+ * @property {number} [min=0]
+ * @property {number} [max=100]
+ * @property {number} [step=1]
+ * @property {number} [value=50]
+ * @property {string} [label=''] Visible label.
+ * @property {string} [ariaLabel] Needed when there is no label.
+ * @property {boolean} [showValue=true]
+ * @property {(value: number) => string | number} [formatValue]
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [disabled=false]
+ * @property {string} [name='']
+ * @property {string} [id]
+ * @property {(value: number, event: Event) => void} [onChange] On release.
+ * @property {(value: number, event: Event) => void} [onInput] While dragging.
+ */
+
+/**
+ * @typedef {object} SliderInstance
+ * @property {() => number} getValue
+ * @property {(value: number) => void} setValue
+ */
+
+/**
+ * Range slider with optional label and value readout.
+ * @param {SliderOptions} [options]
+ * @returns {HTMLDivElement & SliderInstance}
+ */
 export function createSlider({
   min = 0,
   max = 100,
@@ -66,7 +96,7 @@ export function createSlider({
   if (name) input.name = name;
 
   if (ariaLabel) input.setAttribute('aria-label', ariaLabel);
-  else if (!label) input.setAttribute('aria-label', 'Slider');
+  else if (!label) input.setAttribute('aria-label', t('slider.label', 'Slider'));
 
   const updateProgress = () => {
     const v = Number(input.value);

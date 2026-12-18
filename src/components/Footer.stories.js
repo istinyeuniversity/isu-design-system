@@ -1,7 +1,8 @@
 import { createFooter } from './Footer.js';
 
 export default {
-  title: 'Components/Footer',
+  title: 'Navigation/Footer',
+  id: 'components-footer',
   argTypes: {
     logoVariant: {
       control: { type: 'select' },

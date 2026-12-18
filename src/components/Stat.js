@@ -2,6 +2,31 @@ const TREND_UP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const TREND_DOWN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>`;
 const TREND_NEUTRAL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
 
+/**
+ * @typedef {object} StatTrend
+ * @property {number | string} [value] e.g. 12.5 → "+12.5%".
+ * @property {'up' | 'down' | 'neutral'} [direction] Inferred from the sign of `value` when omitted.
+ * @property {string} [text] Replaces the formatted value.
+ * @property {string} [suffix='%']
+ */
+
+/**
+ * @typedef {object} StatOptions
+ * @property {string} [label='']
+ * @property {string | number | Element} [value='']
+ * @property {string} [unit='']
+ * @property {string} [description='']
+ * @property {StatTrend} [trend]
+ * @property {string} [trendLabel] Accessible text for the trend badge.
+ * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ */
+
+/**
+ * Key figure with label, unit, trend and description (dashboards).
+ * @param {StatOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createStat({
   label = '',
   value = '',
@@ -102,6 +127,18 @@ export function createStat({
   return el;
 }
 
+/**
+ * @typedef {object} StatCardExtraOptions
+ * @property {boolean} [accent=false] Colored top border.
+ * @property {'primary' | 'success' | 'warning' | 'error' | 'info'} [accentVariant='primary']
+ * @property {boolean} [hover=false]
+ */
+
+/**
+ * `createStat` inside a card.
+ * @param {StatOptions & StatCardExtraOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createStatCard({
   accent = false,
   accentVariant = 'primary',
@@ -128,6 +165,16 @@ export function createStatCard({
   return card;
 }
 
+/**
+ * @typedef {object} StatGroupOptions
+ * @property {Element[]} [stats=[]] Elements from `createStat` / `createStatCard`.
+ */
+
+/**
+ * Responsive row of stats.
+ * @param {StatGroupOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createStatGroup({ stats = [] } = {}) {
   const group = document.createElement('div');
   group.className = 'isu-stat-group';

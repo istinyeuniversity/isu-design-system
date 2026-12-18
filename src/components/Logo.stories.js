@@ -1,7 +1,8 @@
 import { createLogo, createLogoLink, createLogoWithText } from './Logo.js';
 
 export default {
-  title: 'Components/Logo',
+  title: 'Foundations/Logo',
+  id: 'components-logo',
   argTypes: {
     variant: {
       control: { type: 'select' },

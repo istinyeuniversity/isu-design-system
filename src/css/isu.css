@@ -1,21 +1,25 @@
 /* Google Fonts - Space Grotesk and Poppins */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap') layer(base);
 @import 'tailwindcss';
-@import '../styles/tokens.css' layer(base);
+@import './generated/tokens.css';
 
 /* ISU Utilities - harici dosya varsa buradan import */
 @import './utilities.css' layer(utilities);
-@import './utilities.utilities.css';
+@import './custom-utilities.css';
+
+/* Keep build metadata out of utility scanning. */
+@source not "../../tokens";
+@source not "../../scripts/build-pages.mjs";
+/* Ship every isu-* utility defined in the CSS, even when no source file
+   names it literally (e.g. `isu-heading-${level}`). Generated from the
+   @utility definitions by `npm run tokens`. */
+@import './generated/public-utilities.css';
+/* Preserve public Tailwind utilities even when source examples change. */
+@source inline("text-wrap ease-in-out");
 
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme {
-  --color-primary: #007fff;
-  --color-primary-dark: #003eff;
-
-  --color-neutral: #ededed;
-  --color-neutral-dark: #1a1a1a;
-
   --font-heading: Space Grotesk, sans-serif;
   --font-sans: Poppins, sans-serif;
 }
@@ -42,7 +46,7 @@
   /* ------ Button Components ------ */
   @apply inline-flex items-center justify-center px-4 py-2 rounded-lg
            font-medium text-sm transition-all duration-200
-           focus:outline-hidden focus:ring-2 focus:ring-offset-2
+           focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2
            disabled:opacity-50 disabled:cursor-not-allowed;
   font-family: var(--font-body);
   /* WCAG2 AA: Minimum 3:1 contrast for focus indicators */
@@ -89,7 +93,7 @@
 }
 @utility isu-button-primary {
   /* Button Variants */
-  @apply isu-button text-white focus:ring-primary/20;
+  @apply isu-button text-white focus-visible:ring-primary/20;
   background-color: var(--isu-primary);
   box-shadow: var(--shadow-sm);
 
@@ -99,7 +103,7 @@
   }
 }
 @utility isu-button-secondary {
-  @apply isu-button border focus:ring-neutral/20;
+  @apply isu-button border focus-visible:ring-neutral/20;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
   border-color: var(--border-primary);
@@ -114,20 +118,22 @@
     color: var(--isu-primary);
   }
 
-  /* Button dark theme overrides */
+  /* Dark theme: cards and modals sit on --bg-tertiary with a --border-primary
+     edge, so the button takes the next surface step and a stronger border to
+     stay visible on them. */
   [data-theme='dark'] & {
-    background-color: var(--bg-tertiary);
+    background-color: var(--bg-hover);
     color: var(--text-primary);
-    border-color: var(--border-primary);
+    border-color: var(--text-disabled);
   }
 
   [data-theme='dark'] &:hover {
-    background-color: var(--bg-hover);
-    border-color: var(--border-secondary);
+    background-color: var(--isu-neutral);
+    border-color: var(--text-muted);
   }
 }
 @utility isu-button-ghost {
-  @apply isu-button bg-transparent focus:ring-primary/20;
+  @apply isu-button bg-transparent focus-visible:ring-primary/20;
   color: var(--isu-primary);
 
   &:hover {
@@ -139,7 +145,7 @@
   }
 }
 @utility isu-button-outline {
-  @apply isu-button bg-transparent border-2 focus:ring-primary/20;
+  @apply isu-button bg-transparent border-2 focus-visible:ring-primary/20;
   color: var(--isu-primary);
   border-color: var(--isu-primary);
 
@@ -153,7 +159,7 @@
   }
 }
 @utility isu-button-success {
-  @apply isu-button text-white focus:ring-green-500/20;
+  @apply isu-button text-white focus-visible:ring-green-500/20;
   background-color: var(--success);
 
   &:hover {
@@ -161,7 +167,7 @@
   }
 }
 @utility isu-button-warning {
-  @apply isu-button text-white focus:ring-yellow-500/20;
+  @apply isu-button text-white focus-visible:ring-yellow-500/20;
   background-color: var(--warning);
 
   &:hover {
@@ -169,11 +175,11 @@
   }
 }
 @utility isu-button-error {
-  @apply isu-button text-white focus:ring-red-500/20;
-  background-color: var(--error);
+  @apply isu-button text-white focus-visible:ring-red-500/20;
+  background-color: var(--error-solid);
 
   &:hover {
-    background-color: #dc2626;
+    background-color: var(--error-solid-hover);
   }
 }
 @utility isu-button-icon {
@@ -766,7 +772,8 @@
     opacity: 0.6;
   }
 
-  &.error {
+  &.error,
+  &[aria-invalid='true'] {
     border-color: var(--error);
     --tw-ring-color: rgba(var(--error-rgb), 0.2);
   }
@@ -959,13 +966,13 @@
 }
 @utility isu-checkbox {
   @apply w-5 h-5 text-primary border-neutral/30 rounded-sm
-           focus:ring-primary/20 focus:ring-2 focus:ring-offset-0
+           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
            checked:bg-primary checked:border-primary
            transition-all duration-200 cursor-pointer;
 }
 @utility isu-radio {
   @apply w-5 h-5 text-primary border-neutral/30 rounded-full
-           focus:ring-primary/20 focus:ring-2 focus:ring-offset-0
+           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
            checked:bg-primary checked:border-primary
            transition-all duration-200 cursor-pointer;
 }
@@ -973,16 +980,19 @@
   @apply mb-6;
 }
 @utility isu-form-label {
-  @apply block text-sm font-medium text-gray-700 mb-2;
+  @apply block text-sm font-medium mb-2;
   font-family: var(--font-body);
+  color: var(--text-secondary);
 }
 @utility isu-form-help {
-  @apply text-sm text-gray-500 mt-1;
+  @apply text-sm mt-1;
   font-family: var(--font-body);
+  color: var(--text-tertiary);
 }
 @utility isu-form-error {
-  @apply text-sm text-red-600 mt-1;
+  @apply text-sm mt-1;
   font-family: var(--font-body);
+  color: var(--error-solid);
 }
 @utility isu-container {
   /* ------ Layout Components ------ */
@@ -1000,6 +1010,23 @@
 @utility isu-grid-4 {
   @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4;
 }
+/* Form layouts share the grid breakpoints and gap. Let field wrappers shrink. */
+@utility isu-form-grid {
+  @apply isu-grid;
+
+  & > * {
+    min-width: 0;
+  }
+}
+@utility isu-form-grid-2 {
+  @apply isu-form-grid isu-grid-2;
+}
+@utility isu-form-grid-3 {
+  @apply isu-form-grid isu-grid-3;
+}
+@utility isu-form-grid-4 {
+  @apply isu-form-grid isu-grid-4;
+}
 @utility isu-flex {
   @apply flex items-center;
 }
@@ -1012,6 +1039,43 @@
 @utility isu-flex-column {
   @apply flex flex-col;
 }
+@utility isu-card-title {
+  @apply mb-3;
+}
+@utility isu-card-footer {
+  @apply mt-4 pt-4 border-t border-neutral/20;
+}
+@utility isu-choice-label {
+  /* Checkbox / radio wrapped in its label */
+  @apply items-center space-x-3 cursor-pointer;
+}
+@utility isu-flex-justify-start {
+  @apply justify-start;
+}
+@utility isu-flex-justify-end {
+  @apply justify-end;
+}
+@utility isu-flex-justify-center {
+  @apply justify-center;
+}
+@utility isu-flex-justify-between {
+  @apply justify-between;
+}
+@utility isu-flex-justify-around {
+  @apply justify-around;
+}
+@utility isu-flex-align-start {
+  @apply items-start;
+}
+@utility isu-flex-align-end {
+  @apply items-end;
+}
+@utility isu-flex-align-center {
+  @apply items-center;
+}
+@utility isu-flex-align-stretch {
+  @apply items-stretch;
+}
 @utility isu-card {
   @apply rounded-lg border-2 p-6 shadow-xs;
   background-color: white;
@@ -1019,44 +1083,44 @@
   border-color: var(--border-primary);
 
   /* ------ Card Variants ------ */
-  &.hover-lift {
+  &:is(.hover-lift, .isu-card-hover-lift) {
     @apply transition-all duration-300 cursor-pointer;
   }
 
-  &.hover-lift:hover {
+  &:is(.hover-lift, .isu-card-hover-lift):hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
 
-  &.stat-card {
+  &:is(.stat-card, .isu-card-stat) {
     @apply text-center;
   }
 
-  &.stat-card .isu-heading-3 {
+  &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
-  &.stat-card {
+  &:is(.stat-card, .isu-card-stat) {
     @apply rounded-lg border-2 p-6 shadow-xs text-center;
     background-color: var(--bg-secondary);
     color: var(--text-primary);
     border-color: var(--border-primary);
   }
 
-  &.stat-card .isu-heading-3 {
+  &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
-  &.hover-lift {
+  &:is(.hover-lift, .isu-card-hover-lift) {
     @apply rounded-lg border-2 p-6 shadow-xs transition-all duration-300 cursor-pointer;
     background-color: var(--bg-secondary);
     color: var(--text-primary);
     border-color: var(--border-primary);
   }
 
-  &.hover-lift:hover {
+  &:is(.hover-lift, .isu-card-hover-lift):hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
   }
@@ -1069,21 +1133,21 @@
   }
 
   /* Card variants dark theme */
-  [data-theme='dark'] &.hover-lift:hover {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift):hover {
     box-shadow: var(--shadow-lg);
   }
 
-  [data-theme='dark'] &.stat-card {
+  [data-theme='dark'] &:is(.stat-card, .isu-card-stat) {
     background-color: var(--bg-tertiary);
     border-color: var(--border-primary);
   }
 
-  [data-theme='dark'] &.hover-lift {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift) {
     background-color: var(--bg-tertiary);
     border-color: var(--border-primary);
   }
 
-  [data-theme='dark'] &.hover-lift:hover {
+  [data-theme='dark'] &:is(.hover-lift, .isu-card-hover-lift):hover {
     box-shadow: var(--shadow-lg);
   }
 }
@@ -1125,6 +1189,21 @@
 }
 @utility isu-logo {
   @apply h-12 w-auto;
+}
+@utility isu-logo-sm {
+  @apply h-8 w-auto;
+}
+@utility isu-logo-lg {
+  @apply h-16 w-auto;
+}
+@utility isu-logo-xl {
+  @apply h-20 w-auto;
+}
+@utility isu-logo-with-text {
+  @apply items-center space-x-3;
+}
+@utility isu-logo-text {
+  color: var(--text-primary);
 }
 @utility isu-logo-link {
   display: inline-flex;
@@ -1906,15 +1985,6 @@
     transform: translate(0, 0);
   }
 
-  & [data-tooltip]::before {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  & [data-tooltip]::after {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
 }
 @utility isu-sidebar-divider {
   border: 0;
@@ -1941,17 +2011,13 @@
   font-family: var(--font-heading);
   color: var(--text-primary);
 
-  .isu-card.stat-card & {
+  .isu-card.stat-card &,
+  .isu-card.isu-card-stat & {
     @apply mb-2;
     color: var(--isu-primary);
   }
 
   .stat-card & {
-    @apply mb-2;
-    color: var(--isu-primary);
-  }
-
-  .isu-card.stat-card & {
     @apply mb-2;
     color: var(--isu-primary);
   }
@@ -2016,9 +2082,13 @@
   }
 }
 @utility isu-link-subtle {
-  @apply hover:text-gray-900 transition-colors;
+  @apply transition-colors;
   font-family: var(--font-body);
   color: var(--text-secondary);
+
+  &:hover {
+    color: var(--text-primary);
+  }
 
   [data-theme='dark'] & {
     color: var(--text-tertiary);
@@ -2041,15 +2111,21 @@
 }
 @utility isu-breadcrumb {
   /* ------ Navigation Components ------ */
-  @apply flex items-center space-x-2 text-sm text-gray-500 mb-4;
+  @apply flex items-center space-x-2 text-sm mb-4;
   font-family: var(--font-body);
+  color: var(--text-tertiary);
 }
 @utility isu-breadcrumb-link {
   @apply hover:text-primary transition-colors;
   font-family: var(--font-body);
 }
 @utility isu-breadcrumb-separator {
-  @apply mx-2 text-gray-400;
+  @apply mx-2;
+  font-family: var(--font-body);
+  color: var(--text-muted);
+}
+@utility isu-breadcrumb-current {
+  color: var(--text-primary);
   font-family: var(--font-body);
 }
 @utility isu-pagination {
@@ -2057,25 +2133,50 @@
 }
 @utility isu-pagination-link {
   @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
-           text-gray-600 hover:text-primary hover:bg-primary/5;
+           hover:text-primary hover:bg-primary/5;
   font-family: var(--font-body);
+  color: var(--text-secondary);
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
 
   &.active {
     @apply text-primary bg-primary/10;
   }
 }
 @utility isu-pagination-prev {
-  @apply px-2 py-2 text-gray-400 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-primary transition-colors;
+  color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply px-2 py-2 text-gray-400 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-primary transition-colors;
+  color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-item {
   @apply px-2 py-2 text-sm;
   font-family: var(--font-body);
   color: var(--text-tertiary);
+}
+@utility isu-pagination-ellipsis {
+  color: var(--text-muted);
+}
+@utility isu-nav-tabs {
+  /* Legacy Navigation.createTabs strip */
+  @apply border-b border-neutral/20 mb-4;
+}
+@utility isu-nav-tab {
+  @apply px-4 py-2;
+
+  &.active {
+    @apply border-b-2 border-primary;
+  }
+}
+@utility isu-nav-brand-logo {
+  @apply h-8 w-auto;
 }
 @utility isu-nav {
   width: 100%;
@@ -2190,6 +2291,11 @@
     color: var(--isu-primary);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: -2px;
+  }
+
   [data-theme='dark'] & {
     color: var(--text-secondary);
   }
@@ -2219,6 +2325,11 @@
   &.active {
     color: var(--isu-primary);
     border-bottom-color: var(--isu-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
   }
 
   /* Navigation Link dark theme */
@@ -2287,6 +2398,11 @@
     border-color: var(--info-border);
   }
 }
+/* Row: icon + content + dismiss button. `isu-alert-icon` on the wrapper is the
+   pre-2.9 name of this layout and keeps working. */
+@utility isu-alert-body {
+  @apply flex items-start space-x-3;
+}
 @utility isu-alert-icon {
   @apply flex items-start space-x-3;
 }
@@ -2304,6 +2420,55 @@
 @utility isu-badge {
   @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   font-family: var(--font-body);
+}
+@utility isu-badge-sm {
+  @apply text-xs px-2.5 py-0.5;
+}
+@utility isu-badge-md {
+  @apply text-sm px-3 py-1;
+}
+@utility isu-badge-lg {
+  @apply text-base px-4 py-1.5;
+}
+@utility isu-feedback-icon {
+  /* Status icons in Alert, Toast and Banner */
+  @apply w-5 h-5;
+}
+@utility isu-feedback-icon-success {
+  @apply text-green-400;
+}
+@utility isu-feedback-icon-error {
+  @apply text-red-400;
+}
+@utility isu-feedback-icon-warning {
+  @apply text-yellow-400;
+}
+@utility isu-feedback-icon-info {
+  @apply text-blue-400;
+}
+@utility isu-alert-dismiss {
+  @apply ml-4 text-current opacity-60 hover:opacity-100;
+}
+@utility isu-progress-header {
+  @apply justify-between items-center mb-2;
+}
+@utility isu-progress-value {
+  @apply text-primary;
+}
+@utility isu-toast-content {
+  @apply items-start space-x-3;
+}
+@utility isu-toast-text {
+  @apply flex-1;
+}
+@utility isu-toast-title {
+  @apply font-medium;
+}
+@utility isu-toast-message {
+  @apply text-sm;
+}
+@utility isu-loading-overlay-content {
+  @apply items-center;
 }
 @utility isu-badge-primary {
   background-color: rgba(96, 165, 250, 0.1);
@@ -7274,96 +7439,13 @@
    ============================================ */
 
 @layer base {
+  /* Native controls (scrollbars, date inputs, autofill) follow the theme. */
   :root {
-    /* Fonts */
-    --font-heading: 'Space Grotesk', sans-serif;
-    --font-body: 'Poppins', sans-serif;
-
-    /* Light Theme Colors */
-    --isu-primary: #007fff;
-    --isu-primary-dark: #0066cc;
-    --isu-primary-light: #3399ff;
-    --isu-neutral: #ededed;
-    --isu-neutral-dark: #1a1a1a;
-
-    /* Light Theme - Background Layers */
-    --bg-primary: #ffffff;
-    --bg-secondary: #f9fafb;
-    --bg-tertiary: #f3f4f6;
-    --bg-hover: #f5f5f5;
-
-    /* Light Theme - Text Hierarchy */
-    --text-primary: #111827;
-    --text-secondary: #374151;
-    --text-tertiary: #6b7280;
-    --text-muted: #9ca3af;
-    --text-disabled: #d1d5db;
-
-    /* Light Theme - Component Colors */
-    --border-primary: #e5e7eb;
-    --border-secondary: #d1d5db;
-    --border-focus: var(--isu-primary);
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
-
-    /* Semantic Colors */
-    --success: #10b981;
-    --success-bg: #ecfdf5;
-    --success-border: #a7f3d0;
-    --error: #ef4444;
-    --error-bg: #fef2f2;
-    --error-border: #fecaca;
-    --warning: #f59e0b;
-    --warning-bg: #fffbeb;
-    --warning-border: #fde68a;
-    --info: #3b82f6;
-    --info-bg: #eff6ff;
-    --info-border: #bfdbfe;
+    color-scheme: light;
   }
 
   [data-theme="dark"] {
-    /* Dark Theme - Primary Colors (daha soft blue) */
-    --isu-primary: #60a5fa;
-    --isu-primary-dark: #3b82f6;
-    --isu-primary-light: #93c5fd;
-    --isu-neutral: #404040;
-    --isu-neutral-dark: #1a1a1a;
-
-    /* Dark Theme - Background Layers (daha derin contrast) */
-    --bg-primary: #0a0a0a;      /* Daha koyu base */
-    --bg-secondary: #171717;    /* Elevated surface */
-    --bg-tertiary: #262626;     /* Card background */
-    --bg-hover: #333333;        /* Hover state */
-
-    /* Dark Theme - Text Hierarchy (WCAG AA+ uyumlu) */
-    --text-primary: #fafafa;    /* Daha soft beyaz */
-    --text-secondary: #d4d4d4;  /* Secondary text */
-    --text-tertiary: #a3a3a3;   /* Tertiary text */
-    --text-muted: #737373;      /* Muted text */
-    --text-disabled: #525252;   /* Disabled state */
-
-    /* Dark Theme - Component Colors */
-    --border-primary: #333333;
-    --border-secondary: #404040;
-    --border-focus: var(--isu-primary);
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
-
-    /* Dark Theme - Semantic Colors */
-    --success: #34d399;
-    --success-bg: rgba(16, 185, 129, 0.1);
-    --success-border: rgba(16, 185, 129, 0.3);
-    --error: #f87171;
-    --error-bg: rgba(239, 68, 68, 0.1);
-    --error-border: rgba(239, 68, 68, 0.3);
-    --warning: #fbbf24;
-    --warning-bg: rgba(245, 158, 11, 0.1);
-    --warning-border: rgba(245, 158, 11, 0.3);
-    --info: #60a5fa;
-    --info-bg: rgba(59, 130, 246, 0.1);
-    --info-border: rgba(59, 130, 246, 0.3);
+    color-scheme: dark;
   }
 
   body {
@@ -7597,6 +7679,16 @@
     transform: translateY(-50%) translateX(-4px);
     border-top-color: transparent;
     border-right-color: #111827;
+  }
+
+  [data-tooltip]:hover::before,
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::before,
+  [data-tooltip]:focus-visible::after,
+  [data-tooltip].is-open::before,
+  [data-tooltip].is-open::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
   }
 
   [data-tooltip][data-tooltip-placement="left"]:hover::before,
@@ -8049,6 +8141,35 @@
   &:hover {
     background-color: var(--isu-primary, #007fff);
   }
+}
+
+@utility isu-date-range-picker {
+  width: 100%;
+  & .isu-date-picker-popover {
+    width: min(100%, var(--isu-width-sm));
+    min-width: min(17rem, 100%);
+  }
+  & .isu-date-picker-day {
+    width: 100%;
+  }
+  & .isu-date-picker-footer {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  & .isu-date-picker-footer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility isu-date-range-status {
+  @apply mt-2 text-center text-sm;
+  color: var(--text-secondary);
+}
+
+@utility isu-date-picker-day-between {
+  background-color: var(--info-bg);
+  color: var(--text-primary);
 }
 
 @utility isu-date-picker-day-disabled {

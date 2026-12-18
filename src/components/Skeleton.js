@@ -1,3 +1,21 @@
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} SkeletonOptions
+ * @property {'text' | 'heading' | 'circle' | 'rect' | 'button'} [type='text']
+ * @property {number | string} [width] Number = pixels, string = any CSS width.
+ * @property {number | string} [height]
+ * @property {'sm' | 'lg'} [size] Text line size (`type: 'text'` only).
+ * @property {number} [lines=1] Several text lines (`type: 'text'`).
+ * @property {number | string} [lastLineWidth='65%'] Width of the last of several lines.
+ * @property {string} [ariaLabel='Loading']
+ */
+
+/**
+ * Loading placeholder shaped like the content it replaces. Several text lines
+ * return a wrapping div, otherwise a span.
+ * @param {SkeletonOptions} [options]
+ * @returns {HTMLElement}
+ */
 export function createSkeleton({
   type = 'text',
   width,
@@ -5,7 +23,7 @@ export function createSkeleton({
   size,
   lines = 1,
   lastLineWidth = '65%',
-  ariaLabel = 'Loading',
+  ariaLabel = t('skeleton.label', 'Loading'),
 } = {}) {
   if (type === 'text' && lines > 1) {
     const wrap = document.createElement('div');

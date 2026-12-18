@@ -1,3 +1,4 @@
+import { createCombobox } from '../components/Combobox.js';
 import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
 import { createModal, openModal, closeModal, confirmModal } from '../components/Modal.js';
@@ -6,7 +7,7 @@ import { attachTooltip, removeTooltip, createTooltipWrapper } from '../component
 import { createSwitch } from '../components/Switch.js';
 import { createButton, createButtonGroup, createToggleGroup } from '../components/Button.js';
 import { createImageSlider } from '../components/ImageSlider.js';
-import { createDatePicker } from '../components/DatePicker.js';
+import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
 import { createTree } from '../components/Tree.js';
 import { createDescriptionList } from '../components/DescriptionList.js';
 import { createInlineEdit } from '../components/InlineEdit.js';
@@ -24,8 +25,6 @@ import { createStat, createStatCard, createStatGroup } from '../components/Stat.
 import { createStepIndicator } from '../components/StepIndicator.js';
 import { createTimeline } from '../components/Timeline.js';
 import { createTable, createDataTable } from '../components/Table.js';
-import { createNumberInput, createPinInput } from '../components/Input.js';
-import { createBanner } from '../components/Feedback.js';
 import { createBreadcrumb, createPagination, createNavBar } from '../components/Navigation.js';
 import { createFooter } from '../components/Footer.js';
 import { createEmptyState } from '../components/EmptyState.js';
@@ -35,7 +34,15 @@ import { createScoreDisplay } from '../components/ScoreDisplay.js';
 import { createLogo, createLogoLink, createLogoWithText } from '../components/Logo.js';
 import { createSidebar, createSidebarShell } from '../components/Sidebar.js';
 import { ISUMultiSelect, createMultiSelect, ISUFilterSelect, createFilterSelect } from '../components/MultiSelect.js';
+import { createPopover } from '../components/Popover.js';
+import { createMenu } from '../components/Menu.js';
+import { createIconButton } from '../components/IconButton.js';
+import { createAlert, createBadge, createSpinner, createProgressBar, createToast, toast, createLoadingOverlay, createBanner } from '../components/Feedback.js';
+import { createInput, createTextarea, createSelect, createCheckbox, createRadio, createFormGroup, createNumberInput, createPinInput } from '../components/Input.js';
+import { createHeading, createParagraph, createLink, createQuote, createCaption, createTextBlock } from '../components/Typography.js';
+import { configure, getConfig, getMessages } from './config.js';
 import { initAuto } from './auto-init.js';
+import { initTheme, setTheme, getTheme, getThemePreference, toggleTheme, onThemeChange, getThemeScript } from './theme.js';
 
 const ISU = {
   createDrawer,
@@ -56,6 +63,7 @@ const ISU = {
   createToggleGroup,
   createImageSlider,
   createDatePicker,
+  createDateRangePicker,
   createTree,
   createDescriptionList,
   createInlineEdit,
@@ -69,6 +77,7 @@ const ISU = {
   createSlider,
   createRating,
   createFileUpload,
+  createCombobox,
   createSearchbar,
   createCopyLink,
   createSkeleton,
@@ -100,13 +109,45 @@ const ISU = {
   createMultiSelect,
   ISUFilterSelect,
   createFilterSelect,
+  createMenu,
+  createPopover,
+  createIconButton,
+  createAlert,
+  createBadge,
+  createSpinner,
+  createProgressBar,
+  createToast,
+  toast,
+  createLoadingOverlay,
+  createInput,
+  createTextarea,
+  createSelect,
+  createCheckbox,
+  createRadio,
+  createFormGroup,
+  createHeading,
+  createParagraph,
+  createLink,
+  createQuote,
+  createCaption,
+  createTextBlock,
+  configure,
+  getConfig,
+  getMessages,
+  setTheme,
+  getTheme,
+  getThemePreference,
+  toggleTheme,
+  onThemeChange,
+  getThemeScript,
   init: initAuto,
-  version: '2.8.0',
+  version: '3.0.0',
 };
 
 if (typeof window !== 'undefined') {
   window.ISU = ISU;
   if (typeof document !== 'undefined') {
+    initTheme();
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => initAuto(), { once: true });
     } else {
@@ -116,6 +157,9 @@ if (typeof window !== 'undefined') {
 }
 
 export default ISU;
+
+/** Package version (same as `ISU.version`; also `window.ISU.version` in the script build). */
+export const version = ISU.version;
 export {
   createDrawer,
   openDrawer,
@@ -135,6 +179,7 @@ export {
   createToggleGroup,
   createImageSlider,
   createDatePicker,
+  createDateRangePicker,
   createTree,
   createDescriptionList,
   createInlineEdit,
@@ -148,6 +193,7 @@ export {
   createSlider,
   createRating,
   createFileUpload,
+  createCombobox,
   createSearchbar,
   createCopyLink,
   createSkeleton,
@@ -179,5 +225,37 @@ export {
   createMultiSelect,
   ISUFilterSelect,
   createFilterSelect,
+  createMenu,
+  createPopover,
+  createIconButton,
+  createAlert,
+  createBadge,
+  createSpinner,
+  createProgressBar,
+  createToast,
+  toast,
+  createLoadingOverlay,
+  createInput,
+  createTextarea,
+  createSelect,
+  createCheckbox,
+  createRadio,
+  createFormGroup,
+  createHeading,
+  createParagraph,
+  createLink,
+  createQuote,
+  createCaption,
+  createTextBlock,
+  configure,
+  getConfig,
+  getMessages,
+  setTheme,
+  getTheme,
+  getThemePreference,
+  toggleTheme,
+  onThemeChange,
+  getThemeScript,
   initAuto,
+  initAuto as init,
 };

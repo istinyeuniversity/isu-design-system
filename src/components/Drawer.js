@@ -1,12 +1,5 @@
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
+import { t } from '../js/config.js';
+import { getFocusable, trapFocus } from '../js/behaviors/focus.js';
 
 let scrollLockCount = 0;
 
@@ -22,30 +15,25 @@ function unlockScroll() {
   }
 }
 
-function getFocusable(container) {
-  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
-    .filter((el) => el.offsetParent !== null || el === document.activeElement);
-}
+/**
+ * @typedef {object} DrawerOptions
+ * @property {string} [title='']
+ * @property {string | Element} [content=''] Body. String values are inserted as HTML: pass only trusted markup.
+ * @property {string | Element | Element[] | null} [footer=null] Footer actions. String values are inserted as HTML: pass only trusted markup.
+ * @property {'left' | 'right' | 'top' | 'bottom'} [side='right']
+ * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {boolean} [closable=true] Shows the close button.
+ * @property {boolean} [closeOnBackdrop=true]
+ * @property {boolean} [closeOnEscape=true]
+ * @property {() => void} [onClose]
+ */
 
-function trapFocus(e, dialog) {
-  if (e.key !== 'Tab') return;
-  const focusables = getFocusable(dialog);
-  if (focusables.length === 0) {
-    e.preventDefault();
-    dialog.focus();
-    return;
-  }
-  const first = focusables[0];
-  const last = focusables[focusables.length - 1];
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-}
-
+/**
+ * Off-canvas panel (dialog semantics, focus trap, Esc to close). Append the
+ * returned root to the document, then call `openDrawer(root)`.
+ * @param {DrawerOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createDrawer({
   title = '',
   content = '',
@@ -107,7 +95,7 @@ export function createDrawer({
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.className = 'isu-drawer-close';
-      closeBtn.setAttribute('aria-label', 'Close drawer');
+      closeBtn.setAttribute('aria-label', t('drawer.close', 'Close drawer'));
       closeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
       closeBtn.addEventListener('click', () => closeDrawer(root));
       header.appendChild(closeBtn);
@@ -147,6 +135,11 @@ export function createDrawer({
   return root;
 }
 
+/**
+ * Opens a drawer created by `createDrawer` (appends it to `document.body` if detached) and moves focus into it.
+ * @param {Element} root
+ * @returns {Element | undefined}
+ */
 export function openDrawer(root) {
   if (!root || !(root instanceof Element)) return;
   if (!root.isConnected) document.body.appendChild(root);
@@ -179,6 +172,12 @@ export function openDrawer(root) {
   return root;
 }
 
+/**
+ * Closes a drawer: removes it from the DOM after the transition, restores focus
+ * to the element that opened it, then calls `onClose`.
+ * @param {Element} root
+ * @returns {void}
+ */
 export function closeDrawer(root) {
   if (!root || !(root instanceof Element)) return;
   if (root.__isuClosing) return;

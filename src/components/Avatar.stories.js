@@ -1,7 +1,8 @@
 import { createAvatar, createAvatarGroup } from './Avatar.js';
 
 export default {
-  title: 'Components/Avatar',
+  title: 'Data Display/Avatar',
+  id: 'components-avatar',
   argTypes: {
     src: { control: 'text' },
     name: { control: 'text' },

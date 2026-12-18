@@ -1,7 +1,8 @@
 import { createSearchbar } from './Searchbar.js';
 
 export default {
-  title: 'Components/Searchbar',
+  title: 'Forms/Searchbar',
+  id: 'components-searchbar',
   argTypes: {
     placeholder: { control: 'text' },
     value: { control: 'text' },
@@ -17,6 +18,7 @@ export default {
     onSubmit: { action: 'submit' },
   },
   parameters: {
+    previewWidth: 'search',
     docs: {
       description: {
         component:
@@ -26,12 +28,7 @@ export default {
   },
 };
 
-const Template = (args) => {
-  const wrap = document.createElement('div');
-  wrap.style.maxWidth = '24rem';
-  wrap.appendChild(createSearchbar(args));
-  return wrap;
-};
+const Template = (args) => createSearchbar(args);
 
 export const Default = Template.bind({});
 Default.args = {

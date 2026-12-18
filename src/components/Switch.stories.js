@@ -1,7 +1,8 @@
 import { createSwitch } from './Switch.js';
 
 export default {
-  title: 'Components/Switch',
+  title: 'Forms/Switch',
+  id: 'components-switch',
   argTypes: {
     label: { control: 'text' },
     description: { control: 'text' },

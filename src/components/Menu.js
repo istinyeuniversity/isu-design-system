@@ -1,11 +1,41 @@
-let uidCounter = 0;
-const uid = () => `isu-menu-${++uidCounter}`;
+import { t } from '../js/config.js';
+import { wireMenu } from '../js/behaviors/menu.js';
+import { placements } from '../js/behaviors/popup.js';
 
+/**
+ * @typedef {object} MenuItem
+ * @property {string} [label]
+ * @property {'label'} [type] `label` renders a non-interactive group heading.
+ * @property {boolean} [divider] Renders a separator; other fields are ignored.
+ * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [shortcut] Shortcut hint shown on the right.
+ * @property {boolean} [danger] Destructive styling.
+ * @property {boolean} [disabled]
+ * @property {(event: Event) => void} [onClick]
+ */
+
+/**
+ * @typedef {object} MenuOptions
+ * @property {Element | string | { label?: string }} [trigger] A trigger Element, or a label for the default outline button.
+ * @property {MenuItem[]} [items=[]]
+ * @property {keyof typeof import('../js/behaviors/popup.js').placements} [placement='bottom-start']
+ * @property {string} [ariaLabel='Menu']
+ * @property {boolean} [closeOnSelect=true]
+ * @property {(open: boolean) => void} [onOpenChange]
+ */
+
+/** @typedef {import('../js/behaviors/popup.js').PopupInstance} MenuInstance */
+
+/**
+ * Dropdown action menu (WAI-ARIA menu button: Arrow keys, Home/End, Esc).
+ * @param {MenuOptions} [options]
+ * @returns {HTMLDivElement & MenuInstance}
+ */
 export function createMenu({
   trigger,
   items = [],
   placement = 'bottom-start',
-  ariaLabel = 'Menu',
+  ariaLabel = t('menu.label', 'Menu'),
   closeOnSelect = true,
   onOpenChange,
 } = {}) {
@@ -13,25 +43,12 @@ export function createMenu({
   root.className = 'isu-menu-root';
 
   const triggerEl = trigger instanceof Element ? trigger : buildDefaultTrigger(trigger);
-  triggerEl.setAttribute('aria-haspopup', 'menu');
-  triggerEl.setAttribute('aria-expanded', 'false');
-  const menuId = uid();
-
-  const placementClass = {
-    'bottom-start': 'isu-menu-bottom-start',
-    'bottom-end': 'isu-menu-bottom-end',
-    'top-start': 'isu-menu-top-start',
-    'top-end': 'isu-menu-top-end',
-  }[placement] || 'isu-menu-bottom-start';
+  const placementClass = placements[placement] || placements['bottom-start'];
 
   const menu = document.createElement('div');
   menu.className = ['isu-menu', placementClass].join(' ');
-  menu.id = menuId;
-  menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', ariaLabel);
-  triggerEl.setAttribute('aria-controls', menuId);
 
-  const itemButtons = [];
   items.forEach((item, idx) => {
     if (item.divider) {
       const hr = document.createElement('hr');
@@ -52,7 +69,6 @@ export function createMenu({
     btn.type = 'button';
     btn.className = ['isu-menu-item', item.danger ? 'isu-menu-item-danger' : ''].filter(Boolean).join(' ');
     btn.setAttribute('role', 'menuitem');
-    btn.tabIndex = -1;
     if (item.disabled) btn.disabled = true;
 
     if (item.icon) {
@@ -76,122 +92,19 @@ export function createMenu({
       btn.appendChild(sc);
     }
 
-    btn.addEventListener('click', (e) => {
-      if (typeof item.onClick === 'function') item.onClick(e);
-      if (closeOnSelect && !e.defaultPrevented) close({ returnFocus: true });
-    });
-    btn.addEventListener('mouseenter', () => setActive(itemButtons.indexOf(btn)));
+    if (typeof item.onClick === 'function') btn.addEventListener('click', (e) => item.onClick(e));
     menu.appendChild(btn);
-    itemButtons.push(btn);
   });
 
   root.appendChild(triggerEl);
   root.appendChild(menu);
 
-  let isOpen = false;
-  let activeIndex = -1;
-
-  function setActive(idx) {
-    activeIndex = idx;
-    itemButtons.forEach((b, i) => {
-      if (i === idx) b.setAttribute('data-active', 'true');
-      else b.removeAttribute('data-active');
-    });
-  }
-
-  function focusActive() {
-    if (activeIndex >= 0 && itemButtons[activeIndex]) {
-      itemButtons[activeIndex].focus();
-    }
-  }
-
-  function firstEnabled(start = 0, dir = 1) {
-    const n = itemButtons.length;
-    if (!n) return -1;
-    for (let i = 0; i < n; i++) {
-      const idx = ((start + dir * i) % n + n) % n;
-      if (!itemButtons[idx].disabled) return idx;
-    }
-    return -1;
-  }
-
-  function open() {
-    if (isOpen) return;
-    isOpen = true;
-    menu.classList.add('is-open');
-    triggerEl.setAttribute('aria-expanded', 'true');
-    setActive(firstEnabled(0, 1));
-    setTimeout(focusActive, 0);
-    document.addEventListener('click', onDocClick, true);
-    document.addEventListener('keydown', onDocKey, true);
-    if (typeof onOpenChange === 'function') onOpenChange(true);
-  }
-
-  function close({ returnFocus = false } = {}) {
-    if (!isOpen) return;
-    isOpen = false;
-    menu.classList.remove('is-open');
-    triggerEl.setAttribute('aria-expanded', 'false');
-    setActive(-1);
-    document.removeEventListener('click', onDocClick, true);
-    document.removeEventListener('keydown', onDocKey, true);
-    if (returnFocus && typeof triggerEl.focus === 'function') {
-      triggerEl.focus();
-    }
-    if (typeof onOpenChange === 'function') onOpenChange(false);
-  }
-
-  function toggle() {
-    isOpen ? close() : open();
-  }
-
-  function onDocClick(e) {
-    if (!root.contains(e.target)) close();
-  }
-
-  function onDocKey(e) {
-    if (e.key === 'Escape') { e.preventDefault(); close({ returnFocus: true }); return; }
-    if (e.key === 'Tab') { close(); return; }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActive(firstEnabled(activeIndex + 1, 1));
-      focusActive();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActive(firstEnabled(activeIndex - 1, -1));
-      focusActive();
-    } else if (e.key === 'Home') {
-      e.preventDefault();
-      setActive(firstEnabled(0, 1));
-      focusActive();
-    } else if (e.key === 'End') {
-      e.preventDefault();
-      setActive(firstEnabled(itemButtons.length - 1, -1));
-      focusActive();
-    }
-  }
-
-  triggerEl.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle();
-  });
-  triggerEl.addEventListener('keydown', (e) => {
-    if (isOpen) return;
-    if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      open();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      open();
-      setActive(firstEnabled(itemButtons.length - 1, -1));
-      focusActive();
-    }
-  });
+  const { open, close, toggle, isOpen } = wireMenu(root, { trigger: triggerEl, menu, closeOnSelect, onOpenChange });
 
   root.open = open;
   root.close = close;
   root.toggle = toggle;
-  root.isOpen = () => isOpen;
+  root.isOpen = isOpen;
 
   return root;
 }

@@ -1,4 +1,26 @@
-export function createTimeline({ items = [], ariaLabel = 'Timeline' }) {
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} TimelineItem
+ * @property {string} title
+ * @property {string} [date] Display date.
+ * @property {string} [dateTime] Machine-readable date for `<time datetime>`.
+ * @property {string} [person]
+ * @property {string} [note]
+ * @property {'completed' | 'active' | 'pending'} [status='pending']
+ */
+
+/**
+ * @typedef {object} TimelineOptions
+ * @property {TimelineItem[]} [items=[]]
+ * @property {string} [ariaLabel='Timeline']
+ */
+
+/**
+ * Vertical process timeline (e.g. application status history).
+ * @param {TimelineOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createTimeline({ items = [], ariaLabel = t('timeline.label', 'Timeline') } = {}) {
   const timeline = document.createElement('div');
   timeline.className = 'isu-timeline';
   timeline.setAttribute('role', 'list');

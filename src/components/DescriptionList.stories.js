@@ -1,7 +1,8 @@
 import { createDescriptionList } from './DescriptionList.js';
 
 export default {
-  title: 'Components/DescriptionList',
+  title: 'Data Display/Description List',
+  id: 'components-descriptionlist',
   parameters: {
     docs: {
       description: {

@@ -1,7 +1,8 @@
 import { createCopyLink } from './CopyLink.js';
 
 export default {
-  title: 'Components/CopyLink',
+  title: 'Actions/Copy Link',
+  id: 'components-copylink',
   argTypes: {
     url: { control: 'text' },
     label: { control: 'text' },

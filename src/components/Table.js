@@ -1,7 +1,21 @@
 import { createSearchbar } from './Searchbar.js';
 import { createEmptyState } from './EmptyState.js';
+import { message, t } from '../js/config.js';
 
-export function createTable({ headers = [], rows = [], caption = '', ariaLabel = '' }) {
+/**
+ * @typedef {object} TableOptions
+ * @property {string[]} [headers=[]]
+ * @property {Array<Array<string | number> | Record<string, string | number>>} [rows=[]] Arrays (by position) or objects keyed by header text. Cells are inserted as text.
+ * @property {string} [caption='']
+ * @property {string} [ariaLabel='']
+ */
+
+/**
+ * Simple static table. For sorting, search, paging or selection use `createDataTable`.
+ * @param {TableOptions} [options]
+ * @returns {HTMLTableElement}
+ */
+export function createTable({ headers = [], rows = [], caption = '', ariaLabel = '' } = {}) {
   const table = document.createElement('table');
   table.className = 'isu-table';
   
@@ -87,6 +101,93 @@ const DEFAULT_DATA_TABLE_LABELS = {
 
 let dataTableUid = 0;
 
+/**
+ * @template {object} [Row=Record<string, unknown>]
+ * @typedef {object} DataTableColumn
+ * @property {string} key Row property shown in the column.
+ * @property {string} label Header text.
+ * @property {boolean} [sortable] Defaults to the table's `sortable`.
+ * @property {(a: Row, b: Row, dir: 'asc' | 'desc') => number} [sortFn]
+ * @property {(row: Row) => string | number | Element | null | undefined} [render] Custom cell; strings are inserted as text.
+ * @property {'left' | 'center' | 'right'} [align]
+ * @property {number} [width] Pixels.
+ * @property {number} [minWidth] Pixels, when resizing.
+ * @property {boolean} [resizable] Defaults to the table's `resizable`.
+ */
+
+/**
+ * @typedef {object} DataTableSort
+ * @property {string} key
+ * @property {'asc' | 'desc'} dir
+ */
+
+/**
+ * @typedef {object} DataTableLabels
+ * @property {string} [search]
+ * @property {string} [emptyTitle]
+ * @property {string} [emptyDescription]
+ * @property {string} [noDataTitle]
+ * @property {string} [noDataDescription]
+ * @property {string} [rowsPerPage]
+ * @property {(from: number, to: number, total: number) => string} [range]
+ * @property {string} [prev]
+ * @property {string} [next]
+ * @property {string} [selectAll]
+ * @property {string} [selectRow]
+ */
+
+/**
+ * @template {object} [Row=Record<string, unknown>]
+ * @typedef {object} DataTableOptions
+ * @property {DataTableColumn<Row>[]} [columns=[]]
+ * @property {Row[]} [rows=[]]
+ * @property {string | ((row: Row, index: number) => string | number)} [rowKey='id'] Stable row id (selection).
+ * @property {boolean} [sortable=true]
+ * @property {boolean} [searchable=false] Shows a search box.
+ * @property {(row: Row, query: string) => boolean} [searchFn] Defaults to a case-insensitive match on the column values.
+ * @property {number} [pageSize=0] Rows per page; 0 disables paging.
+ * @property {number[]} [pageSizeOptions=[10, 20, 50]]
+ * @property {boolean | 'single' | 'multiple'} [selectable=false] `multiple` adds a select-all checkbox, `single` uses radios.
+ * @property {boolean} [stickyHeader=false]
+ * @property {'comfortable' | 'compact'} [density='comfortable']
+ * @property {boolean} [resizable=false] Draggable column widths.
+ * @property {string} [caption='']
+ * @property {string} [ariaLabel='']
+ * @property {{ icon?: string | Element, title?: string, description?: string, actions?: Element | Element[] }} [emptyState] Overrides the empty-state texts.
+ * @property {DataTableSort | null} [defaultSort=null]
+ * @property {number} [defaultPage=1]
+ * @property {string} [defaultSearch='']
+ * @property {Array<string | number>} [defaultSelected=[]] Row ids.
+ * @property {DataTableLabels} [labels] Overrides the built-in (Turkish by default) texts.
+ * @property {(sort: DataTableSort | null) => void} [onSort]
+ * @property {(page: number) => void} [onPageChange]
+ * @property {(query: string) => void} [onSearch]
+ * @property {(rows: Row[]) => void} [onSelectionChange]
+ * @property {(row: Row, rowId: string) => void} [onRowClick]
+ * @property {(key: string, width: number) => void} [onColumnResize]
+ */
+
+/**
+ * @template {object} [Row=Record<string, unknown>]
+ * @typedef {object} DataTableInstance
+ * @property {() => Row[]} getSelectedRows
+ * @property {() => void} clearSelection
+ * @property {() => DataTableSort | null} getSort
+ * @property {(sort: DataTableSort | null) => void} setSort
+ * @property {() => number} getPage
+ * @property {(page: number) => void} setPage
+ * @property {() => Record<string, number>} getColumnWidths
+ * @property {(key: string, width: number) => void} setColumnWidth
+ * @property {() => string} getSearch
+ * @property {(query: string) => void} setSearch
+ */
+
+/**
+ * Client-side data table: sorting, search, paging, selection and resizable columns.
+ * @template {object} [Row=Record<string, unknown>]
+ * @param {DataTableOptions<Row>} [options]
+ * @returns {HTMLDivElement & DataTableInstance<Row>}
+ */
 export function createDataTable({
   columns = [],
   rows = [],
@@ -115,7 +216,10 @@ export function createDataTable({
   onRowClick,
   onColumnResize,
 } = {}) {
-  const L = { ...DEFAULT_DATA_TABLE_LABELS, ...(labels || {}) };
+  const localized = Object.fromEntries(
+    Object.entries(DEFAULT_DATA_TABLE_LABELS).map(([key, value]) => [key, message(`table.${key}`, value)]),
+  );
+  const L = { ...localized, ...(labels || {}) };
   const uid = ++dataTableUid;
 
   const root = document.createElement('div');
@@ -483,7 +587,7 @@ export function createDataTable({
         const handle = document.createElement('div');
         handle.className = 'isu-data-table-resize-handle';
         handle.setAttribute('aria-hidden', 'true');
-        handle.title = 'Genişliği değiştirmek için sürükleyin';
+        handle.title = t('table.resize', 'Genişliği değiştirmek için sürükleyin');
         attachResize(handle, col, th);
         th.appendChild(handle);
       }

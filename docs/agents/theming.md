@@ -1,0 +1,107 @@
+# Theming, colors and fonts
+
+## Dark mode
+
+The CSS follows `data-theme` on `<html>`: `"dark"` = dark, anything else =
+light. Switch it with the library instead of setting the attribute by hand:
+the choice is remembered (localStorage `isu-theme`, shared by every tab and
+app on the same origin), `'system'` follows the OS and tracks its changes,
+and other tabs switch along.
+
+**1. No flash on load.** In `<head>`, before the stylesheet:
+
+```html
+<script src="/static/isu-design-system/dist/isu-theme.js"></script>
+```
+
+(`isu-design-system/isu-theme.js` from the package; under 1 KB.) For server-rendered HTML, inline the result of `getThemeScript()` in the head before loading CSS.
+
+**2. One button for the whole app** (no JS to write; see
+[classes.md](classes.md#theme-switch--behavior-data-isu-theme-toggle-data-isu-theme-set)):
+
+```html
+<button type="button" class="isu-icon-button isu-icon-button-md isu-icon-button-ghost" data-isu-theme-toggle aria-label="Koyu tema">…</button>
+```
+
+**3. Or from code:**
+
+```ts
+import { setTheme, toggleTheme, getTheme, getThemePreference, onThemeChange } from 'isu-design-system';
+
+setTheme('dark');            // 'light' | 'dark' | 'system'
+toggleTheme();               // light ↔ dark, returns the theme now applied
+getTheme();                  // 'light' | 'dark' (applied now)
+getThemePreference();        // 'light' | 'dark' | 'system' (the user's choice)
+const stop = onThemeChange(({ theme, preference }) => chart.redraw(theme));
+```
+
+`onThemeChange` is the same as listening for `isu:themechange` on
+`document`; it also fires for OS and other-tab changes.
+
+Apps that only need the theme API (e.g. a React app that uses the CSS and
+nothing else from isu.js) can import it alone, without the component bundle.
+Call `initTheme()` once; the full bundle does that itself:
+
+```ts
+import { initTheme, getTheme, toggleTheme, onThemeChange } from 'isu-design-system/src/js/theme.js';
+
+initTheme(); // follow OS and other-tab changes
+```
+
+**Default** (no saved choice) is what the server renders: `<html
+data-theme="light">` or no attribute = light, `"dark"` = dark,
+`"system"` = follow the OS. Apps that never call the theme API behave as
+before.
+
+Native controls (scrollbars, date inputs, autofill) follow the theme through
+`color-scheme`.
+
+Tailwind in the app: `dark:` variants work with the same attribute when the
+app's CSS declares `@custom-variant dark (&:is([data-theme="dark"] *));`
+(Tailwind v4), or uses the published preset (v3, see below).
+
+## CSS variables
+
+Use these in app CSS instead of hex values; they change with the theme.
+
+| Group | Variables |
+|---|---|
+| Brand | `--isu-primary`, `--isu-primary-dark`, `--isu-primary-light`, `--isu-neutral`, `--isu-neutral-dark` |
+| Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
+| Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
+| Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text) |
+| Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
+| Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
+
+```css
+.app-panel {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+}
+```
+
+Use `--text-primary` / `--text-secondary` for text users must read.
+`--text-muted` and `--text-disabled` are low-contrast by design (hints,
+disabled states).
+
+## Fonts
+
+`dist/isu.css` loads Poppins and Space Grotesk from Google Fonts. An app that
+must not call Google (privacy policy, offline intranet) should self-host the
+two fonts and override nothing else: the CSS refers to them by family name.
+
+## Tailwind preset
+
+For apps that use Tailwind themselves:
+
+```js
+// tailwind.config.js (Tailwind v3)
+import isuPreset from 'isu-design-system/tailwind-preset.js';
+export default { presets: [isuPreset], content: ['./src/**/*.{html,js,ts}'] };
+```
+
+It provides `primary` / `neutral` colors, the fonts and
+`darkMode: ['class', '[data-theme="dark"]']`. Prefer the `isu-*` classes and
+CSS variables for anything the library already styles.

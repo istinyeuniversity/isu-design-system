@@ -1,3 +1,4 @@
+import { t } from '../js/config.js';
 const LINK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
 const COPY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
@@ -39,6 +40,39 @@ async function copyToClipboard(text) {
   return ok;
 }
 
+/**
+ * @typedef {object} CopyLinkOptions
+ * @property {string} [url=''] Value shown in the read-only field and copied.
+ * @property {string} [label=''] Visible label above the field.
+ * @property {string} [description=''] Help text under the field.
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {'default' | 'subtle' | 'inverse'} [variant='default']
+ * @property {boolean} [showIcon=true] Leading link icon.
+ * @property {boolean} [showOpen=false] Adds an "open link" button.
+ * @property {string} [openTarget='_blank']
+ * @property {string} [copyLabel='Copy']
+ * @property {string} [copiedLabel='Copied']
+ * @property {string} [failedLabel='Copy failed']
+ * @property {string} [openLabel='Open link in new tab']
+ * @property {string} [ariaLabel]
+ * @property {(value: string, ok: boolean) => void} [onCopy] Called after each copy attempt.
+ * @property {(url: string, event: MouseEvent) => void} [onOpen]
+ * @property {number} [resetDelay=2000] Milliseconds before the "copied" state resets.
+ */
+
+/**
+ * @typedef {object} CopyLinkInstance
+ * @property {() => string} getValue
+ * @property {(value: string) => void} setValue
+ * @property {() => Promise<boolean | undefined>} copy Copies the current value; resolves to whether it succeeded (undefined when empty).
+ * @property {() => void} focus Focuses the read-only field.
+ */
+
+/**
+ * Read-only link field with a copy button (and optional open button).
+ * @param {CopyLinkOptions} [options]
+ * @returns {HTMLDivElement & CopyLinkInstance}
+ */
 export function createCopyLink({
   url = '',
   label = '',
@@ -48,10 +82,10 @@ export function createCopyLink({
   showIcon = true,
   showOpen = false,
   openTarget = '_blank',
-  copyLabel = 'Copy',
-  copiedLabel = 'Copied',
-  failedLabel = 'Copy failed',
-  openLabel = 'Open link in new tab',
+  copyLabel = t('copyLink.copy', 'Copy'),
+  copiedLabel = t('copyLink.copied', 'Copied'),
+  failedLabel = t('copyLink.failed', 'Copy failed'),
+  openLabel = t('copyLink.open', 'Open link in new tab'),
   ariaLabel,
   onCopy,
   onOpen,
@@ -118,7 +152,7 @@ export function createCopyLink({
   const copyBtn = document.createElement('button');
   copyBtn.type = 'button';
   copyBtn.className = 'isu-copy-link-copy';
-  copyBtn.setAttribute('aria-label', `${copyLabel}: ${url || 'link'}`);
+  copyBtn.setAttribute('aria-label', `${copyLabel}: ${url || t('copyLink.fallbackTarget', 'link')}`);
 
   const copyIconWrap = document.createElement('span');
   copyIconWrap.className = 'isu-copy-link-copy-icon';
@@ -187,7 +221,7 @@ export function createCopyLink({
   root.getValue = () => input.value;
   root.setValue = (v) => {
     input.value = v != null ? String(v) : '';
-    copyBtn.setAttribute('aria-label', `${copyLabel}: ${input.value || 'link'}`);
+    copyBtn.setAttribute('aria-label', `${copyLabel}: ${input.value || t('copyLink.fallbackTarget', 'link')}`);
   };
   root.copy = triggerCopy;
   root.focus = () => input.focus();

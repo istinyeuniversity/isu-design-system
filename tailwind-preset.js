@@ -1,43 +1,14 @@
+import colors from './src/css/generated/preset-colors.js';
 // tailwind-preset.js
 export default {
   content: [
-    "./src/**/*.{html,js,ts,jsx,tsx,vue,svelte}",
+    "./src/**/*.{html,js,ts,vue,svelte}",
     "./index.html",
     "./**/*.html"
   ],
   theme: {
     extend: {
-      colors: {
-        // ISU Design System Colors
-        primary: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',  // ISU Blue
-          600: '#2563eb',
-          900: '#1e3a8a',
-          DEFAULT: '#007fff',  // Main ISU Blue
-          dark: '#003eff'      // Dark ISU Blue
-        },
-        neutral: {
-          50: '#fafafa',
-          100: '#f5f5f5',
-          200: '#e5e5e5',
-          300: '#d4d4d4',
-          400: '#a3a3a3',
-          500: '#737373',
-          600: '#525252',
-          700: '#404040',
-          800: '#262626',
-          900: '#171717',
-          DEFAULT: '#ededed',  // Light neutral
-          dark: '#1a1a1a'      // Dark neutral
-        },
-        // Semantic colors for dark theme
-        success: { DEFAULT: '#10b981', dark: '#34d399' },
-        error: { DEFAULT: '#ef4444', dark: '#f87171' },
-        warning: { DEFAULT: '#f59e0b', dark: '#fbbf24' },
-        info: { DEFAULT: '#3b82f6', dark: '#60a5fa' }
-      },
+      colors,
       fontFamily: {
         heading: ['Space Grotesk', 'sans-serif'],
         sans: ['Poppins', 'sans-serif'],

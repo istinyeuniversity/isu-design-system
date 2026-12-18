@@ -1,3 +1,22 @@
+/**
+ * @typedef {object} FabOptions
+ * @property {string | Element} [icon] SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [label=''] Visible text (shown when `extended`).
+ * @property {string} [ariaLabel] Required when there is no visible label.
+ * @property {'primary' | 'secondary' | 'success' | 'error'} [variant='primary']
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [extended=false] Pill shape with icon and label.
+ * @property {boolean} [fixed=false] Pins the button to the bottom-right of the viewport.
+ * @property {boolean} [disabled=false]
+ * @property {'button' | 'submit' | 'reset'} [type='button']
+ * @property {(event: MouseEvent) => void} [onClick]
+ */
+
+/**
+ * Floating action button.
+ * @param {FabOptions} [options]
+ * @returns {HTMLButtonElement}
+ */
 export function createFab({
   icon,
   label = '',
@@ -9,7 +28,7 @@ export function createFab({
   disabled = false,
   type = 'button',
   onClick,
-}) {
+} = {}) {
   const btn = document.createElement('button');
   btn.type = type;
   btn.disabled = disabled;

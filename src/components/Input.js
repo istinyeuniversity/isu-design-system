@@ -1,4 +1,20 @@
-export function createInput({ type = 'text', placeholder = '', value = '', disabled = false, error = false, required = false }) {
+import { t } from '../js/config.js';
+/**
+ * @typedef {object} InputOptions
+ * @property {string} [type='text'] Any native input type (`text`, `email`, `password`, …).
+ * @property {string} [placeholder='']
+ * @property {string} [value='']
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [error=false] Error styling (adds the `error` class).
+ * @property {boolean} [required=false]
+ */
+
+/**
+ * Styled text input.
+ * @param {InputOptions} [options]
+ * @returns {HTMLInputElement}
+ */
+export function createInput({ type = 'text', placeholder = '', value = '', disabled = false, error = false, required = false } = {}) {
   const input = document.createElement('input');
   input.type = type;
   input.placeholder = placeholder;
@@ -14,7 +30,21 @@ export function createInput({ type = 'text', placeholder = '', value = '', disab
   return input;
 }
 
-export function createTextarea({ placeholder = '', value = '', disabled = false, required = false, rows = 3 }) {
+/**
+ * @typedef {object} TextareaOptions
+ * @property {string} [placeholder='']
+ * @property {string} [value='']
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [required=false]
+ * @property {number} [rows=3]
+ */
+
+/**
+ * Styled textarea.
+ * @param {TextareaOptions} [options]
+ * @returns {HTMLTextAreaElement}
+ */
+export function createTextarea({ placeholder = '', value = '', disabled = false, required = false, rows = 3 } = {}) {
   const textarea = document.createElement('textarea');
   textarea.placeholder = placeholder;
   textarea.value = value;
@@ -27,7 +57,26 @@ export function createTextarea({ placeholder = '', value = '', disabled = false,
   return textarea;
 }
 
-export function createSelect({ options = [], value = '', disabled = false, required = false }) {
+/**
+ * @typedef {object} SelectOption
+ * @property {string} value
+ * @property {string} label
+ */
+
+/**
+ * @typedef {object} SelectOptions
+ * @property {SelectOption[]} [options=[]]
+ * @property {string} [value=''] Selected option value.
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [required=false]
+ */
+
+/**
+ * Styled native single select.
+ * @param {SelectOptions} [options]
+ * @returns {HTMLSelectElement}
+ */
+export function createSelect({ options = [], value = '', disabled = false, required = false } = {}) {
   const select = document.createElement('select');
   select.disabled = disabled;
   select.required = required;
@@ -56,9 +105,22 @@ export function createSelect({ options = [], value = '', disabled = false, requi
   return select;
 }
 
-export function createCheckbox({ label = '', checked = false, disabled = false, name = '' }) {
+/**
+ * @typedef {object} CheckboxOptions
+ * @property {string} [label='']
+ * @property {boolean} [checked=false]
+ * @property {boolean} [disabled=false]
+ * @property {string} [name='']
+ */
+
+/**
+ * Checkbox wrapped in its label.
+ * @param {CheckboxOptions} [options]
+ * @returns {HTMLLabelElement}
+ */
+export function createCheckbox({ label = '', checked = false, disabled = false, name = '' } = {}) {
   const labelEl = document.createElement('label');
-  labelEl.className = 'isu-flex items-center space-x-3 cursor-pointer';
+  labelEl.className = 'isu-flex isu-choice-label';
 
   const checkbox = document.createElement('input');
   checkbox.type = 'checkbox';
@@ -77,9 +139,23 @@ export function createCheckbox({ label = '', checked = false, disabled = false, 
   return labelEl;
 }
 
-export function createRadio({ label = '', checked = false, disabled = false, name = 'radio-group', value = '' }) {
+/**
+ * @typedef {object} RadioOptions
+ * @property {string} [label='']
+ * @property {boolean} [checked=false]
+ * @property {boolean} [disabled=false]
+ * @property {string} [name='radio-group'] Radios sharing a name form one group.
+ * @property {string} [value='']
+ */
+
+/**
+ * Radio button wrapped in its label.
+ * @param {RadioOptions} [options]
+ * @returns {HTMLLabelElement}
+ */
+export function createRadio({ label = '', checked = false, disabled = false, name = 'radio-group', value = '' } = {}) {
   const labelEl = document.createElement('label');
-  labelEl.className = 'isu-flex items-center space-x-3 cursor-pointer';
+  labelEl.className = 'isu-flex isu-choice-label';
 
   const radio = document.createElement('input');
   radio.type = 'radio';
@@ -99,7 +175,20 @@ export function createRadio({ label = '', checked = false, disabled = false, nam
   return labelEl;
 }
 
-export function createFormGroup({ label = '', help = '', error = '', children = [] }) {
+/**
+ * @typedef {object} FormGroupOptions
+ * @property {string} [label='']
+ * @property {string} [help=''] Help text under the control.
+ * @property {string} [error=''] Error message, shown under the help text.
+ * @property {Element[]} [children=[]] The form control(s).
+ */
+
+/**
+ * Label + control + help/error text wrapper.
+ * @param {FormGroupOptions} [options]
+ * @returns {HTMLDivElement}
+ */
+export function createFormGroup({ label = '', help = '', error = '', children = [] } = {}) {
   const group = document.createElement('div');
   group.className = 'isu-form-group';
 
@@ -131,6 +220,36 @@ export function createFormGroup({ label = '', help = '', error = '', children = 
   return group;
 }
 
+/**
+ * @typedef {object} NumberInputOptions
+ * @property {number} [value=0]
+ * @property {number} [min]
+ * @property {number} [max]
+ * @property {number} [step=1] Used by the +/- buttons and Arrow keys.
+ * @property {number} [precision] Decimal places to round to.
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {number | string} [width] Number = pixels, string = any CSS width.
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [required=false]
+ * @property {string} [name='']
+ * @property {string} [id]
+ * @property {string} [ariaLabel]
+ * @property {string} [placeholder='']
+ * @property {(value: number) => void} [onChange]
+ */
+
+/**
+ * @typedef {object} NumberInputInstance
+ * @property {() => number} getValue
+ * @property {(value: number) => void} setValue
+ * @property {() => void} focus
+ */
+
+/**
+ * Numeric input with increment/decrement buttons and min/max clamping.
+ * @param {NumberInputOptions} [options]
+ * @returns {HTMLDivElement & NumberInputInstance}
+ */
 export function createNumberInput({
   value = 0,
   min,
@@ -162,7 +281,7 @@ export function createNumberInput({
   const decBtn = document.createElement('button');
   decBtn.type = 'button';
   decBtn.className = 'isu-number-input-btn isu-number-input-decrement';
-  decBtn.setAttribute('aria-label', 'Azalt');
+  decBtn.setAttribute('aria-label', t('numberInput.decrement', 'Azalt'));
   decBtn.innerHTML = '<span aria-hidden="true">−</span>';
   decBtn.disabled = disabled;
   decBtn.tabIndex = -1;
@@ -184,7 +303,7 @@ export function createNumberInput({
   const incBtn = document.createElement('button');
   incBtn.type = 'button';
   incBtn.className = 'isu-number-input-btn isu-number-input-increment';
-  incBtn.setAttribute('aria-label', 'Arttır');
+  incBtn.setAttribute('aria-label', t('numberInput.increment', 'Arttır'));
   incBtn.innerHTML = '<span aria-hidden="true">+</span>';
   incBtn.disabled = disabled;
   incBtn.tabIndex = -1;
@@ -262,6 +381,34 @@ export function createNumberInput({
   return root;
 }
 
+/**
+ * @typedef {object} PinInputOptions
+ * @property {number} [length=6] Number of boxes.
+ * @property {string} [value='']
+ * @property {'numeric' | 'alphanumeric'} [type='numeric']
+ * @property {boolean} [mask=false] Hides characters like a password.
+ * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {boolean} [disabled=false]
+ * @property {boolean} [autoFocus=false]
+ * @property {string} [name=''] Each box is named `<name>-1`, `<name>-2`, …
+ * @property {string} [ariaLabel='Doğrulama kodu']
+ * @property {(value: string) => void} [onChange]
+ * @property {(value: string) => void} [onComplete] Called when every box is filled.
+ */
+
+/**
+ * @typedef {object} PinInputInstance
+ * @property {() => string} getValue
+ * @property {(value: string) => void} setValue
+ * @property {() => void} clear
+ * @property {() => void} focus Focuses the first empty box.
+ */
+
+/**
+ * One-time code / PIN entry (paste support, auto-advance).
+ * @param {PinInputOptions} [options]
+ * @returns {HTMLDivElement & PinInputInstance}
+ */
 export function createPinInput({
   length = 6,
   value = '',
@@ -271,7 +418,7 @@ export function createPinInput({
   disabled = false,
   autoFocus = false,
   name = '',
-  ariaLabel = 'Doğrulama kodu',
+  ariaLabel = t('pinInput.label', 'Doğrulama kodu'),
   onChange,
   onComplete,
 } = {}) {
@@ -297,7 +444,7 @@ export function createPinInput({
     inp.inputMode = isNumeric ? 'numeric' : 'text';
     inp.autocomplete = i === 0 ? 'one-time-code' : 'off';
     if (name) inp.name = `${name}-${i + 1}`;
-    inp.setAttribute('aria-label', `Hane ${i + 1} / ${length}`);
+    inp.setAttribute('aria-label', t('pinInput.digit', (d, n) => `Hane ${d} / ${n}`, i + 1, length));
     if (disabled) inp.disabled = true;
     inputs.push(inp);
     root.appendChild(inp);

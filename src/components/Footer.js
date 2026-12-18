@@ -1,5 +1,26 @@
 import { createLogo } from './Logo.js';
+import { t } from '../js/config.js';
 
+/**
+ * @typedef {object} FooterLink
+ * @property {string} href
+ * @property {string} text
+ */
+
+/**
+ * @typedef {object} FooterOptions
+ * @property {'blue' | 'white' | 'blue-tr' | 'white-tr'} [logoVariant='blue-tr']
+ * @property {string} [universityName='İstinye Üniversitesi']
+ * @property {{ email?: string, phone?: string }} [contact]
+ * @property {FooterLink[]} [links]
+ * @property {string} [copyright]
+ */
+
+/**
+ * University page footer with logo, contact details and links.
+ * @param {FooterOptions} [options]
+ * @returns {HTMLElement}
+ */
 export function createFooter({ 
   logoVariant = 'blue-tr',
   universityName = 'İstinye Üniversitesi',
@@ -12,8 +33,8 @@ export function createFooter({
     { href: '#', text: 'Kullanım Koşulları' },
     { href: '#', text: 'Yardım' }
   ],
-  copyright = '© 2025 İstinye Üniversitesi. Tüm hakları saklıdır.'
-}) {
+  copyright = `© ${new Date().getFullYear()} İstinye Üniversitesi. Tüm hakları saklıdır.`
+} = {}) {
   const footer = document.createElement('footer');
   footer.className = 'isu-footer';
 
@@ -45,7 +66,7 @@ export function createFooter({
   footerContact.className = 'isu-footer-contact';
 
   const contactTitle = document.createElement('h4');
-  contactTitle.textContent = 'İletişim';
+  contactTitle.textContent = t('footer.contact', 'İletişim');
   footerContact.appendChild(contactTitle);
 
   if (contact.email) {
@@ -67,7 +88,7 @@ export function createFooter({
   footerLinks.className = 'isu-footer-links';
 
   const linksTitle = document.createElement('h4');
-  linksTitle.textContent = 'Hızlı Linkler';
+  linksTitle.textContent = t('footer.links', 'Hızlı Linkler');
   footerLinks.appendChild(linksTitle);
 
   links.forEach(link => {

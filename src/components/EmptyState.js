@@ -1,5 +1,19 @@
 const DEFAULT_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
 
+/**
+ * @typedef {object} EmptyStateOptions
+ * @property {string | Element | false} [icon] SVG markup/emoji or Element; `false` hides the icon. String values are inserted as HTML: pass only trusted markup.
+ * @property {string} [title='']
+ * @property {string} [description='']
+ * @property {Element | Element[]} [actions] Buttons or links under the text.
+ * @property {'sm' | 'md'} [size='md']
+ */
+
+/**
+ * Placeholder for empty lists, search results and first-run screens.
+ * @param {EmptyStateOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createEmptyState({
   icon,
   title = '',

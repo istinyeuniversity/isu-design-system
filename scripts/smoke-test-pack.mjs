@@ -1,15 +1,10 @@
 #!/usr/bin/env node
 // Packs the library with `npm pack`, installs the tarball into a throwaway
 // project and imports every public JS entry with Node's own ESM resolver.
-// Catches packaging bugs that bundlers hide (extensionless imports, optional
-// peer dependencies leaking into an entry, files missing from the tarball).
-//
-// Peer dependencies are symlinked from this repo's node_modules, so the check
-// runs offline. `@jsonforms/*` is left out for the first pass on purpose:
-// `isu-design-system/react` must load without it.
+// Check the package without installing dependencies in the consumer.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,13 +13,6 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workDir = mkdtempSync(join(tmpdir(), 'isu-pack-'));
 const consumerDir = join(workDir, 'consumer');
 const consumerModules = join(consumerDir, 'node_modules');
-
-function linkFromRepo(name) {
-  const target = join(repoRoot, 'node_modules', name);
-  const link = join(consumerModules, name);
-  mkdirSync(dirname(link), { recursive: true });
-  symlinkSync(target, link, 'dir');
-}
 
 function importEntry(specifier, check) {
   const script = `const m = await import(${JSON.stringify(specifier)});\n${check}`;
@@ -37,6 +25,95 @@ function importEntry(specifier, check) {
   } catch (error) {
     console.error(`  FAIL ${specifier}\n${error.stderr?.toString() || error.message}`);
     process.exitCode = 1;
+  }
+}
+
+// Compiles a consumer TypeScript file against the unpacked package, so the
+// published `types` conditions and the JSDoc-generated declarations are
+// checked the way an app sees them. `@ts-expect-error` lines must fail.
+function checkTypes() {
+  const typesDir = join(consumerDir, 'types-check');
+  mkdirSync(typesDir, { recursive: true });
+  writeFileSync(join(typesDir, 'consumer.ts'), `
+import ISU, { createPopover, toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+import { createModal } from 'isu-design-system/src/components/Modal.js';
+import { initTheme, getTheme as getThemeOnly } from 'isu-design-system/src/js/theme.js';
+
+const popover = createPopover({ trigger: 'Help', content: document.createElement('form'), placement: 'top-end' });
+popover.toggle();
+if (popover.isOpen()) popover.close();
+// @ts-expect-error only anchored placements are allowed
+ISU.createPopover({ placement: 'middle' });
+configure({ toast: { maxVisible: 2, position: 'top-left' } });
+const dismiss: () => void = toast.success('Saved', { duration: 0 });
+dismiss();
+ISU.toast.clear();
+// @ts-expect-error unsupported position
+configure({ toast: { position: 'middle' } });
+// @ts-expect-error messages must be strings
+toast.info(42);
+const range = createDateRangePicker({ startName: 'from', endName: 'to' });
+range.setValue({ start: '2026-12-01', end: '2026-12-15' });
+range.getValue()?.end.getDate();
+// @ts-expect-error a partial range cannot be committed
+range.setValue({ start: new Date() });
+const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primary' });
+const table = createDataTable<{ id: number; name: string }>({
+  columns: [{ key: 'name', label: 'Name', sortable: true }],
+  rows: [{ id: 1, name: 'Ada' }],
+  onSelectionChange: (rows) => rows.map((r) => r.name.toUpperCase()),
+});
+table.setPage(2);
+const page: number = createPagination({ total: 5 }).getPage();
+configure({ locale: 'en', labels: { 'common.close': 'Close' } });
+const modal: HTMLDivElement = createModal({ title: 'Hi' });
+ISU.createAlert({ variant: 'success' });
+ISU.init(document);
+setTheme('system');
+const applied: 'light' | 'dark' = toggleTheme();
+initTheme();
+const current: 'light' | 'dark' = getThemeOnly();
+const stop: () => void = onThemeChange(({ theme, preference }) => [theme.toUpperCase(), preference]);
+
+// @ts-expect-error unknown variant
+createButton({ variant: 'nope' });
+// @ts-expect-error unknown locale
+configure({ locale: 'de' });
+// @ts-expect-error factories take one options object
+createButton('Save');
+// @ts-expect-error unknown theme
+setTheme('blue');
+void [button, page, modal, applied, stop];
+`);
+  // Every public factory must have documented (JSDoc) parameter types.
+  const componentTypes = join(consumerModules, 'isu-design-system/dist/types/components');
+  const untyped = readdirSync(componentTypes)
+    .flatMap((file) => readFileSync(join(componentTypes, file), 'utf8').split('\n')
+      .filter((line) => /^export (declare )?function /.test(line) && /\bany\b/.test(line))
+      .map((line) => `${file}: ${line.trim()}`));
+  if (untyped.length) {
+    console.error(`  FAIL factories with untyped parameters (add JSDoc):\n    ${untyped.join('\n    ')}`);
+    process.exitCode = 1;
+  }
+
+  for (const [label, module, moduleResolution] of [['NodeNext', 'NodeNext', 'NodeNext'], ['bundler', 'ESNext', 'Bundler']]) {
+    writeFileSync(join(typesDir, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: {
+        target: 'ES2020', module, moduleResolution, lib: ['ES2020', 'DOM'],
+        strict: true, noEmit: true, skipLibCheck: false, types: [],
+      },
+      files: ['consumer.ts'],
+    }));
+    try {
+      execFileSync(process.execPath, [join(repoRoot, 'node_modules/typescript/bin/tsc'), '-p', typesDir], {
+        cwd: consumerDir,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      console.log(`  ok   isu-design-system types (${label})`);
+    } catch (error) {
+      console.error(`  FAIL isu-design-system types (${label})\n${error.stdout?.toString() || ''}${error.stderr?.toString() || error.message}`);
+      process.exitCode = 1;
+    }
   }
 }
 
@@ -54,42 +131,67 @@ try {
     process.exitCode = 1;
   }
 
-  if (!files.some((f) => f.path === 'dist/maintenance.html')) {
-    console.error('FAIL dist/maintenance.html is missing from the tarball');
+  if (!files.some((f) => f.path === 'dist/isu-theme.js')) {
+    console.error('FAIL dist/isu-theme.js is missing from the tarball');
     process.exitCode = 1;
+  }
+
+  const sharedPages = ['503.html', 'maintenance.html', '404.html', '403.html', '500.html'].map((file) => `dist/${file}`);
+  for (const page of sharedPages) {
+    if (!files.some((f) => f.path === page)) {
+      console.error(`FAIL ${page} is missing from the tarball`);
+      process.exitCode = 1;
+    }
   }
 
   const pkgDir = join(consumerModules, 'isu-design-system');
   mkdirSync(pkgDir, { recursive: true });
   execFileSync('tar', ['-xzf', join(workDir, filename), '-C', pkgDir, '--strip-components=1']);
+
+  // Every isu-* class defined in the CSS source must ship. Tailwind drops an
+  // @utility that no scanned file names literally (e.g. `isu-heading-${level}`).
+  const shippedCss = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');
+  const missingClasses = ['src/css/isu.css', 'src/css/custom-utilities.css']
+    .flatMap((file) => [...readFileSync(join(repoRoot, file), 'utf8').matchAll(/@utility\s+(isu-[\w-]+)/g)].map((m) => m[1]))
+    .filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(shippedCss));
+  if (missingClasses.length) {
+    console.error(`FAIL isu-* classes defined in src/css but missing from dist/isu.css:\n  ${missingClasses.join('\n  ')}`);
+    process.exitCode = 1;
+  } else {
+    console.log('  ok   every isu-* utility ships in dist/isu.css');
+  }
   writeFileSync(join(consumerDir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
 
-  const maintenancePath = join(pkgDir, 'dist/maintenance.html');
-  if (existsSync(maintenancePath)) {
-    // Shown while the app is down: it must not load anything from the network.
-    const external = readFileSync(maintenancePath, 'utf8').match(/(?:src|href)=["']?https?:|url\(["']?https?:|@import/g);
-    if (external) {
-      console.error(`FAIL dist/maintenance.html references external resources: ${external.join(', ')}`);
-      process.exitCode = 1;
-    } else {
-      console.log('  ok   dist/maintenance.html (self-contained)');
+  const css = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');
+  const layoutClasses = [
+    'isu-form-grid', 'isu-form-grid-2', 'isu-form-grid-3', 'isu-form-grid-4',
+    ...['xs', 'sm', 'md', 'lg', 'xl', 'full'].map(size => 'isu-width-' + size),
+  ];
+  for (const name of layoutClasses) {
+    if (!new RegExp('\\.' + name + '(?=[,{])').test(css)) {
+      throw new Error('Missing layout class in packaged CSS: ' + name);
     }
   }
 
-  ['react', 'react-dom'].forEach(linkFromRepo);
+  for (const page of sharedPages) {
+    const pagePath = join(pkgDir, page);
+    if (!existsSync(pagePath)) continue;
+    // Shown while the app is down or failing: it must not load anything from the network.
+    const external = readFileSync(pagePath, 'utf8').match(/(?:src|href)=["']?https?:|url\(["']?https?:|@import/g);
+    if (external) {
+      console.error(`FAIL ${page} references external resources: ${external.join(', ')}`);
+      process.exitCode = 1;
+    } else {
+      console.log(`  ok   ${page} (self-contained)`);
+    }
+  }
 
-  console.log('Without @jsonforms/* installed:');
+  console.log('Type declarations of the vanilla entry:');
+  checkTypes();
+
   importEntry('isu-design-system', "for (const k of ['createModal', 'createButton', 'createTable']) if (typeof m[k] !== 'function' || m[k] !== m.default?.[k]) throw new Error(k + ' missing');");
-  importEntry(
-    'isu-design-system/react',
-    "if (typeof m.Alert !== 'function') throw new Error('Alert missing');\n" +
-      "if ('isuRenderers' in m) throw new Error('react entry must not re-export JSON Forms');",
-  );
-
-  ['@jsonforms/core', '@jsonforms/react'].forEach(linkFromRepo);
-
-  console.log('With @jsonforms/* installed:');
-  importEntry('isu-design-system/jsonforms', "if (!Array.isArray(m.isuRenderers)) throw new Error('isuRenderers missing');");
+  importEntry('isu-design-system/src/js/theme.js', "for (const k of ['initTheme', 'getTheme', 'setTheme', 'toggleTheme', 'onThemeChange', 'getThemeScript']) if (typeof m[k] !== 'function') throw new Error(k + ' missing');");
+  importEntry('isu-design-system/tailwind-preset.js', "if (!m.default?.theme?.extend?.colors?.primary) throw new Error('Missing preset colors');");
 } finally {
   rmSync(workDir, { recursive: true, force: true });
 }

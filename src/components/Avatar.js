@@ -1,3 +1,4 @@
+import { t } from '../js/config.js';
 const DEFAULT_USER_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
 
 function getInitials(name) {
@@ -6,6 +7,26 @@ function getInitials(name) {
   return parts.map((p) => p.charAt(0)).join('').toUpperCase();
 }
 
+/**
+ * @typedef {object} AvatarOptions
+ * @property {string} [src=''] Image URL; falls back to initials/icon when empty or broken.
+ * @property {string} [alt='']
+ * @property {string} [name=''] Full name; used for initials and the accessible label.
+ * @property {string} [initials] Overrides initials derived from `name`.
+ * @property {string | Element} [icon] Fallback icon (SVG markup or Element). String values are inserted as HTML: pass only trusted markup.
+ * @property {'xs' | 'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {'circle' | 'rounded' | 'square'} [shape='circle']
+ * @property {'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info'} [variant='default']
+ * @property {'online' | 'offline' | 'busy' | 'away'} [status] Presence dot.
+ * @property {string} [statusLabel] Accessible text for the status dot.
+ * @property {string} [ariaLabel]
+ */
+
+/**
+ * User avatar: image, initials or icon, with optional presence status.
+ * @param {AvatarOptions} [options]
+ * @returns {HTMLSpanElement}
+ */
 export function createAvatar({
   src = '',
   alt = '',
@@ -105,11 +126,24 @@ export function createAvatar({
   return el;
 }
 
+/**
+ * @typedef {object} AvatarGroupOptions
+ * @property {Array<AvatarOptions | Element>} [avatars=[]] Avatar options (rendered with the group `size`) or ready Elements.
+ * @property {number} [max=0] Show at most this many avatars plus a "+N" counter; 0 shows all.
+ * @property {'xs' | 'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {string} [ariaLabel='Avatar group']
+ */
+
+/**
+ * Overlapping stack of avatars.
+ * @param {AvatarGroupOptions} [options]
+ * @returns {HTMLDivElement}
+ */
 export function createAvatarGroup({
   avatars = [],
   max = 0,
   size = 'md',
-  ariaLabel = 'Avatar group',
+  ariaLabel = t('avatarGroup.label', 'Avatar group'),
 } = {}) {
   const group = document.createElement('div');
   group.className = 'isu-avatar-group';
@@ -130,7 +164,7 @@ export function createAvatarGroup({
     const more = createAvatar({
       initials: `+${hidden}`,
       size,
-      ariaLabel: `${hidden} more`,
+      ariaLabel: t('avatarGroup.more', (n) => `${n} more`, hidden),
     });
     more.classList.add('isu-avatar-group-more');
     group.appendChild(more);
