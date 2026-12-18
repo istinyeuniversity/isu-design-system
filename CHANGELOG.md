@@ -2,17 +2,6 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased
-
-### Features
-
-* **agents:** `npx isu-design-system agents` installs the agent guide into a project as a skill (`.agents/skills/isu-design-system/`, plus a Claude Code stub in `.claude/skills/`) and points `AGENTS.md` / `CLAUDE.md` at it; works for apps that copy `isu.css` / `isu.js` too. `--check` exits 1 when the copy is stale
-* **agents:** the guide explains why the library works the way it does (classes first, `data-isu-*`, no React, CSS variables, `isu-` prefix, built-in accessibility)
-
-### Documentation
-
-* `maintenance.html` is removed in a later major release, not in 3.0
-
 ## [3.0.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v3.0.0) (2026-12-18)
 
 The only breaking change is the removal of the React and JSON Forms integrations. Markup, `isu-*` class names, vanilla factory options and default texts from 2.x keep working. (2.9.0 was prepared but never published; its changes are part of this release.)
@@ -23,6 +12,7 @@ The only breaking change is the removal of the React and JSON Forms integrations
 
 ### Features
 
+* **agents:** `npx isu-design-system agents` installs the agent guide into a project as a skill (`.agents/skills/isu-design-system/`, plus a Claude Code stub in `.claude/skills/`) and points `AGENTS.md` / `CLAUDE.md` at it; works for apps that copy `isu.css` / `isu.js` too. `--check` exits 1 when the copy is stale. The guide also explains why the library works the way it does
 * **theme:** one theme API for every stack: `initTheme`, `setTheme`, `getTheme`, `getThemePreference`, `toggleTheme`, `onThemeChange` and `getThemeScript` from the main entry, as the standalone subpath `isu-design-system/src/js/theme.js`, and as the tiny `dist/isu-theme.js` boot script; `data-isu-theme-toggle` / `data-isu-theme-set` buttons work without extra code. Light and dark colors are generated from `tokens/theme-*.json`
 * **combobox:** searchable `createCombobox` and `data-isu-combobox`; responsive form layouts with shared width tokens
 * **date range picker:** `createDateRangePicker` and `data-isu-date-range-picker`, sharing the calendar logic with the date picker
@@ -43,7 +33,7 @@ The only breaking change is the removal of the React and JSON Forms integrations
 * `init` is also a named export (same as `initAuto` / `ISU.init`)
 * **forms:** `aria-invalid="true"` shows the error style on `isu-input`, `isu-select`, `isu-textarea` (the `error` class still works)
 * **alert:** `isu-alert-body` is the row wrapper of the alert (the old `isu-alert-icon` wrapper keeps working)
-* **docs:** a guide for AI coding agents ships in the package (`docs/agents/`): layer choice, component catalog, theming, maintenance page. Point a project's `AGENTS.md` / `CLAUDE.md` at `node_modules/isu-design-system/docs/agents/index.md`. `npm test` fails when an export is missing from the catalog
+* **docs:** a guide for AI coding agents ships in the package (`docs/agents/`): layer choice, component catalog, theming, maintenance page. Install it into a project with `npx isu-design-system agents` (see above). `npm test` fails when an export is missing from the catalog
 
 ### Bug Fixes
 
