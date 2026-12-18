@@ -186,6 +186,20 @@ try {
     }
   }
 
+  // `npx isu-design-system agents` in a project without the package installed.
+  const agentsProject = join(workDir, 'agents-project');
+  mkdirSync(agentsProject);
+  try {
+    const bin = join(pkgDir, 'bin/isu-design-system.mjs');
+    execFileSync(process.execPath, [bin, 'agents'], { cwd: agentsProject, stdio: 'pipe' });
+    execFileSync(process.execPath, [bin, 'agents', '--check'], { cwd: agentsProject, stdio: 'pipe' });
+    if (!existsSync(join(agentsProject, '.agents/skills/isu-design-system/classes.md'))) throw new Error('guide pages were not copied');
+    console.log('  ok   npx isu-design-system agents');
+  } catch (error) {
+    console.error(`  FAIL npx isu-design-system agents\n${error.stderr?.toString() || error.message}`);
+    process.exitCode = 1;
+  }
+
   console.log('Type declarations of the vanilla entry:');
   checkTypes();
 

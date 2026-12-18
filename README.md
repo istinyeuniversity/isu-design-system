@@ -616,21 +616,37 @@ Self-contained pages for apps built on this design system, in `dist/`:
 - **Language** follows the user's system language: Turkish for `tr*`, English otherwise (Turkish without JavaScript).
 - **Theme** follows the saved ISU preference, falling back to the OS. Animations stop under `prefers-reduced-motion`.
 
-Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in 3.0). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
+Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in a later major release). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
 
 ## 🤖 Using with AI coding agents
 
-The package ships a short guide for coding agents (Claude Code, Codex,
-Cursor, Copilot, Gemini) in `docs/agents/`: which layer to use, the
-component catalog, theming rules and the maintenance page. It is versioned
-with the package, so it always matches the installed code.
+The package ships a guide for coding agents (Claude Code, Codex, Cursor,
+Copilot, Gemini) in `docs/agents/`: what to use (component catalog,
+classes, `data-isu-*` attributes, factories), how (copyable markup, theming,
+shared pages) and why (the design decisions behind it). It is versioned with
+the package, so it always matches the code.
 
-Add one line to the consuming project's `AGENTS.md` (or `CLAUDE.md`,
-`.cursor/rules`, …):
+Install it into a consuming project with one command in the project root,
+also when the app copies `isu.css` / `isu.js` instead of installing the
+package:
 
-```md
-UI uses isu-design-system: before UI work, read node_modules/isu-design-system/docs/agents/index.md.
+```bash
+npx isu-design-system@3 agents
 ```
+
+This writes:
+
+- `.agents/skills/isu-design-system/` — the guide as a skill (`SKILL.md` and
+  its pages), stamped with the package version
+- `.claude/skills/isu-design-system/SKILL.md` — a stub so Claude Code finds
+  the skill
+- one line in `AGENTS.md` (and in `CLAUDE.md` when it does not import
+  `@AGENTS.md`) telling every agent to read the guide before UI work. An
+  older `node_modules/…/docs/agents/index.md` line is replaced.
+
+Commit these files. After upgrading the library, run the command again.
+`npx isu-design-system agents --check` exits 1 when the copy no longer
+matches the package (useful in CI).
 
 `npm test` fails when an export is missing from the guide's catalog.
 

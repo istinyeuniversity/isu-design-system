@@ -5,15 +5,39 @@ description: Use when building or changing UI in an app that depends on isu-desi
 
 # isu-design-system — guide for coding agents
 
-This guide ships inside the npm package, so it always matches the installed
-version. Read it from `node_modules/isu-design-system/docs/agents/`.
+This guide ships inside the npm package. To install it into a project, run
+in the project root (also for apps that copy `isu.css` / `isu.js` instead of
+installing the package):
 
-To make every agent in a project read it, add one line to the project's
-`AGENTS.md` (or `CLAUDE.md`, `.cursor/rules`, `GEMINI.md`, …):
-
-```md
-UI uses isu-design-system: before UI work, read node_modules/isu-design-system/docs/agents/index.md.
+```bash
+npx isu-design-system@<version> agents   # the version the app uses, e.g. @3
 ```
+
+It copies the guide to `.agents/skills/isu-design-system/` (stamped with the
+version), adds a Claude Code skill in `.claude/skills/`, and adds one line
+pointing to it to `AGENTS.md` (and to `CLAUDE.md` when Claude Code would not
+read `AGENTS.md`). Commit these files. Run it again after upgrading;
+`npx isu-design-system agents --check` fails when the copy is stale.
+
+## Why it works this way
+
+- **Classes first** because they work in every stack the university uses —
+  Django, FastAPI/Jinja, Razor, HTMX, Vue, React `className` — with no
+  build step and no framework runtime.
+- **`data-isu-*` for behavior** because it upgrades the app's own markup:
+  links, forms and `hx-*` attributes keep working, and server-rendered pages
+  need no JavaScript of their own. There is one implementation of each
+  behavior, shared by the attribute and the JS factory.
+- **No React components** (removed in 3.0): one vanilla implementation is
+  maintained instead of two that drift apart; React apps use the classes and
+  `data-isu-*` attributes like everyone else.
+- **CSS variables instead of colors** because light and dark themes switch
+  by changing the variables (`data-theme="dark"`); a hard-coded color stays
+  wrong in the other theme.
+- **`isu-` prefix on every class** so the library never collides with the
+  app's own CSS or another framework.
+- **Accessibility built in** (WCAG 2 AA: ARIA, keyboard, focus) so every app
+  gets it without re-implementing it; changing the markup can break it.
 
 ## How to use it (in this order)
 
