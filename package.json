@@ -36,6 +36,10 @@
     "./dist/500.html": "./dist/500.html",
     "./tailwind-preset.js": "./tailwind-preset.js",
     "./src/css/isu.css": "./src/css/isu.css",
+    "./src/js/theme.js": {
+      "types": "./dist/types/js/theme.d.ts",
+      "default": "./src/js/theme.js"
+    },
     "./src/components/*.js": {
       "types": "./dist/types/components/*.d.ts",
       "default": "./src/components/*.js"

@@ -37,6 +37,7 @@ function checkTypes() {
   writeFileSync(join(typesDir, 'consumer.ts'), `
 import ISU, { createPopover, toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
+import { initTheme, getTheme as getThemeOnly } from 'isu-design-system/src/js/theme.js';
 
 const popover = createPopover({ trigger: 'Help', content: document.createElement('form'), placement: 'top-end' });
 popover.toggle();
@@ -70,6 +71,8 @@ ISU.createAlert({ variant: 'success' });
 ISU.init(document);
 setTheme('system');
 const applied: 'light' | 'dark' = toggleTheme();
+initTheme();
+const current: 'light' | 'dark' = getThemeOnly();
 const stop: () => void = onThemeChange(({ theme, preference }) => [theme.toUpperCase(), preference]);
 
 // @ts-expect-error unknown variant
@@ -187,6 +190,7 @@ try {
   checkTypes();
 
   importEntry('isu-design-system', "for (const k of ['createModal', 'createButton', 'createTable']) if (typeof m[k] !== 'function' || m[k] !== m.default?.[k]) throw new Error(k + ' missing');");
+  importEntry('isu-design-system/src/js/theme.js', "for (const k of ['initTheme', 'getTheme', 'setTheme', 'toggleTheme', 'onThemeChange', 'getThemeScript']) if (typeof m[k] !== 'function') throw new Error(k + ' missing');");
   importEntry('isu-design-system/tailwind-preset.js', "if (!m.default?.theme?.extend?.colors?.primary) throw new Error('Missing preset colors');");
 } finally {
   rmSync(workDir, { recursive: true, force: true });

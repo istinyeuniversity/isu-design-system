@@ -38,6 +38,16 @@ const stop = onThemeChange(({ theme, preference }) => chart.redraw(theme));
 `onThemeChange` is the same as listening for `isu:themechange` on
 `document`; it also fires for OS and other-tab changes.
 
+Apps that only need the theme API (e.g. a React app that uses the CSS and
+nothing else from isu.js) can import it alone, without the component bundle.
+Call `initTheme()` once; the full bundle does that itself:
+
+```ts
+import { initTheme, getTheme, toggleTheme, onThemeChange } from 'isu-design-system/src/js/theme.js';
+
+initTheme(); // follow OS and other-tab changes
+```
+
 **Default** (no saved choice) is what the server renders: `<html
 data-theme="light">` or no attribute = light, `"dark"` = dark,
 `"system"` = follow the OS. Apps that never call the theme API behave as
