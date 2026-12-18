@@ -7,7 +7,7 @@ import { attachTooltip, removeTooltip, createTooltipWrapper } from '../component
 import { createSwitch } from '../components/Switch.js';
 import { createButton, createButtonGroup, createToggleGroup } from '../components/Button.js';
 import { createImageSlider } from '../components/ImageSlider.js';
-import { createDatePicker } from '../components/DatePicker.js';
+import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
 import { createTree } from '../components/Tree.js';
 import { createDescriptionList } from '../components/DescriptionList.js';
 import { createInlineEdit } from '../components/InlineEdit.js';
@@ -62,6 +62,7 @@ const ISU = {
   createToggleGroup,
   createImageSlider,
   createDatePicker,
+  createDateRangePicker,
   createTree,
   createDescriptionList,
   createInlineEdit,
@@ -175,6 +176,7 @@ export {
   createToggleGroup,
   createImageSlider,
   createDatePicker,
+  createDateRangePicker,
   createTree,
   createDescriptionList,
   createInlineEdit,

@@ -6,7 +6,8 @@ import { createTabs } from '../components/Tabs.js';
 import { attachTooltip } from '../components/Tooltip.js';
 import { createSwitch } from '../components/Switch.js';
 import { createMultiSelect } from '../components/MultiSelect.js';
-import { createDatePicker } from '../components/DatePicker.js';
+import { parseIsoDate, toIsoDate } from './dates.js';
+import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
 import { createCopyLink } from '../components/CopyLink.js';
 import { wireMenu } from './behaviors/menu.js';
 import { enhanceSidebarInteractions } from './behaviors/sidebar.js';
@@ -294,22 +295,30 @@ function initSidebars(root) {
   });
 }
 
-function parseIsoDate(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-  return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
-}
-
-function toIsoDate(date) {
-  if (!date) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
 // <input data-isu-date-picker name="birth_date" value="2026-12-01" min="2026-01-01">
 // becomes the ISU calendar. The original input stays in the form as a hidden
 // field and submits the date as YYYY-MM-DD (like a native date input), and
 // fires `change` when the date changes.
 function initDatePickers(root) {
+  root.querySelectorAll('[data-isu-date-range-picker]').forEach(host => {
+    if (isInit(host)) return;
+    const [start, end] = host.querySelectorAll('input[type="date"]');
+    if (!start || !end) return;
+    const picker = createDateRangePicker({
+      inputs: [start, end],
+      value: start.value && end.value ? { start: start.value, end: end.value } : null,
+      min: start.min || undefined,
+      max: end.max || undefined,
+      required: start.required || end.required,
+      disabled: start.disabled || end.disabled,
+      ariaLabel: host.getAttribute('aria-label') || undefined,
+      locale: host.dataset.locale,
+      showPresets: boolAttr(host, 'data-show-presets', true),
+    });
+    host.append(picker);
+    markInit(host);
+  });
+
   root.querySelectorAll('input[data-isu-date-picker]').forEach((input) => {
     if (isInit(input)) return;
     markInit(input);

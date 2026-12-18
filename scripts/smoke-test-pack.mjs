@@ -35,9 +35,14 @@ function checkTypes() {
   const typesDir = join(consumerDir, 'types-check');
   mkdirSync(typesDir, { recursive: true });
   writeFileSync(join(typesDir, 'consumer.ts'), `
-import ISU, { createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+import ISU, { createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
 
+const range = createDateRangePicker({ startName: 'from', endName: 'to' });
+range.setValue({ start: '2026-12-01', end: '2026-12-15' });
+range.getValue()?.end.getDate();
+// @ts-expect-error a partial range cannot be committed
+range.setValue({ start: new Date() });
 const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primary' });
 const table = createDataTable<{ id: number; name: string }>({
   columns: [{ key: 'name', label: 'Name', sortable: true }],

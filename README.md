@@ -405,7 +405,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -666,6 +666,7 @@ typography factories (`createHeading`, `createParagraph`, `createLink`,
 - `.isu-quote`, `.isu-quote-author` - Blockquote components
 
 ### Form Components
+- `createDateRangePicker` / `data-isu-date-range-picker` - [Inclusive date range](docs/agents/classes.md#date-range-picker) with two ISO form values and optional shortcuts
 - `.isu-date-picker` - Date picker input with popover calendar (combobox pattern, TR locale by default)
   - `.isu-date-picker-input-wrap`, `.isu-date-picker-input`, `.isu-date-picker-trigger` - Input field parts
   - `.isu-date-picker-popover` - Calendar dialog
@@ -1042,7 +1043,7 @@ Visit `http://localhost:6006` to view:
 
 Set `parameters: { previewWidth: 'field' }` on a story or its default export.
 The decorator in `.storybook/preview.js` uses the same width classes as apps.
-It maps `date`, `field`, `search`, `textarea` and `table` to sizes sm, md, lg, xl and full.
+It maps `date`, `field`, `search` / `dateRange`, `textarea` and `table` to sizes sm, md, lg, xl and full.
 Tables scroll horizontally within the preview. Omit the parameter for full-page layouts.
 Edit `tokens/layout.json` and run `npm run build` to update widths in both places.
 
@@ -1052,7 +1053,7 @@ Edit `tokens/layout.json` and run `npm run build` to update widths in both place
 |---|---|
 | Foundations | Typography, Logo, Keyboard Shortcuts |
 | Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter |
-| Forms | Input, Select, Combobox, Multi Select, Date Picker, File Upload |
+| Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload |
 | Actions | Button, Icon Button, FAB, Copy Link |
 | Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
 | Data Display | Card, Badge, Table, Tree, Timeline, Stat |

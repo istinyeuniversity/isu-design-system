@@ -43,6 +43,7 @@ types, with defaults and descriptions:
 | `createSwitch` | Switch | `<label>` | On/off switch (`role="switch"`) |
 | `createSlider` | Slider | `<div>` · getValue, setValue | Range slider |
 | `createRating` | Rating | `<div>` · getValue, setValue | Star rating input / display |
+| `createDateRangePicker` | DatePicker | `<div>` | [Date range picker](#date-range-picker) |
 | `createDatePicker` | DatePicker | `<div>` · getValue, setValue, open, close, destroy | Calendar date picker, ISO `YYYY-MM-DD` values |
 | `createCombobox` | Combobox | `<div>` with `.input` and `.select` | [Searchable single choice](#combobox) |
 | `createSearchbar` | Searchbar | `<form>` | Search field with debounce, clear and submit |
@@ -183,3 +184,25 @@ Use unique non-empty string values. For a preselected remote item, include
 it in `options` and set `value`. Remote queries are debounced by 250 ms
 (override with `debounce`). Superseded requests are aborted. The search
 text is never submitted. Read `.select.value` or pass `onChange(value)`.
+
+## Date range picker
+
+```js
+const picker = ISU.createDateRangePicker({
+  startName: 'starts_on', endName: 'ends_on', locale: 'tr',
+  value: { start: '2026-12-01', end: '2026-12-15' },
+  onChange: range => console.log(range?.start, range?.end),
+});
+form.append(picker);
+```
+
+Select two dates in either order. Escape discards the unfinished selection.
+Both endpoints are inclusive. Typed and programmatic ranges must be ordered.
+Use an en dash between dates when typing. The form submits local ISO dates.
+`getValue()` returns two local Dates or null. `setValue(null)` clears the range.
+`setValue({ start, end })` returns false for invalid dates, reversed ranges or
+ranges crossing a blocked day. The same limits apply to shortcuts. Last 7
+and 30 days include today. This month means the entire calendar month.
+Use `showPresets: false` to hide those shortcuts. DatePicker options for
+format, min, max, disableDates, showToday, showClear and required apply.
+Call `destroy()` before unmounting.

@@ -8117,6 +8117,35 @@
   }
 }
 
+@utility isu-date-range-picker {
+  width: 100%;
+  & .isu-date-picker-popover {
+    width: min(100%, var(--isu-width-sm));
+    min-width: min(17rem, 100%);
+  }
+  & .isu-date-picker-day {
+    width: 100%;
+  }
+  & .isu-date-picker-footer {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  & .isu-date-picker-footer button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@utility isu-date-range-status {
+  @apply mt-2 text-center text-sm;
+  color: var(--text-secondary);
+}
+
+@utility isu-date-picker-day-between {
+  background-color: var(--info-bg);
+  color: var(--text-primary);
+}
+
 @utility isu-date-picker-day-disabled {
   opacity: 0.35;
   cursor: not-allowed;

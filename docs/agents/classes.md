@@ -211,6 +211,20 @@ isu.js replaces it with the ISU calendar (Turkish months, `GG.AA.YYYY`
 display). The form still submits `dogum_tarihi=2001-05-14` (YYYY-MM-DD, like a
 native date input) and the input fires `change`. `data-locale="en"` for English.
 
+### Date range picker
+
+```html
+<div class="isu-width-lg" data-isu-date-range-picker aria-label="Başvuru tarihleri">
+  <input type="date" name="starts_on" aria-label="Başlangıç" min="2026-01-01" required>
+  <input type="date" name="ends_on" aria-label="Bitiş" max="2026-12-31" required>
+</div>
+```
+
+The two native inputs remain usable without JS. The picker uses the first
+input's min and the second input's max. Set both values to prefill the range.
+Use `data-locale="en"` for English or `data-show-presets="false"` to hide
+the last 7 days, last 30 days and current month shortcuts.
+
 ### Searchable single select — behavior: `data-isu-combobox`
 ```html
 <label for="department">Bölüm</label>
@@ -560,6 +574,7 @@ Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
 | `data-isu-tabs` | container | Tabs from `data-isu-tab` children |
 | `data-isu-accordion` | container | Accordion from `data-isu-accordion-item` children |
 | `data-isu-tooltip="text"` | any element | Tooltip |
+| `data-isu-date-range-picker` | Wrapper around two date inputs | Inclusive start and end as YYYY-MM-DD |
 | `data-isu-date-picker` | `<input>` | ISU calendar, submits YYYY-MM-DD |
 | `data-isu-combobox` | Single `<select>` | Filter options and select one value |
 | `data-isu-multi-select`, `data-isu-filter-select` | `<select multiple>` | Checkbox multi-select |

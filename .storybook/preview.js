@@ -23,6 +23,7 @@ const withTheme = (storyFn, context) => {
 // Unset stories (pages, layouts, etc.) keep their normal layout.
 const previewWidths = {
   date: 'isu-width-sm',
+  dateRange: 'isu-width-lg',
   field: 'isu-width-md',
   search: 'isu-width-lg',
   textarea: 'isu-width-xl',
