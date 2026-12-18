@@ -13,6 +13,14 @@
   --color-neutral-dark: #1a1a1a;
 }
 :root {
+  --isu-width-xs: 15rem;
+  --isu-width-sm: 20rem;
+  --isu-width-md: 24rem;
+  --isu-width-lg: 30rem;
+  --isu-width-xl: 32rem;
+  --isu-width-full: 100%;
+}
+:root {
   --font-heading: 'Space Grotesk', sans-serif;
   --font-body: 'Poppins', sans-serif;
   --isu-primary: #007fff;
@@ -82,4 +90,12 @@
   --info-bg: rgba(59, 130, 246, 0.1);
   --info-border: rgba(59, 130, 246, 0.3);
 }
+}
+@layer utilities {
+  .isu-width-xs { width: 100%; max-width: var(--isu-width-xs); }
+  .isu-width-sm { width: 100%; max-width: var(--isu-width-sm); }
+  .isu-width-md { width: 100%; max-width: var(--isu-width-md); }
+  .isu-width-lg { width: 100%; max-width: var(--isu-width-lg); }
+  .isu-width-xl { width: 100%; max-width: var(--isu-width-xl); }
+  .isu-width-full { width: 100%; max-width: var(--isu-width-full); }
 }

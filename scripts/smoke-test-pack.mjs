@@ -128,6 +128,17 @@ try {
   execFileSync('tar', ['-xzf', join(workDir, filename), '-C', pkgDir, '--strip-components=1']);
   writeFileSync(join(consumerDir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
 
+  const css = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');
+  const layoutClasses = [
+    'isu-form-grid', 'isu-form-grid-2', 'isu-form-grid-3', 'isu-form-grid-4',
+    ...['xs', 'sm', 'md', 'lg', 'xl', 'full'].map(size => 'isu-width-' + size),
+  ];
+  for (const name of layoutClasses) {
+    if (!new RegExp('\\.' + name + '(?=[,{])').test(css)) {
+      throw new Error('Missing layout class in packaged CSS: ' + name);
+    }
+  }
+
   for (const page of sharedPages) {
     const pagePath = join(pkgDir, page);
     if (!existsSync(pagePath)) continue;

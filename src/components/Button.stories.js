@@ -1,7 +1,8 @@
 import { createButton, createButtonGroup, createToggleGroup } from './Button.js';
 
 export default {
-  title: 'Components/Button',
+  title: 'Actions/Button',
+  id: 'components-button',
   argTypes: {
     label: { control: 'text' },
     variant: {

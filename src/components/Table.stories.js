@@ -1,7 +1,9 @@
 import { createTable, createDataTable } from './Table.js';
 
 export default {
-  title: 'Components/Table',
+  title: 'Data Display/Table',
+  id: 'components-table',
+  parameters: { previewWidth: 'table' },
   argTypes: {
     headers: { control: 'object' },
     rows: { control: 'object' },

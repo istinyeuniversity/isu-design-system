@@ -1,7 +1,8 @@
 import { createRequirementCheck } from './RequirementCheck.js';
 
 export default {
-  title: 'Components/RequirementCheck',
+  title: 'Data Display/Requirement Check',
+  id: 'components-requirementcheck',
   argTypes: {
     met: { control: 'boolean' },
     text: { control: 'text' },

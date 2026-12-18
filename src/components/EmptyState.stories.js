@@ -2,7 +2,8 @@ import { createEmptyState } from './EmptyState.js';
 import { createButton } from './Button.js';
 
 export default {
-  title: 'Components/EmptyState',
+  title: 'Feedback/Empty State',
+  id: 'components-emptystate',
   argTypes: {
     title: { control: 'text' },
     description: { control: 'text' },

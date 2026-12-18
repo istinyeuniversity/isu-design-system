@@ -12,6 +12,8 @@ const MESSAGES = {
   tr: {
     'common.close': 'Kapat',
     'common.loading': 'Yükleniyor',
+    'combobox.empty': 'Sonuç bulunamadı',
+    'combobox.error': 'Sonuçlar yüklenemedi',
     'common.search': 'Ara',
     'accordion.label': 'Akordeon',
     'avatarGroup.label': 'Avatar grubu',
@@ -102,6 +104,8 @@ const MESSAGES = {
   en: {
     'common.close': 'Close',
     'common.loading': 'Loading',
+    'combobox.empty': 'No results',
+    'combobox.error': 'Could not load results',
     'common.search': 'Search',
     'accordion.label': 'Accordion',
     'avatarGroup.label': 'Avatar group',

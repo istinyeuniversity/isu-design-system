@@ -211,6 +211,20 @@ isu.js replaces it with the ISU calendar (Turkish months, `GG.AA.YYYY`
 display). The form still submits `dogum_tarihi=2001-05-14` (YYYY-MM-DD, like a
 native date input) and the input fires `change`. `data-locale="en"` for English.
 
+### Searchable single select — behavior: `data-isu-combobox`
+```html
+<label for="department">Bölüm</label>
+<select id="department" name="department" data-isu-combobox data-placeholder="Bölüm ara" required>
+  <option value="">Bölüm seçin</option>
+  <option value="cs">Bilgisayar Mühendisliği</option>
+  <option value="med">Tıp</option>
+</select>
+```
+The original select submits the selected value and emits change events.
+Use an empty option for an initially blank selection. Type to filter, use
+arrow keys and Enter to select, or Escape to discard a search. Clear the
+field to clear the selection. For remote results see [Combobox](vanilla.md#combobox).
+
 ### Multi select — behavior: `data-isu-multi-select`
 ```html
 <select name="diller" multiple data-isu-multi-select>
@@ -387,6 +401,32 @@ Step / timeline states: `completed`, `active`, `pending`.
 Grid: `isu-grid-2`, `-3`, `-4` (responsive). Flex: `isu-flex` + `isu-flex-justify-start` / `-end` / `-center` /
 `-between` / `-around`, `isu-flex-align-start` / `-end` / `-center` / `-stretch`, `isu-flex-column`.
 
+### Responsive forms
+
+```html
+<form class="isu-form-grid isu-form-grid-3">
+  <label>Ad soyad<input class="isu-input" name="name"></label>
+  <label>Fakülte<input class="isu-input" name="faculty"></label>
+  <label>Bölüm<input class="isu-input" name="department"></label>
+</form>
+<div class="isu-width-md">
+  <input class="isu-input" aria-label="Ara" type="search">
+</div>
+```
+
+Use one wrapper per field. The grid responds to viewport width, while width
+classes fill their parent up to a maximum. Apply them to a block or grid item.
+
+| Class | Below 48rem | From 48rem | From 64rem |
+|---|---|---|---|
+| `isu-form-grid-2` | 1 | 2 | 2 |
+| `isu-form-grid-3` | 1 | 2 | 3 |
+| `isu-form-grid-4` | 1 | 2 | 4 |
+
+Use `isu-form-grid` alone for a single column. Available width classes are
+`isu-width-xs`, `isu-width-sm`, `isu-width-md`, `isu-width-lg`, `isu-width-xl`
+and `isu-width-full`. No JavaScript is needed.
+
 ### Theme switch — behavior: `data-isu-theme-toggle`, `data-isu-theme-set`
 ```html
 <!-- in <head>, before isu.css: applies the saved theme before the first paint -->
@@ -521,6 +561,7 @@ Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
 | `data-isu-accordion` | container | Accordion from `data-isu-accordion-item` children |
 | `data-isu-tooltip="text"` | any element | Tooltip |
 | `data-isu-date-picker` | `<input>` | ISU calendar, submits YYYY-MM-DD |
+| `data-isu-combobox` | Single `<select>` | Filter options and select one value |
 | `data-isu-multi-select`, `data-isu-filter-select` | `<select multiple>` | Checkbox multi-select |
 | `data-isu-switch` | placeholder | Builds a switch from `data-label`, `data-checked`, … (or write the switch markup above) |
 | `data-isu-copy-link` | placeholder | Copy field for `data-url` |

@@ -2,7 +2,8 @@ import { createInlineEdit } from './InlineEdit.js';
 import { createDescriptionList } from './DescriptionList.js';
 
 export default {
-  title: 'Components/InlineEdit',
+  title: 'Forms/Inline Edit',
+  id: 'components-inlineedit',
   parameters: {
     docs: {
       description: {

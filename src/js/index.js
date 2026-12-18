@@ -1,3 +1,4 @@
+import { createCombobox } from '../components/Combobox.js';
 import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
 import { createModal, openModal, closeModal, confirmModal } from '../components/Modal.js';
@@ -74,6 +75,7 @@ const ISU = {
   createSlider,
   createRating,
   createFileUpload,
+  createCombobox,
   createSearchbar,
   createCopyLink,
   createSkeleton,
@@ -186,6 +188,7 @@ export {
   createSlider,
   createRating,
   createFileUpload,
+  createCombobox,
   createSearchbar,
   createCopyLink,
   createSkeleton,

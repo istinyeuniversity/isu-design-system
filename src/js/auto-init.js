@@ -1,3 +1,4 @@
+import { createCombobox } from '../components/Combobox.js';
 import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
 import { createModal, openModal, closeModal } from '../components/Modal.js';
@@ -436,6 +437,11 @@ export function initAuto(root) {
   initAccordions(scope);
   initTabs(scope);
   initSwitches(scope);
+  scope.querySelectorAll('select[data-isu-combobox]:not([multiple])').forEach(select => {
+    if (isInit(select)) return;
+    createCombobox({ select, placeholder: select.dataset.placeholder });
+    markInit(select);
+  });
   initMultiSelects(scope);
   initTooltips(scope);
   initDrawers(scope);

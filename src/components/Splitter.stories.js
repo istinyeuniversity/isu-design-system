@@ -3,7 +3,8 @@ import { createTree } from './Tree.js';
 import { createDescriptionList } from './DescriptionList.js';
 
 export default {
-  title: 'Components/Splitter',
+  title: 'Layout/Splitter',
+  id: 'components-splitter',
   parameters: {
     docs: {
       description: {

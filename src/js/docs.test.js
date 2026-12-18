@@ -19,7 +19,7 @@ describe('docs/agents', () => {
 
   it('uses only classes that exist in the CSS (classes.md)', () => {
     const cssDir = resolve(docsDir, '../../src/css');
-    const css = ['isu.css', 'utilities.css', 'custom-utilities.css']
+    const css = ['isu.css', 'generated/tokens.css', 'utilities.css', 'custom-utilities.css']
       .map((file) => readFileSync(join(cssDir, file), 'utf8'))
       .join('\n');
     const defined = new Set([

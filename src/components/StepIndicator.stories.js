@@ -1,7 +1,8 @@
 import { createStepIndicator } from './StepIndicator.js';
 
 export default {
-  title: 'Components/StepIndicator',
+  title: 'Navigation/Step Indicator',
+  id: 'components-stepindicator',
   argTypes: {
     steps: { control: 'object' },
   },

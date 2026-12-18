@@ -405,7 +405,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -639,6 +639,8 @@ typography factories (`createHeading`, `createParagraph`, `createLink`,
 ### Layout Components
 - `.isu-container` - Responsive container with max-width
 - `.isu-grid`, `.isu-grid-2`, `.isu-grid-3`, `.isu-grid-4` - Responsive grid systems
+- `.isu-form-grid` with `.isu-form-grid-2`, `-3` or `-4` uses the same responsive columns with shrinkable field wrappers.
+- `.isu-width-xs`, `-sm`, `-md`, `-lg`, `-xl`, `-full` cap a block at 15rem, 20rem, 24rem, 30rem, 32rem or 100%. See [responsive forms](docs/agents/classes.md#responsive-forms).
 - `.isu-flex`, `.isu-flex-between`, `.isu-flex-center` - Flexbox utilities
 - `.isu-card`, `.isu-card-hover` - Card components with optional hover effects
 - `.isu-card.hover-lift` - Card with lift animation on hover
@@ -686,6 +688,7 @@ typography factories (`createHeading`, `createParagraph`, `createLink`,
 - `.isu-input` - Styled input fields with focus states
 - `.isu-textarea` - Multi-line text input
 - `.isu-select` - Styled dropdown select
+- `createCombobox` / `<select data-isu-combobox>` - Searchable single select with local or asynchronous options. See [examples](docs/agents/vanilla.md#combobox).
 - `.isu-multi-select` - Checkbox popover multi-select / filter (`ISUMultiSelect`, `ISUFilterSelect`)
   - `.isu-multi-select-trigger`, `.isu-multi-select-summary`, `.isu-multi-select-panel` - Trigger and popover
   - `.isu-multi-select-options`, `.isu-multi-select-option`, `.isu-multi-select-actions` - List and footer
@@ -1035,26 +1038,30 @@ Visit `http://localhost:6006` to view:
 - **Responsive Testing**: View components at different screen sizes
 - **Dark Mode Preview**: Test components in both light and dark themes
 
-### Available Stories
-- **Button**: Primary, secondary, ghost, outline, success, warning, error variants
-- **Forms**: Input, textarea, select, checkbox, radio, form groups
-- **Layout**: Cards (including hover-lift and stat-card variants), grids, containers, flex utilities
-- **Feedback**: Alerts, badges, spinners, progress bars, toasts
-- **Navigation**: Breadcrumbs, pagination, tabs
-- **Typography**: Headings, body text, links, quotes
-- **Timeline**: Process tracking with completed/active/pending states
-- **Step Indicator**: Multi-step form progress indicator
-- **File Upload**: Drag & drop file upload area
-- **Requirement Check**: Validation requirement display
-- **Score Display**: Metric/score display with gradient
-- **Table**: Styled data tables with hover effects
-- **Navigation Link**: Navigation link with active state
-- **Toast**: Toast notifications with multiple variants
-- **Status Badge**: Status badges with various states
-- **Organization Tree**: Expandable tree component
-- **Footer**: Responsive footer component with logo, contact info, and links
-- **Form Step**: Multi-step form component
-- **Language Button**: Language selector button
+### Preview widths
+
+Set `parameters: { previewWidth: 'field' }` on a story or its default export.
+The decorator in `.storybook/preview.js` uses the same width classes as apps.
+It maps `date`, `field`, `search`, `textarea` and `table` to sizes sm, md, lg, xl and full.
+Tables scroll horizontally within the preview. Omit the parameter for full-page layouts.
+Edit `tokens/layout.json` and run `npm run build` to update widths in both places.
+
+### Storybook sidebar
+
+| Category | Examples |
+|---|---|
+| Foundations | Typography, Logo, Keyboard Shortcuts |
+| Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter |
+| Forms | Input, Select, Combobox, Multi Select, Date Picker, File Upload |
+| Actions | Button, Icon Button, FAB, Copy Link |
+| Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
+| Data Display | Card, Badge, Table, Tree, Timeline, Stat |
+| Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
+| Overlays | Modal, Drawer, Tooltip |
+| Pages | Status Pages (403, 404, 500, 503) |
+
+Use `Category/Component` for a story file's title. Keep existing meta IDs and
+export names stable when moving stories so saved links continue to work.
 
 ## 🤖 Automated Publishing
 

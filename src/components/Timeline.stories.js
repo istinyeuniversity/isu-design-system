@@ -1,7 +1,8 @@
 import { createTimeline } from './Timeline.js';
 
 export default {
-  title: 'Components/Timeline',
+  title: 'Data Display/Timeline',
+  id: 'components-timeline',
   argTypes: {
     items: { control: 'object' },
   },

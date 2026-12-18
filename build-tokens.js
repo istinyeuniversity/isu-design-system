@@ -6,7 +6,7 @@ const dictionary = new StyleDictionary({
   // Resolve aliases without converting CSS colors or rounding alpha values.
   platforms: { css: { transforms: [] } },
 });
-const { tokens: { color, scale, light, dark } } = await dictionary.getPlatformTokens('css');
+const { tokens: { color, scale, light, dark, width } } = await dictionary.getPlatformTokens('css');
 const output = 'src/css/generated';
 mkdirSync(output, { recursive: true });
 
@@ -23,8 +23,13 @@ emit('tokens.css', [
   rule('@theme', color, 'color-'),
   '@layer base {',
   rule(':root', color, 'color-'),
+  rule(':root', width, 'isu-width-'),
   rule(':root', light.theme),
   rule('[data-theme="dark"]', dark.theme),
+  '}',
+  '@layer utilities {',
+  ...Object.keys(width).map(size =>
+    `  .isu-width-${size} { width: 100%; max-width: var(--isu-width-${size}); }`),
   '}',
 ].join('\n'));
 

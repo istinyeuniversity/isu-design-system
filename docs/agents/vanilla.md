@@ -44,6 +44,7 @@ types, with defaults and descriptions:
 | `createSlider` | Slider | `<div>` · getValue, setValue | Range slider |
 | `createRating` | Rating | `<div>` · getValue, setValue | Star rating input / display |
 | `createDatePicker` | DatePicker | `<div>` · getValue, setValue, open, close, destroy | Calendar date picker, ISO `YYYY-MM-DD` values |
+| `createCombobox` | Combobox | `<div>` with `.input` and `.select` | [Searchable single choice](#combobox) |
 | `createSearchbar` | Searchbar | `<form>` | Search field with debounce, clear and submit |
 | `createFileUpload` | FileUpload | `<div>` | Drag-and-drop file area |
 | `createInlineEdit` | InlineEdit | `<span>` · getValue, setValue, startEdit, disable, enable | Click-to-edit text |
@@ -157,3 +158,28 @@ dismiss, navbar toggle, sidebar groups. Markup and the full attribute list:
 Most UI needs no factory: write the markup from [classes.md](classes.md).
 Use a factory when the UI is created from JS anyway, or for components that
 exist only in JS (`createDataTable`, `createToast`, `confirmModal`, …).
+
+## Combobox
+
+```js
+import { createCombobox } from 'isu-design-system';
+
+const department = createCombobox({
+  name: 'department', ariaLabel: 'Bölüm', required: true,
+  options: [{ value: 'cs', label: 'Bilgisayar Mühendisliği' }, { value: 'med', label: 'Tıp' }],
+});
+const staff = createCombobox({
+  name: 'staff', ariaLabel: 'Personel',
+  async loadOptions(query, signal) {
+    const response = await fetch('/staff?q=' + encodeURIComponent(query), { signal });
+    if (!response.ok) throw new Error('Staff search failed');
+    return response.json(); // Array of { value: string, label: string }
+  },
+});
+form.append(department, staff);
+```
+
+Use unique non-empty string values. For a preselected remote item, include
+it in `options` and set `value`. Remote queries are debounced by 250 ms
+(override with `debounce`). Superseded requests are aborted. The search
+text is never submitted. Read `.select.value` or pass `onChange(value)`.

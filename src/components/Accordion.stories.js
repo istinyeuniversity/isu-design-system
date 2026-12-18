@@ -83,7 +83,8 @@ const copyLinkItems = [
 ];
 
 export default {
-  title: 'Components/Accordion',
+  title: 'Data Display/Accordion',
+  id: 'components-accordion',
   argTypes: {
     type: { control: { type: 'inline-radio' }, options: ['single', 'multiple'] },
     collapsible: { control: 'boolean' },

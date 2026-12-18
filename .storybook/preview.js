@@ -19,6 +19,28 @@ const withTheme = (storyFn, context) => {
   return storyFn();
 };
 
+// Opt in with parameters.previewWidth on a component or an individual story.
+// Unset stories (pages, layouts, etc.) keep their normal layout.
+const previewWidths = {
+  date: 'isu-width-sm',
+  field: 'isu-width-md',
+  search: 'isu-width-lg',
+  textarea: 'isu-width-xl',
+  table: 'isu-width-full',
+};
+
+const withPreviewWidth = (storyFn, { parameters }) => {
+  const story = storyFn();
+  const widthClass = previewWidths[parameters.previewWidth];
+  if (!widthClass) return story;
+
+  const frame = document.createElement('div');
+  frame.className = widthClass;
+  if (parameters.previewWidth === 'table') frame.style.overflowX = 'auto';
+  frame.append(story);
+  return frame;
+};
+
 /** @type { import('@storybook/html-vite').Preview } */
 const preview = {
   globalTypes: {
@@ -49,8 +71,18 @@ const preview = {
     },
   },
   initialGlobals: { locale: 'tr', theme: 'light' },
-  decorators: [withLocale, withTheme],
+  decorators: [withLocale, withTheme, withPreviewWidth],
   parameters: {
+    options: {
+      storySort: {
+        method: 'alphabetical',
+        order: [
+          'Foundations',
+          'Layout', ['Form Grid', 'Field Widths', 'Grid', 'Container', 'Flex', 'Splitter'],
+          'Forms', 'Actions', 'Navigation', 'Data Display', 'Feedback', 'Overlays', 'Pages',
+        ],
+      },
+    },
     controls: {
       matchers: {
         color: /(background|color)$/i,

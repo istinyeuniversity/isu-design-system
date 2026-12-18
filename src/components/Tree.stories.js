@@ -1,7 +1,8 @@
 import { createTree } from './Tree.js';
 
 export default {
-  title: 'Components/Tree',
+  title: 'Data Display/Tree',
+  id: 'components-tree',
   parameters: {
     docs: {
       description: {

@@ -4,7 +4,8 @@ import forbiddenHtml from '../../dist/403.html?raw';
 import serverErrorHtml from '../../dist/500.html?raw';
 
 export default {
-  title: 'Pages',
+  title: 'Pages/Status Pages',
+  id: 'pages',
   parameters: {
     layout: 'fullscreen',
     docs: {

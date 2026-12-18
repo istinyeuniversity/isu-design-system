@@ -8,7 +8,8 @@ import {
 } from './Typography.js';
 
 export default {
-  title: 'Components/Typography',
+  title: 'Foundations/Typography',
+  id: 'components-typography',
 };
 
 const HeadingTemplate = ({ level, text }) => {

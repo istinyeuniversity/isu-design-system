@@ -1,7 +1,8 @@
 import { createImageSlider } from './ImageSlider.js';
 
 export default {
-  title: 'Components/ImageSlider',
+  title: 'Data Display/Image Slider',
+  id: 'components-imageslider',
   parameters: {
     docs: {
       description: {

@@ -1,7 +1,9 @@
 import { createSlider } from './Slider.js';
 
 export default {
-  title: 'Components/Slider',
+  title: 'Forms/Slider',
+  id: 'components-slider',
+  parameters: { previewWidth: 'field' },
   argTypes: {
     label: { control: 'text' },
     min: { control: 'number' },
@@ -19,12 +21,7 @@ export default {
   },
 };
 
-const Template = (args) => {
-  const wrap = document.createElement('div');
-  wrap.style.maxWidth = '24rem';
-  wrap.appendChild(createSlider(args));
-  return wrap;
-};
+const Template = (args) => createSlider(args);
 
 export const Default = Template.bind({});
 Default.args = {

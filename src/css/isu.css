@@ -13,6 +13,8 @@
 /* Preserve public utilities even when source examples change. */
 @source inline("text-wrap ease-in-out isu-button-icon-right");
 
+@source inline("isu-form-grid isu-form-grid-{2,3,4}");
+
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme {
@@ -1000,6 +1002,23 @@
 }
 @utility isu-grid-4 {
   @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4;
+}
+/* Form layouts share the grid breakpoints and gap. Let field wrappers shrink. */
+@utility isu-form-grid {
+  @apply isu-grid;
+
+  & > * {
+    min-width: 0;
+  }
+}
+@utility isu-form-grid-2 {
+  @apply isu-form-grid isu-grid-2;
+}
+@utility isu-form-grid-3 {
+  @apply isu-form-grid isu-grid-3;
+}
+@utility isu-form-grid-4 {
+  @apply isu-form-grid isu-grid-4;
 }
 @utility isu-flex {
   @apply flex items-center;
