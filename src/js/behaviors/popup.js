@@ -13,6 +13,8 @@ export const placements = {
   'top-end': 'isu-menu-top-end',
 };
 
+import { anchorPanel } from './anchor.js';
+
 let nextId = 0;
 
 // Shared lifecycle for an anchored menu or non-modal dialog. Each supplies
@@ -26,6 +28,7 @@ export function wirePopup(root, { trigger, panel, role, onOpen, onClose, onKey, 
   trigger.setAttribute('aria-expanded', 'false');
   panel.setAttribute('role', role);
   const isOpen = () => trigger.getAttribute('aria-expanded') === 'true';
+  const anchor = anchorPanel(root, panel, () => close({ returnFocus: false }));
 
   function open() {
     if (isOpen() || trigger.disabled || trigger.getAttribute('aria-disabled') === 'true') return;
@@ -35,11 +38,14 @@ export function wirePopup(root, { trigger, panel, role, onOpen, onClose, onKey, 
     if (dialog) document.addEventListener('focusin', outside, true);
     keyTarget.addEventListener('keydown', keydown, !dialog);
     onOpen();
+    // After onOpen: a popover picks its placement there, and the panel must be shown to be measured.
+    anchor.start();
     onOpenChange?.(true);
   }
 
   function close({ returnFocus = dialog } = {}) {
     if (!isOpen()) return;
+    anchor.stop();
     panel.classList.remove('is-open');
     trigger.setAttribute('aria-expanded', 'false');
     document.removeEventListener('click', outside, true);

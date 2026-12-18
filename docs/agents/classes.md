@@ -76,6 +76,10 @@ arrow keys, closes on Escape, outside click and item click. Items keep their
 own `href`, form or `hx-*` behavior. Placement: `isu-menu-bottom-start`,
 `-bottom-end`, `-top-start`, `-top-end`. `data-close-on-select="false"` keeps
 it open after a click.
+Inside a container that scrolls or clips (a table scroll area, a modal body,
+`overflow: hidden`), the open menu is positioned against its trigger with
+`position: fixed`, so it is not cut off; it flips up when there is no room
+below and closes when its trigger scrolls out of the container. Popovers do the same.
 
 ### Popover
 

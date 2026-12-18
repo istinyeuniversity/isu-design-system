@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createMenu } from '../index.js';
+
+const rect = (top, left, width, height) => ({
+  top, left, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON() {},
+});
+
+function mountMenu({ placement = 'bottom-start', clip = true, triggerRect = rect(100, 300, 40, 40), size = [160, 120] } = {}) {
+  const menu = createMenu({ items: [{ label: 'Düzenle' }, { label: 'Sil', danger: true }], placement });
+  const container = document.createElement('div');
+  if (clip) container.style.overflow = 'auto';
+  container.append(menu);
+  document.body.append(container);
+  const panel = menu.querySelector('.isu-menu');
+  vi.spyOn(menu, 'getBoundingClientRect').mockImplementation(() => triggerRect);
+  vi.spyOn(container, 'getBoundingClientRect').mockImplementation(() => rect(0, 0, 1000, 700));
+  Object.defineProperty(panel, 'offsetWidth', { configurable: true, value: size[0] });
+  Object.defineProperty(panel, 'offsetHeight', { configurable: true, value: size[1] });
+  return { menu, panel, container };
+}
+
+afterEach(() => {
+  document.body.click();
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+  window.innerHeight = 768;
+});
+
+describe('anchored menu panel', () => {
+  it('keeps the CSS placement outside clipping containers', () => {
+    const { menu, panel } = mountMenu({ clip: false });
+    menu.open();
+    expect(panel.style.position).toBe('');
+  });
+
+  it('is fixed below its trigger inside a clipping container, and restored on close', () => {
+    const { menu, panel } = mountMenu();
+    menu.open();
+    expect(panel.style.position).toBe('fixed');
+    expect(panel.style.top).toBe('146px'); // trigger bottom 140 + 6 gap
+    expect(panel.style.left).toBe('300px');
+    menu.close();
+    expect(panel.style.position).toBe('');
+    expect(panel.style.top).toBe('');
+  });
+
+  it('aligns the end placement to the trigger right edge', () => {
+    const { menu, panel } = mountMenu({ placement: 'bottom-end' });
+    menu.open();
+    expect(panel.style.left).toBe('180px'); // 340 - 160
+  });
+
+  it('opens upward when there is no room below', () => {
+    window.innerHeight = 700;
+    const { menu, panel } = mountMenu({ triggerRect: rect(600, 300, 40, 40) });
+    menu.open();
+    expect(panel.style.top).toBe('474px'); // 600 - 6 - 120
+  });
+
+  it('closes when the trigger scrolls out of its container', () => {
+    const { menu, container } = mountMenu();
+    menu.open();
+    vi.spyOn(container, 'getBoundingClientRect').mockImplementation(() => rect(500, 0, 1000, 200));
+    container.dispatchEvent(new Event('scroll'));
+    expect(menu.isOpen()).toBe(false);
+  });
+});
