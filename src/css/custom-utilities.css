@@ -4,7 +4,7 @@
 }
 @utility isu-focus-ring {
   /* Focus styles - WCAG2 AA compliant */
-  @apply focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:ring-offset-2;
+  @apply focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-2;
 }
 @utility isu-skip-link {
   /* WCAG2 AA: Skip to main content link */

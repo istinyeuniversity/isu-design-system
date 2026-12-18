@@ -46,7 +46,7 @@
   /* ------ Button Components ------ */
   @apply inline-flex items-center justify-center px-4 py-2 rounded-lg
            font-medium text-sm transition-all duration-200
-           focus:outline-hidden focus:ring-2 focus:ring-offset-2
+           focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2
            disabled:opacity-50 disabled:cursor-not-allowed;
   font-family: var(--font-body);
   /* WCAG2 AA: Minimum 3:1 contrast for focus indicators */
@@ -93,7 +93,7 @@
 }
 @utility isu-button-primary {
   /* Button Variants */
-  @apply isu-button text-white focus:ring-primary/20;
+  @apply isu-button text-white focus-visible:ring-primary/20;
   background-color: var(--isu-primary);
   box-shadow: var(--shadow-sm);
 
@@ -103,7 +103,7 @@
   }
 }
 @utility isu-button-secondary {
-  @apply isu-button border focus:ring-neutral/20;
+  @apply isu-button border focus-visible:ring-neutral/20;
   background-color: var(--bg-secondary);
   color: var(--text-primary);
   border-color: var(--border-primary);
@@ -131,7 +131,7 @@
   }
 }
 @utility isu-button-ghost {
-  @apply isu-button bg-transparent focus:ring-primary/20;
+  @apply isu-button bg-transparent focus-visible:ring-primary/20;
   color: var(--isu-primary);
 
   &:hover {
@@ -143,7 +143,7 @@
   }
 }
 @utility isu-button-outline {
-  @apply isu-button bg-transparent border-2 focus:ring-primary/20;
+  @apply isu-button bg-transparent border-2 focus-visible:ring-primary/20;
   color: var(--isu-primary);
   border-color: var(--isu-primary);
 
@@ -157,7 +157,7 @@
   }
 }
 @utility isu-button-success {
-  @apply isu-button text-white focus:ring-green-500/20;
+  @apply isu-button text-white focus-visible:ring-green-500/20;
   background-color: var(--success);
 
   &:hover {
@@ -165,7 +165,7 @@
   }
 }
 @utility isu-button-warning {
-  @apply isu-button text-white focus:ring-yellow-500/20;
+  @apply isu-button text-white focus-visible:ring-yellow-500/20;
   background-color: var(--warning);
 
   &:hover {
@@ -173,7 +173,7 @@
   }
 }
 @utility isu-button-error {
-  @apply isu-button text-white focus:ring-red-500/20;
+  @apply isu-button text-white focus-visible:ring-red-500/20;
   background-color: var(--error-solid);
 
   &:hover {
@@ -964,13 +964,13 @@
 }
 @utility isu-checkbox {
   @apply w-5 h-5 text-primary border-neutral/30 rounded-sm
-           focus:ring-primary/20 focus:ring-2 focus:ring-offset-0
+           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
            checked:bg-primary checked:border-primary
            transition-all duration-200 cursor-pointer;
 }
 @utility isu-radio {
   @apply w-5 h-5 text-primary border-neutral/30 rounded-full
-           focus:ring-primary/20 focus:ring-2 focus:ring-offset-0
+           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
            checked:bg-primary checked:border-primary
            transition-all duration-200 cursor-pointer;
 }
@@ -2277,6 +2277,11 @@
     color: var(--isu-primary);
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: -2px;
+  }
+
   [data-theme='dark'] & {
     color: var(--text-secondary);
   }
@@ -2306,6 +2311,11 @@
   &.active {
     color: var(--isu-primary);
     border-bottom-color: var(--isu-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
   }
 
   /* Navigation Link dark theme */
