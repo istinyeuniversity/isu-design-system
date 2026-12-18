@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+### Features
+
+* **agents:** `npx isu-design-system agents` installs the agent guide into a project as a skill (`.agents/skills/isu-design-system/`, plus a Claude Code stub in `.claude/skills/`) and points `AGENTS.md` / `CLAUDE.md` at it; works for apps that copy `isu.css` / `isu.js` too. `--check` exits 1 when the copy is stale
+* **agents:** the guide explains why the library works the way it does (classes first, `data-isu-*`, no React, CSS variables, `isu-` prefix, built-in accessibility)
+
+### Documentation
+
+* `maintenance.html` is removed in a later major release, not in 3.0
+
 ## [3.0.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v3.0.0) (2026-12-18)
 
 The only breaking change is the removal of the React and JSON Forms integrations. Markup, `isu-*` class names, vanilla factory options and default texts from 2.x keep working. (2.9.0 was prepared but never published; its changes are part of this release.)

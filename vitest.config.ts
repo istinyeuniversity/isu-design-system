@@ -5,7 +5,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: [],
-    include: ['src/**/*.test.js']
+    include: ['src/**/*.test.js', 'bin/**/*.test.js']
   }
 });
 

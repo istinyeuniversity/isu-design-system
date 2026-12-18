@@ -46,7 +46,11 @@
     },
     "./src/components/*": "./src/components/*"
   },
+  "bin": {
+    "isu-design-system": "bin/isu-design-system.mjs"
+  },
   "files": [
+    "bin/*.mjs",
     "dist/*.js",
     "dist/*.css",
     "dist/*.html",
