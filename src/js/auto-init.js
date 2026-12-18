@@ -9,6 +9,7 @@ import { createMultiSelect } from '../components/MultiSelect.js';
 import { parseIsoDate, toIsoDate } from './dates.js';
 import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
 import { createCopyLink } from '../components/CopyLink.js';
+import { wirePopover } from './behaviors/popover.js';
 import { wireMenu } from './behaviors/menu.js';
 import { enhanceSidebarInteractions } from './behaviors/sidebar.js';
 import { getTheme, getThemePreference, onThemeChange, setTheme, toggleTheme } from './theme.js';
@@ -259,8 +260,6 @@ function initMultiSelects(root) {
   });
 }
 
-let menuUid = 0;
-
 // <div class="isu-menu-root" data-isu-menu>
 //   <button class="isu-button isu-button-outline">İşlemler</button>
 //   <div class="isu-menu isu-menu-bottom-start">
@@ -276,13 +275,22 @@ function initMenus(root) {
     const trigger = Array.from(el.children).find((child) => child !== menu);
     if (!menu || !trigger) return;
     markInit(el);
-    if (!menu.id) menu.id = `isu-menu-auto-${++menuUid}`;
     menu.querySelectorAll('.isu-menu-item:not([role])').forEach((item) => item.setAttribute('role', 'menuitem'));
     el._isuMenu = wireMenu(el, {
       trigger,
       menu,
       closeOnSelect: boolAttr(el, 'data-close-on-select', true),
     });
+  });
+}
+
+function initPopovers(root) {
+  root.querySelectorAll('[data-isu-popover]').forEach(el => {
+    if (isInit(el)) return;
+    const [trigger, panel] = el.children;
+    if (!trigger?.matches('button') || !panel) return;
+    markInit(el);
+    wirePopover(el, { trigger, panel, placement: el.dataset.placement });
   });
 }
 
@@ -456,6 +464,7 @@ export function initAuto(root) {
   initDrawers(scope);
   initModals(scope);
   initMenus(scope);
+  initPopovers(scope);
   initSidebars(scope);
   initDatePickers(scope);
   initCopyLinks(scope);

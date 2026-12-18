@@ -33,7 +33,7 @@ npm install isu-design-system
 
 The recommended way to use the library in any stack is **`isu-*` classes for the look and `data-isu-*` attributes for behavior**. Copyable markup for every component, and every attribute, is in [`docs/agents/classes.md`](docs/agents/classes.md).
 
-Interactive components (Drawer, Modal, Menu, Accordion, Tabs, Tooltip, Switch, Date picker, Multi select, dismissible alerts, navbar mobile menu, sidebar groups) require the JavaScript bundle. Add the `dist/isu.js` IIFE bundle; it auto-initializes any element with `data-isu-*` attributes on `DOMContentLoaded` and also exposes a global `window.ISU` for imperative use.
+Interactive components (Drawer, Modal, Menu, Popover, Accordion, Tabs, Tooltip, Switch, Date picker, Multi select, dismissible alerts, navbar mobile menu, sidebar groups) require the JavaScript bundle. Add the `dist/isu.js` IIFE bundle; it auto-initializes any element with `data-isu-*` attributes on `DOMContentLoaded` and also exposes a global `window.ISU` for imperative use.
 
 ```html
 <!DOCTYPE html>
@@ -350,6 +350,23 @@ Supported state attributes include `data-disabled`, `data-error`, and `data-sear
 <button data-isu-tooltip="Hint text" data-placement="top">?</button>
 ```
 
+#### Popover
+
+Use a popover for details or a small interactive form beside a button.
+
+```js
+const details = ISU.createPopover({
+  trigger: 'Application details',
+  content: 'You can edit your draft until the deadline.',
+  placement: 'bottom-start',
+});
+document.body.append(details);
+```
+
+Pass a live element as `content` to keep its listeners. Strings are plain text.
+The returned element exposes `open()`, `close()`, `toggle()` and `isOpen()`.
+For server-rendered content see the [popover markup](docs/agents/classes.md#popover).
+
 #### Dropdown menu
 ```html
 <div class="isu-menu-root" data-isu-menu>
@@ -405,7 +422,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -881,7 +898,7 @@ dismiss function while visible or waiting. Clearing the queue leaves standalone
   - `.isu-tabs-sm/lg` - Size variants (default md)
   - `[aria-selected="true"]` - Active trigger state (active indicator via `::after`)
   - Arrow keys, Home, End, Enter/Space - Keyboard navigation
-- `.isu-menu-root` - Dropdown / popover menu
+- `.isu-menu-root` - Dropdown action menu
   - `.isu-menu`, `.isu-menu-item`, `.isu-menu-divider`, `.isu-menu-label` - Menu internal parts
   - `.isu-menu-item-icon`, `.isu-menu-item-label`, `.isu-menu-item-shortcut` - Menu item inner parts
   - `.isu-menu-item-danger` - Danger / destructive item variant
@@ -1081,7 +1098,7 @@ Edit `tokens/layout.json` and run `npm run build` to update widths in both place
 | Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
 | Data Display | Card, Badge, Table, Tree, Timeline, Stat |
 | Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
-| Overlays | Modal, Drawer, Tooltip |
+| Overlays | Modal, Drawer, Tooltip, Popover |
 | Pages | Status Pages (403, 404, 500, 503) |
 
 Use `Category/Component` for a story file's title. Keep existing meta IDs and

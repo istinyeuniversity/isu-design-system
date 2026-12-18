@@ -1,3 +1,5 @@
+import { wirePopup } from './popup.js';
+
 // Dropdown menu behavior on existing markup (WAI-ARIA menu button pattern).
 // Shared by createMenu() and the declarative `data-isu-menu` API, so there is
 // one implementation of open/close, focus and keyboard handling.
@@ -13,12 +15,6 @@ const ITEM_SELECTOR = '[role="menuitem"]';
  * @returns {{ open: () => void, close: (options?: { returnFocus?: boolean }) => void, toggle: () => void, isOpen: () => boolean }}
  */
 export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChange }) {
-  trigger.setAttribute('aria-haspopup', 'menu');
-  trigger.setAttribute('aria-expanded', 'false');
-  if (menu.id) trigger.setAttribute('aria-controls', menu.id);
-  menu.setAttribute('role', 'menu');
-
-  let isOpen = false;
   let activeIndex = -1;
 
   const items = () => Array.from(menu.querySelectorAll(ITEM_SELECTOR));
@@ -49,41 +45,17 @@ export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChan
     return -1;
   }
 
-  function open() {
-    if (isOpen) return;
-    isOpen = true;
-    menu.classList.add('is-open');
-    trigger.setAttribute('aria-expanded', 'true');
-    setActive(firstEnabled(0, 1));
-    setTimeout(focusActive, 0);
-    document.addEventListener('click', onDocClick, true);
-    document.addEventListener('keydown', onDocKey, true);
-    if (typeof onOpenChange === 'function') onOpenChange(true);
-  }
-
-  function close({ returnFocus = false } = {}) {
-    if (!isOpen) return;
-    isOpen = false;
-    menu.classList.remove('is-open');
-    trigger.setAttribute('aria-expanded', 'false');
-    setActive(-1);
-    document.removeEventListener('click', onDocClick, true);
-    document.removeEventListener('keydown', onDocKey, true);
-    if (returnFocus && typeof trigger.focus === 'function') trigger.focus();
-    if (typeof onOpenChange === 'function') onOpenChange(false);
-  }
-
-  function toggle() {
-    if (isOpen) close();
-    else open();
-  }
-
-  function onDocClick(e) {
-    if (!root.contains(e.target)) close();
-  }
+  const api = wirePopup(root, {
+    trigger, panel: menu, role: 'menu', onOpenChange, onKey: onDocKey,
+    onOpen() {
+      setActive(firstEnabled());
+      setTimeout(focusActive, 0);
+    },
+    onClose() { setActive(-1); },
+  });
+  const { open, close, isOpen } = api;
 
   function onDocKey(e) {
-    if (e.key === 'Escape') { e.preventDefault(); close({ returnFocus: true }); return; }
     if (e.key === 'Tab') { close(); return; }
     const last = items().length - 1;
     const moves = {
@@ -109,12 +81,8 @@ export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChan
     if (item) setActive(items().indexOf(item));
   });
 
-  trigger.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggle();
-  });
   trigger.addEventListener('keydown', (e) => {
-    if (isOpen) return;
+    if (isOpen()) return;
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       open();
@@ -126,5 +94,5 @@ export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChan
     }
   });
 
-  return { open, close, toggle, isOpen: () => isOpen };
+  return api;
 }

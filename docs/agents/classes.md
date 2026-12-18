@@ -77,6 +77,23 @@ own `href`, form or `hx-*` behavior. Placement: `isu-menu-bottom-start`,
 `-bottom-end`, `-top-start`, `-top-end`. `data-close-on-select="false"` keeps
 it open after a click.
 
+### Popover
+
+```html
+<div data-isu-popover data-placement="bottom-start">
+  <button type="button" class="isu-button isu-button-outline">Bildirimler</button>
+  <div hidden>
+    <label><input type="checkbox" class="isu-checkbox"> E-posta ile bildir</label>
+  </div>
+</div>
+```
+
+Use a button as the first child and a hidden panel as the second. The panel
+uses the button's label unless given its own `aria-label` or `aria-labelledby`.
+Choose `bottom-start`, `bottom-end`, `top-start` or `top-end`. The panel can flip
+or center to fit the viewport. Escape restores focus to the button. Clicking
+or moving focus outside closes the panel without trapping focus.
+
 ---
 
 ## Feedback
@@ -570,6 +587,7 @@ Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
 | `data-isu-nav-toggle` | button with `aria-controls` | Toggles `is-open` on the target |
 | `data-isu-theme-toggle` | button | Switches the app between light and dark; `aria-pressed` = dark |
 | `data-isu-theme-set="light\|dark\|system"` | button | Switches to that theme (`system` follows the OS); `aria-pressed` = current choice |
+| `data-isu-popover` | Wrapper around button and panel | Non-modal dialog |
 | `data-isu-menu` | `.isu-menu-root` | Dropdown menu behavior |
 | `data-isu-sidebar` | `.isu-sidebar` | Collapsible groups |
 | `data-isu-tabs` | container | Tabs from `data-isu-tab` children |

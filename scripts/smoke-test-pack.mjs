@@ -35,9 +35,14 @@ function checkTypes() {
   const typesDir = join(consumerDir, 'types-check');
   mkdirSync(typesDir, { recursive: true });
   writeFileSync(join(typesDir, 'consumer.ts'), `
-import ISU, { toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+import ISU, { createPopover, toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
 
+const popover = createPopover({ trigger: 'Help', content: document.createElement('form'), placement: 'top-end' });
+popover.toggle();
+if (popover.isOpen()) popover.close();
+// @ts-expect-error only anchored placements are allowed
+ISU.createPopover({ placement: 'middle' });
 configure({ toast: { maxVisible: 2, position: 'top-left' } });
 const dismiss: () => void = toast.success('Saved', { duration: 0 });
 dismiss();

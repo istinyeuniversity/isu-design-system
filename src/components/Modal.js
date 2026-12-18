@@ -1,13 +1,5 @@
 import { t } from '../js/config.js';
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
+import { getFocusable, trapFocus } from '../js/behaviors/focus.js';
 
 let openModalsStack = [];
 let scrollLockCount = 0;
@@ -21,30 +13,6 @@ function unlockScroll() {
   scrollLockCount = Math.max(0, scrollLockCount - 1);
   if (scrollLockCount === 0) {
     document.body.classList.remove('isu-no-scroll');
-  }
-}
-
-function getFocusable(container) {
-  return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
-    .filter((el) => el.offsetParent !== null || el === document.activeElement);
-}
-
-function trapFocus(e, dialog) {
-  if (e.key !== 'Tab') return;
-  const focusables = getFocusable(dialog);
-  if (focusables.length === 0) {
-    e.preventDefault();
-    dialog.focus();
-    return;
-  }
-  const first = focusables[0];
-  const last = focusables[focusables.length - 1];
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
   }
 }
 

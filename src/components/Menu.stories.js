@@ -1,3 +1,4 @@
+import { placements } from '../js/behaviors/popup.js';
 import { createMenu } from './Menu.js';
 import { createButton } from './Button.js';
 
@@ -12,7 +13,7 @@ export default {
   argTypes: {
     placement: {
       control: { type: 'select' },
-      options: ['bottom-start', 'bottom-end', 'top-start', 'top-end'],
+      options: Object.keys(placements),
     },
     onOpenChange: { action: 'openChange' },
   },

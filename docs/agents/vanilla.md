@@ -26,6 +26,7 @@ types, with defaults and descriptions:
 | `createIconButton` | IconButton | `<button>` | Icon-only button; `ariaLabel` required; `pressed` for toggles |
 | `createFab` | Fab | `<button>` | Floating action button |
 | `createCopyLink` | CopyLink | `<div>` · getValue, setValue, copy | URL with copy / open buttons |
+| `createPopover` | Popover | `<div>` · open, close, toggle, isOpen | Non-modal dialog. Pass a button or label as `trigger`, plain text or a live element as `content`, optional `placement`, `ariaLabel` and `onOpenChange` |
 | `createMenu` | Menu | `<div>` · open, close, toggle, isOpen | Dropdown action menu (WAI-ARIA menu) |
 
 ### Forms
@@ -151,7 +152,7 @@ types, with defaults and descriptions:
 ## Declarative API (`data-isu-*`)
 
 Server-rendered markup gets its behavior from attributes instead of factory
-calls: modals, drawers, menus, tabs, accordions, date picker, multi-select,
+calls: modals, drawers, menus, popovers, tabs, accordions, date picker, multi-select,
 dismiss, navbar toggle, sidebar groups. Markup and the full attribute list:
 [classes.md](classes.md).
 

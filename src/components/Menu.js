@@ -1,7 +1,6 @@
 import { t } from '../js/config.js';
 import { wireMenu } from '../js/behaviors/menu.js';
-let uidCounter = 0;
-const uid = () => `isu-menu-${++uidCounter}`;
+import { placements } from '../js/behaviors/popup.js';
 
 /**
  * @typedef {object} MenuItem
@@ -19,19 +18,13 @@ const uid = () => `isu-menu-${++uidCounter}`;
  * @typedef {object} MenuOptions
  * @property {Element | string | { label?: string }} [trigger] A trigger Element, or a label for the default outline button.
  * @property {MenuItem[]} [items=[]]
- * @property {'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'} [placement='bottom-start']
+ * @property {keyof typeof import('../js/behaviors/popup.js').placements} [placement='bottom-start']
  * @property {string} [ariaLabel='Menu']
  * @property {boolean} [closeOnSelect=true]
  * @property {(open: boolean) => void} [onOpenChange]
  */
 
-/**
- * @typedef {object} MenuInstance
- * @property {() => void} open
- * @property {() => void} close
- * @property {() => void} toggle
- * @property {() => boolean} isOpen
- */
+/** @typedef {import('../js/behaviors/popup.js').PopupInstance} MenuInstance */
 
 /**
  * Dropdown action menu (WAI-ARIA menu button: Arrow keys, Home/End, Esc).
@@ -50,18 +43,10 @@ export function createMenu({
   root.className = 'isu-menu-root';
 
   const triggerEl = trigger instanceof Element ? trigger : buildDefaultTrigger(trigger);
-  const menuId = uid();
-
-  const placementClass = {
-    'bottom-start': 'isu-menu-bottom-start',
-    'bottom-end': 'isu-menu-bottom-end',
-    'top-start': 'isu-menu-top-start',
-    'top-end': 'isu-menu-top-end',
-  }[placement] || 'isu-menu-bottom-start';
+  const placementClass = placements[placement] || placements['bottom-start'];
 
   const menu = document.createElement('div');
   menu.className = ['isu-menu', placementClass].join(' ');
-  menu.id = menuId;
   menu.setAttribute('aria-label', ariaLabel);
 
   items.forEach((item, idx) => {

@@ -34,6 +34,7 @@ import { createScoreDisplay } from '../components/ScoreDisplay.js';
 import { createLogo, createLogoLink, createLogoWithText } from '../components/Logo.js';
 import { createSidebar, createSidebarShell } from '../components/Sidebar.js';
 import { ISUMultiSelect, createMultiSelect, ISUFilterSelect, createFilterSelect } from '../components/MultiSelect.js';
+import { createPopover } from '../components/Popover.js';
 import { createMenu } from '../components/Menu.js';
 import { createIconButton } from '../components/IconButton.js';
 import { createAlert, createBadge, createSpinner, createProgressBar, createToast, toast, createLoadingOverlay, createBanner } from '../components/Feedback.js';
@@ -109,6 +110,7 @@ const ISU = {
   ISUFilterSelect,
   createFilterSelect,
   createMenu,
+  createPopover,
   createIconButton,
   createAlert,
   createBadge,
@@ -224,6 +226,7 @@ export {
   ISUFilterSelect,
   createFilterSelect,
   createMenu,
+  createPopover,
   createIconButton,
   createAlert,
   createBadge,
