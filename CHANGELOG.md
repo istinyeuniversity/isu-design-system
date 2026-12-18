@@ -2,11 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## [2.9.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v2.9.0) (2026-12-17)
+## [3.0.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v3.0.0) (2026-12-18)
 
-All changes are backward compatible: existing markup, class names, options and default texts keep working.
+The only breaking change is the removal of the React and JSON Forms integrations. Markup, `isu-*` class names, vanilla factory options and default texts from 2.x keep working. (2.9.0 was prepared but never published; its changes are part of this release.)
+
+### ⚠ BREAKING CHANGES
+
+* **react:** the `isu-design-system/react` and `isu-design-system/jsonforms` entry points are removed, together with the optional `react`, `react-dom` and `@jsonforms/*` peer dependencies. Use the `isu-*` classes (e.g. React `className`) and the vanilla API / `data-isu-*` attributes instead; see `docs/agents/classes.md`
 
 ### Features
+
+* **theme:** one theme API for every stack: `initTheme`, `setTheme`, `getTheme`, `getThemePreference`, `toggleTheme`, `onThemeChange` and `getThemeScript` from the main entry, as the standalone subpath `isu-design-system/src/js/theme.js`, and as the tiny `dist/isu-theme.js` boot script; `data-isu-theme-toggle` / `data-isu-theme-set` buttons work without extra code. Light and dark colors are generated from `tokens/theme-*.json`
+* **combobox:** searchable `createCombobox` and `data-isu-combobox`; responsive form layouts with shared width tokens
+* **date range picker:** `createDateRangePicker` and `data-isu-date-range-picker`, sharing the calendar logic with the date picker
+* **toast:** central `toast` manager with a queue and deduplication of identical messages
+* **popover:** `createPopover` and `data-isu-popover`; menus, modals, drawers and popovers share one popup and focus behavior
 
 * **pages:** shared `404.html`, `403.html` and `500.html` in `dist/` (also resolvable as `isu-design-system/404.html` etc.): self-contained, Turkish/English from the browser language, light/dark from the OS. 404/403 offer "home" and "back", 500 offers "try again" and "home". Serving examples for nginx, Django and FastAPI in `docs/agents/pages.md`
 * **pages:** the maintenance page is now `dist/503.html` (also `isu-design-system/503.html`), named after the status it is served with
@@ -17,17 +27,20 @@ All changes are backward compatible: existing markup, class names, options and d
 * **pagination:** `createPagination` works: `onPageChange(page)` with buttons, or real links with `getHref(page)`; `maxVisible`, `aria-current="page"`, localized labels, and `getPage` / `setPage` / `setTotal` instance methods
 * **alert / toast:** `variant` option (same values as before), `role="alert"` for error/warning and `role="status"` otherwise; the dismiss button has an accessible label
 * **progress bar:** `role="progressbar"` with `aria-value*` and a `label` option
-* **react:** `Alert` accepts `variant`
 * **classes first:** `docs/agents/classes.md` documents copyable markup for every component — `isu-*` classes for the look, `data-isu-*` for behavior — usable from any stack (templates, HTMX, React `className`). `npm test` renders every example and checks that every class in it exists and every `data-isu-*` attribute is handled
 * **declarative behavior:** new `data-isu-*` attributes that work on the app's own markup: `data-isu-menu` (dropdown menu; items keep their links, forms and `hx-*`), `data-isu-date-picker` (ISU calendar on an `<input>`, submits `YYYY-MM-DD`), `data-isu-sidebar` (collapsible groups), `data-isu-copy-link`, and click actions `data-isu-close` (closes the surrounding modal/drawer), `data-isu-dismiss` (removes an alert/banner/toast), `data-isu-nav-toggle` (navbar mobile menu)
 * `init` is also a named export (same as `initAuto` / `ISU.init`)
 * **forms:** `aria-invalid="true"` shows the error style on `isu-input`, `isu-select`, `isu-textarea` (the `error` class still works)
-* **alert:** `isu-alert-body` is the row wrapper of the alert (the old `isu-alert-icon` wrapper keeps working); React `Alert` gets `dismissLabel`
-* **jsonforms:** `createIsuJsonFormsI18n({ locale: 'tr' | 'en' })` translates validation messages (no more "is a required property"); pass it to `<JsonForms i18n={…}>`
+* **alert:** `isu-alert-body` is the row wrapper of the alert (the old `isu-alert-icon` wrapper keeps working)
 * **docs:** a guide for AI coding agents ships in the package (`docs/agents/`): layer choice, component catalog, theming, maintenance page. Point a project's `AGENTS.md` / `CLAUDE.md` at `node_modules/isu-design-system/docs/agents/index.md`. `npm test` fails when an export is missing from the catalog
 
 ### Bug Fixes
 
+* **dark theme:** form, breadcrumb, pagination and logo text use theme colors instead of fixed grays, so they stay readable in dark mode; the dark secondary button no longer blends into cards
+* **menu / popover:** menus and popovers stay visible inside scrolling containers instead of being clipped
+* **focus:** buttons, checkboxes, radios and `isu-focus-ring` show their focus ring only for keyboard focus (`:focus-visible`); nav links use the library's focus outline
+* **button:** the error button meets AA contrast through the new `--error-solid` token (4.83:1 in light)
+* **css:** every `isu-*` utility is shipped in `dist/isu.css`; the text scale is documented
 * **tooltip:** tooltips show again on hover and keyboard focus (the rule was lost in the Tailwind v4 migration); tooltips inside an open modal or drawer are no longer always visible
 * **storybook:** the shared pages are shown under Pages; the *Integrations / JSON Forms* example was removed (form fields are shown under their components; renderer behavior is covered by tests)
 * **pagination:** page links no longer log to the console and point to `#`
@@ -38,19 +51,16 @@ All changes are backward compatible: existing markup, class names, options and d
 * every factory can be called without arguments (`createX()`), as the docs showed
 * factories no longer emit Tailwind utility classes that are missing from `dist/isu.css` when the consuming app does not run Tailwind (badge sizes, feedback icons, card, logo, checkbox/radio layout); the look is unchanged
 * **storybook:** the `outline-solid` button variant control is now `outline`
-* **jsonforms:** date, enum and array-of-enum fields rendered as plain text inputs or "No applicable renderer found" because their testers tied with the string tester; they now use DatePicker, Select and the multi-select. `format: 'date'` in the JSON schema is recognized as well
-* **react:** `Rating` showed no stars (the star icons were missing)
 * **avatar group:** the "+N" label is localized
-* **storybook:** React stories crashed with "Invalid hook call"; they render again and sit next to the vanilla stories of the same component; a *Dil* toolbar switches the built-in texts between Turkish, English and no `configure()`
+* **storybook:** a *Dil* toolbar switches the built-in texts between Turkish, English and no `configure()`
 
 ### Deprecations (still work, warn once in the console)
 
-* **pages:** `dist/maintenance.html` / `isu-design-system/maintenance.html` is still built as an identical copy of `503.html` (a file, so no console warning); it will be removed in 3.0
+* **pages:** `dist/maintenance.html` / `isu-design-system/maintenance.html` is still built as an identical copy of `503.html` (a file, so no console warning); it will be removed in a later major release
 
 * `createAlert` / `createToast` option `type` → use `variant`
 * `createIconButton` `variant: 'danger'` → use `'error'`
 * `createTabs` from `src/components/Navigation.js` → use `createTabs` from the main entry (`src/components/Tabs.js`)
-* React `DatePicker` (`isu-design-system/react`) → use `<input data-isu-date-picker>` (the ISU calendar; same `YYYY-MM-DD` value). Marked `@deprecated` for editors only, no console warning; removed in 3.0
 
 ## [2.8.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.7.3...v2.8.0) (2026-12-17)
 

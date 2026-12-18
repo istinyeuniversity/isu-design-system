@@ -17,7 +17,7 @@ resolvable as `isu-design-system/<file>`):
   copies in `node_modules`; ask for a change in the design system instead.
 - "Home" links to `/`. "Back" is hidden when there is no page to go back to.
 - `maintenance.html` is the 2.8 name of `503.html` (same file). Deprecated,
-  removed in 3.0: use `503.html` in new setups.
+  removed in a later major release: use `503.html` in new setups.
 
 Keep the real status code when serving a page (503/404/403/500): search
 engines, monitoring and API clients rely on it.

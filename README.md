@@ -644,7 +644,7 @@ UI uses isu-design-system: before UI work, read node_modules/isu-design-system/d
 
 The complete list of JavaScript factories, with their modules and instance
 methods, is in [`docs/agents/vanilla.md`](docs/agents/vanilla.md); option
-types are in `dist/types/components/<Module>.d.ts`. Since 2.9.0 every
+types are in `dist/types/components/<Module>.d.ts`. Since 3.0.0 every
 factory is exported from the main entry, including `createMenu`,
 `createIconButton`, the form factories (`createInput`, `createTextarea`,
 `createSelect`, `createCheckbox`, `createRadio`, `createFormGroup`), the
