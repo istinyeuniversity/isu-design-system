@@ -60,6 +60,7 @@ types, with defaults and descriptions:
 |---|---|---|---|
 | `createAlert` | Feedback | `<div>` | Inline message; `variant` `success` / `error` / `warning` / `info` |
 | `createBanner` | Feedback | `<div>` | Page-wide announcement bar, optional action and dismiss |
+| `toast` | Feedback | `success`, `error`, `warning`, `info` return a dismiss function, `clear()` clears visible and queued items | Pass (message, { title, duration }). Set position, maxVisible, duration and deduplicate via `configure({ toast })` |
 | `createToast` | Feedback | `<div>` | Transient notification item; not positioned: append to your own fixed-position stack |
 | `createBadge` | Feedback | `<span>` | Small status label |
 | `createSpinner` | Feedback | `<div>` | Indeterminate loading indicator |

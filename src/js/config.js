@@ -211,7 +211,25 @@ const MESSAGES = {
 
 const DEFAULT_ASSETS_PATH = '/assets/logos';
 
+export const toastPositions = Object.freeze({
+  'top-left': 'top-4 left-4',
+  'top-right': 'top-4 right-4',
+  'bottom-left': 'bottom-4 left-4',
+  'bottom-right': 'bottom-4 right-4',
+});
+
+export const DEFAULT_TOAST_DURATION = 5000;
+
+/** @typedef {{ position: keyof typeof toastPositions, maxVisible: number, duration: number, deduplicate: boolean }} ToastConfig */
+/** @type {ToastConfig} */
+const defaultToast = { position: 'bottom-right', maxVisible: 3, duration: DEFAULT_TOAST_DURATION, deduplicate: true };
+
+export function validToastDuration(ms) {
+  return Number.isFinite(ms) && ms >= 0 && ms <= 2147483647;
+}
+
 const state = {
+  toast: { ...defaultToast },
   /** @type {Locale | null} */
   locale: null,
   /** @type {Record<string, unknown>} */
@@ -221,6 +239,7 @@ const state = {
 
 /**
  * @typedef {object} ISUConfig
+ * @property {Partial<ToastConfig>} [toast] Defaults for managed notifications.
  * @property {Locale | null} [locale] UI language for every default text. `null` restores the historical defaults.
  * @property {Record<string, string | ((...args: any[]) => string)>} [labels] Overrides for single texts, by key (see `getMessages()`); merged into earlier overrides.
  * @property {string} [assetsPath] URL prefix the logo files are served from (default `/assets/logos`).
@@ -232,13 +251,21 @@ const state = {
  * @param {ISUConfig} [config]
  * @returns {void}
  */
-export function configure({ locale, labels, assetsPath } = {}) {
+export function configure({ locale, labels, assetsPath, toast } = {}) {
+  const next = { ...state.toast, ...toast };
+  if (typeof next.position !== 'string' || !Object.prototype.hasOwnProperty.call(toastPositions, next.position)
+    || !Number.isSafeInteger(next.maxVisible) || next.maxVisible < 1
+    || !validToastDuration(next.duration)
+    || typeof next.deduplicate !== 'boolean') {
+    throw new TypeError('ISU.configure: invalid toast settings.');
+  }
   if (locale !== undefined) {
     if (locale !== null && !MESSAGES[locale]) {
       throw new TypeError(`ISU.configure: unsupported locale "${locale}" (use 'tr' or 'en').`);
     }
     state.locale = locale;
   }
+  state.toast = next;
   if (labels) state.labels = { ...state.labels, ...labels };
   if (assetsPath !== undefined) {
     state.assetsPath = assetsPath ? String(assetsPath).replace(/\/+$/, '') : DEFAULT_ASSETS_PATH;
@@ -247,10 +274,10 @@ export function configure({ locale, labels, assetsPath } = {}) {
 
 /**
  * Current settings (a copy).
- * @returns {{ locale: Locale | null, labels: Record<string, unknown>, assetsPath: string }}
+ * @returns {{ locale: Locale | null, labels: Record<string, unknown>, assetsPath: string, toast: ToastConfig }}
  */
 export function getConfig() {
-  return { locale: state.locale, labels: { ...state.labels }, assetsPath: state.assetsPath };
+  return { toast: { ...state.toast }, locale: state.locale, labels: { ...state.labels }, assetsPath: state.assetsPath };
 }
 
 /**
@@ -264,6 +291,7 @@ export function getMessages(locale) {
 
 /** Restores the initial settings. Mainly for tests. */
 export function resetConfig() {
+  state.toast = { ...defaultToast };
   state.locale = null;
   state.labels = {};
   state.assetsPath = DEFAULT_ASSETS_PATH;

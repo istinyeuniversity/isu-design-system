@@ -1,4 +1,4 @@
-import { t, warnDeprecated } from '../js/config.js';
+import { t, warnDeprecated, getConfig, toastPositions, DEFAULT_TOAST_DURATION, validToastDuration } from '../js/config.js';
 
 const FEEDBACK_VARIANTS = ['success', 'error', 'warning', 'info'];
 
@@ -75,19 +75,20 @@ export function createAlert({ variant, type, title = '', description = '', dismi
 
   content.appendChild(textContent);
 
-  // Dismiss button
-  if (dismissible) {
-    const dismissBtn = document.createElement('button');
-    dismissBtn.type = 'button';
-    dismissBtn.className = 'isu-alert-dismiss';
-    dismissBtn.setAttribute('aria-label', t('common.close', 'Close'));
-    dismissBtn.innerHTML = '<span aria-hidden="true">×</span>';
-    dismissBtn.onclick = () => alert.remove();
-    content.appendChild(dismissBtn);
-  }
+  if (dismissible) content.appendChild(dismissButton(() => alert.remove()));
 
   alert.appendChild(content);
   return alert;
+}
+
+function dismissButton(onDismiss) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'isu-alert-dismiss';
+  button.setAttribute('aria-label', t('common.close', 'Close'));
+  button.innerHTML = '<span aria-hidden="true">×</span>';
+  button.onclick = onDismiss;
+  return button;
 }
 
 function getAlertIcon(type) {
@@ -231,7 +232,7 @@ export function createProgressBar({ value = 0, max = 100, showLabel = true, labe
  * @param {ToastOptions} [options]
  * @returns {HTMLDivElement}
  */
-export function createToast({ variant, type, title = '', message = '', duration = 5000 } = {}) {
+export function createToast({ variant, type, title = '', message = '', duration = DEFAULT_TOAST_DURATION } = {}) {
   const resolved = resolveFeedbackVariant(variant, type, 'createToast');
   const toast = document.createElement('div');
 
@@ -275,17 +276,113 @@ export function createToast({ variant, type, title = '', message = '', duration 
   content.appendChild(textDiv);
   toast.appendChild(content);
 
-  // Auto remove after duration
-  if (duration > 0) {
-    setTimeout(() => {
-      if (toast.parentNode) {
-        toast.parentNode.removeChild(toast);
-      }
-    }, duration);
-  }
-
+  if (duration > 0) startTimer(toast, duration, () => toast.remove());
   return toast;
 }
+
+/** @typedef {Pick<ToastOptions, 'title' | 'duration'>} NotificationOptions */
+
+function startTimer(item, duration, dismiss, pauseOnInteraction = false) {
+  if (!duration) return () => {};
+  let remaining = duration;
+  let started;
+  let timeout;
+  let hovered = false;
+  let focused = false;
+
+  function update() {
+    if (hovered || focused) {
+      if (timeout !== undefined) {
+        clearTimeout(timeout);
+        timeout = undefined;
+        remaining -= Date.now() - started;
+      }
+    } else if (timeout === undefined) {
+      started = Date.now();
+      timeout = setTimeout(dismiss, Math.max(0, remaining));
+    }
+  }
+
+  if (pauseOnInteraction) {
+    item.onmouseenter = () => { hovered = true; update(); };
+    item.onmouseleave = () => { hovered = false; update(); };
+    item.addEventListener('focusin', () => { focused = true; update(); });
+    item.addEventListener('focusout', () => { focused = false; update(); });
+  }
+  update();
+  return () => clearTimeout(timeout);
+}
+
+const notifications = [];
+let stack;
+
+function fillStack() {
+  if (!notifications.length) {
+    stack?.remove();
+    stack = undefined;
+    return;
+  }
+
+  if (!stack) {
+    stack = document.createElement('div');
+    document.body.appendChild(stack);
+  }
+  const { position, maxVisible } = getConfig().toast;
+  stack.className = `fixed z-[80] w-[calc(100%-2rem)] max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto [overflow-wrap:anywhere] ${toastPositions[position]}`;
+
+  for (const entry of notifications.slice(0, maxVisible)) {
+    if (entry.item) continue;
+    const { variant, title, message } = entry;
+    const item = createToast({ variant, title, message, duration: 0 });
+    item.querySelector('.isu-toast-content').appendChild(dismissButton(entry.dismiss));
+    stack.appendChild(item);
+    entry.item = item;
+    entry.cancel = startTimer(item, entry.duration, entry.dismiss, true);
+  }
+}
+
+/** @param {ToastOptions['variant']} variant */
+function notifier(variant) {
+  /**
+   * @param {string} message
+   * @param {NotificationOptions} [options]
+   * @returns {() => void} Dismiss this visible or queued notification.
+   */
+  return (message, options = {}) => {
+    const defaults = getConfig().toast;
+    const { title = '', duration = defaults.duration } = options;
+    if (!validToastDuration(duration)) throw new TypeError('Invalid toast duration.');
+    if (defaults.deduplicate) {
+      const match = notifications.find(n => n.variant === variant && n.title === title && n.message === message);
+      if (match) return match.dismiss;
+    }
+    const entry = { variant, title, message, duration, dismiss };
+    function dismiss() {
+      const index = notifications.indexOf(entry);
+      if (index < 0) return;
+      notifications.splice(index, 1);
+      entry.cancel?.();
+      entry.item?.remove();
+      fillStack();
+    }
+    notifications.push(entry);
+    fillStack();
+    return dismiss;
+  };
+}
+
+/** Shared notification queue. Configure defaults with ISU.configure({ toast }). */
+export const toast = {
+  success: notifier('success'),
+  error: notifier('error'),
+  warning: notifier('warning'),
+  info: notifier('info'),
+  clear() {
+    for (const entry of notifications) entry.cancel?.();
+    notifications.length = 0;
+    fillStack();
+  },
+};
 
 /**
  * @typedef {object} LoadingOverlayOptions

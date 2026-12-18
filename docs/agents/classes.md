@@ -123,6 +123,7 @@ Variants: `isu-banner-info`, `-success`, `-warning`, `-error`. Sticky: add `isu-
 </div>
 ```
 `isu-toast` is fixed at the bottom right. Variants: `isu-toast-success`, `-error`, `-warning`, `-info`.
+For automatic stacking and dismissal use `ISU.toast.success(message)` or the other variants.
 From JS, `createToast()` returns an unpositioned `isu-toast-item` for your own stack.
 
 ### Badge and status badge

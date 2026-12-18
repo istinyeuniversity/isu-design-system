@@ -35,9 +35,17 @@ function checkTypes() {
   const typesDir = join(consumerDir, 'types-check');
   mkdirSync(typesDir, { recursive: true });
   writeFileSync(join(typesDir, 'consumer.ts'), `
-import ISU, { createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
+import ISU, { toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
 
+configure({ toast: { maxVisible: 2, position: 'top-left' } });
+const dismiss: () => void = toast.success('Saved', { duration: 0 });
+dismiss();
+ISU.toast.clear();
+// @ts-expect-error unsupported position
+configure({ toast: { position: 'middle' } });
+// @ts-expect-error messages must be strings
+toast.info(42);
 const range = createDateRangePicker({ startName: 'from', endName: 'to' });
 range.setValue({ start: '2026-12-01', end: '2026-12-15' });
 range.getValue()?.end.getDate();

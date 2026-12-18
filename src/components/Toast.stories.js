@@ -1,4 +1,6 @@
-import { createToast } from './Feedback.js';
+import { createToast, toast } from './Feedback.js';
+import { createButton } from './Button.js';
+import { createFlex } from './Card.js';
 
 export default {
   title: 'Feedback/Toast',
@@ -35,4 +37,25 @@ InfoToast.args = {
   variant: 'info',
   title: 'Information',
   message: 'New features are available. Check them out!',
+};
+
+export const Manager = {
+  beforeEach: () => () => toast.clear(),
+  render() {
+    const actions = [
+      ['Success', 'success', () => toast.success(SuccessToast.args.message)],
+      ['Error', 'error', () => toast.error(ErrorToast.args.message)],
+      ['Warning', 'warning', () => toast.warning(WarningToast.args.message)],
+      ['Info', 'primary', () => toast.info(InfoToast.args.message)],
+      ['Queue 5', 'outline', () => {
+        for (let i = 1; i <= 5; i++) toast.info(`Notification ${i} of 5`);
+      }],
+      ['Clear all', 'secondary', () => toast.clear()],
+    ];
+    const row = createFlex({
+      children: actions.map(([label, variant, onClick]) => createButton({ label, variant, onClick })),
+    });
+    row.classList.add('flex-wrap', 'gap-2');
+    return row;
+  },
 };

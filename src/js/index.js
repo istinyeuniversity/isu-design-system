@@ -36,7 +36,7 @@ import { createSidebar, createSidebarShell } from '../components/Sidebar.js';
 import { ISUMultiSelect, createMultiSelect, ISUFilterSelect, createFilterSelect } from '../components/MultiSelect.js';
 import { createMenu } from '../components/Menu.js';
 import { createIconButton } from '../components/IconButton.js';
-import { createAlert, createBadge, createSpinner, createProgressBar, createToast, createLoadingOverlay, createBanner } from '../components/Feedback.js';
+import { createAlert, createBadge, createSpinner, createProgressBar, createToast, toast, createLoadingOverlay, createBanner } from '../components/Feedback.js';
 import { createInput, createTextarea, createSelect, createCheckbox, createRadio, createFormGroup, createNumberInput, createPinInput } from '../components/Input.js';
 import { createHeading, createParagraph, createLink, createQuote, createCaption, createTextBlock } from '../components/Typography.js';
 import { configure, getConfig, getMessages } from './config.js';
@@ -115,6 +115,7 @@ const ISU = {
   createSpinner,
   createProgressBar,
   createToast,
+  toast,
   createLoadingOverlay,
   createInput,
   createTextarea,
@@ -229,6 +230,7 @@ export {
   createSpinner,
   createProgressBar,
   createToast,
+  toast,
   createLoadingOverlay,
   createInput,
   createTextarea,

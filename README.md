@@ -636,6 +636,29 @@ feedback factories (`createAlert`, `createBadge`, `createSpinner`,
 typography factories (`createHeading`, `createParagraph`, `createLink`,
 `createQuote`, `createCaption`, `createTextBlock`).
 
+### Toast manager
+
+Use the shared queue for application notifications. The settings below are the defaults.
+
+```js
+ISU.configure({ toast: { position: 'bottom-right', maxVisible: 3, duration: 5000, deduplicate: true } });
+ISU.toast.success('Changes saved.');
+ISU.toast.info('New version available.', { title: 'Update' });
+ISU.toast.warning('Your session will expire soon.');
+const dismiss = ISU.toast.error('Connection lost.', { duration: 0 });
+// On reconnect
+dismiss();
+// On logout
+ISU.toast.clear();
+```
+
+ES modules can import `toast` directly. Choose `top-left`, `top-right`, `bottom-left` or
+`bottom-right` at startup. Messages wait in arrival order. Their timer starts when
+visible and pauses on hover or keyboard focus. A duration of zero keeps the
+notification until dismissed. Matching variant, title and message share a single
+dismiss function while visible or waiting. Clearing the queue leaves standalone
+`createToast()` items untouched.
+
 ### Layout Components
 - `.isu-container` - Responsive container with max-width
 - `.isu-grid`, `.isu-grid-2`, `.isu-grid-3`, `.isu-grid-4` - Responsive grid systems
