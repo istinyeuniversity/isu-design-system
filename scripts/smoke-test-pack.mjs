@@ -144,6 +144,19 @@ try {
   const pkgDir = join(consumerModules, 'isu-design-system');
   mkdirSync(pkgDir, { recursive: true });
   execFileSync('tar', ['-xzf', join(workDir, filename), '-C', pkgDir, '--strip-components=1']);
+
+  // Every isu-* class defined in the CSS source must ship. Tailwind drops an
+  // @utility that no scanned file names literally (e.g. `isu-heading-${level}`).
+  const shippedCss = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');
+  const missingClasses = ['src/css/isu.css', 'src/css/custom-utilities.css']
+    .flatMap((file) => [...readFileSync(join(repoRoot, file), 'utf8').matchAll(/@utility\s+(isu-[\w-]+)/g)].map((m) => m[1]))
+    .filter((name) => !new RegExp(`\\.${name}(?![\\w-])`).test(shippedCss));
+  if (missingClasses.length) {
+    console.error(`FAIL isu-* classes defined in src/css but missing from dist/isu.css:\n  ${missingClasses.join('\n  ')}`);
+    process.exitCode = 1;
+  } else {
+    console.log('  ok   every isu-* utility ships in dist/isu.css');
+  }
   writeFileSync(join(consumerDir, 'package.json'), JSON.stringify({ name: 'consumer', private: true, type: 'module' }));
 
   const css = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');

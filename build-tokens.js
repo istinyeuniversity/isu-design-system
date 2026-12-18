@@ -1,5 +1,5 @@
 import StyleDictionary from 'style-dictionary';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const dictionary = new StyleDictionary({
   source: ['tokens/*.json'],
@@ -52,3 +52,14 @@ for (const name of ['success', 'error', 'warning', 'info']) {
   colors[name] = { DEFAULT: light.theme[name].value, dark: dark.theme[name].value };
 }
 emit('preset-colors.js', `export default ${JSON.stringify(colors, null, 2)};`);
+
+// Tailwind emits an @utility only when a scanned file names it literally, so
+// classes built at runtime (e.g. `isu-heading-${level}`) would be dropped.
+// Every isu-* utility defined in the CSS is public, so ship all of them.
+const utilityNames = new Set();
+for (const file of ['src/css/isu.css', 'src/css/custom-utilities.css']) {
+  for (const [, name] of readFileSync(file, 'utf8').matchAll(/@utility\s+(isu-[\w-]+)/g)) {
+    utilityNames.add(name);
+  }
+}
+emit('public-utilities.css', `@source inline("${[...utilityNames].sort().join(' ')}");`);

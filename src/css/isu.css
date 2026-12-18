@@ -10,10 +10,12 @@
 /* Keep build metadata out of utility scanning. */
 @source not "../../tokens";
 @source not "../../scripts/build-pages.mjs";
-/* Preserve public utilities even when source examples change. */
-@source inline("text-wrap ease-in-out isu-button-icon-right");
-
-@source inline("isu-form-grid isu-form-grid-{2,3,4}");
+/* Ship every isu-* utility defined in the CSS, even when no source file
+   names it literally (e.g. `isu-heading-${level}`). Generated from the
+   @utility definitions by `npm run tokens`. */
+@import './generated/public-utilities.css';
+/* Preserve public Tailwind utilities even when source examples change. */
+@source inline("text-wrap ease-in-out");
 
 @custom-variant dark (&:is([data-theme="dark"] *));
 

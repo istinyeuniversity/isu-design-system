@@ -551,14 +551,30 @@ Sizes `isu-avatar-xs` … `-2xl`; shapes `isu-avatar-square`, `-rounded`; colors
 
 ### Typography
 ```html
-<h1 class="isu-heading-1">Başlık</h1>          <!-- isu-heading-1 … isu-heading-6 -->
+<h1 class="isu-heading-1">Başlık</h1>
 <p class="isu-lead">Giriş paragrafı</p>
-<p class="isu-body">Metin</p>                  <!-- isu-body-sm, isu-body-lg -->
-<p class="isu-caption">Not</p>                 <!-- isu-caption-sm -->
+<p class="isu-body">Metin</p>
+<p class="isu-caption-sm">2024001234</p>
 <a class="isu-link" href="/">Bağlantı</a>      <!-- isu-link-subtle -->
 <blockquote class="isu-quote">Alıntı</blockquote><cite class="isu-quote-author">Yazar</cite>
 <span class="isu-sr-only">Sadece ekran okuyucu</span>
 ```
+
+The complete text scale. There is one class per size and role, and no
+other text classes exist: for 12 px text use `isu-caption-sm`. Do not add
+Tailwind size or color utilities (`text-xs`, `text-gray-500`) next to them:
+the class already sets the size and a theme-aware color.
+
+| Class | Size | Color | Use for |
+|---|---|---|---|
+| `isu-heading-1` … `isu-heading-6` | 48 → 18 px | `--text-primary` (5–6: `--text-secondary`) | Headings, in document order |
+| `isu-lead` | 20 px | `--text-primary` | Intro paragraph under a page title |
+| `isu-body-lg` | 18 px | `--text-secondary` | Emphasized body text |
+| `isu-body` | 16 px | `--text-secondary` | Body text |
+| `isu-body-sm` | 14 px | `--text-tertiary` | Dense body text, table cells |
+| `isu-caption` | 14 px | `--text-tertiary` | Notes, captions |
+| `isu-caption-sm` | 12 px | `--text-muted` | Secondary detail under a value: ID, code, date |
+| `isu-form-error` | 14 px | error red | Validation and limit messages |
 
 ---
 
