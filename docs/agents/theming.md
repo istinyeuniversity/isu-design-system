@@ -60,7 +60,7 @@ Use these in app CSS instead of hex values; they change with the theme.
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
-| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border` |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text) |
 | Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
 

@@ -174,10 +174,10 @@
 }
 @utility isu-button-error {
   @apply isu-button text-white focus:ring-red-500/20;
-  background-color: var(--error);
+  background-color: var(--error-solid);
 
   &:hover {
-    background-color: #dc2626;
+    background-color: var(--error-solid-hover);
   }
 }
 @utility isu-button-icon {

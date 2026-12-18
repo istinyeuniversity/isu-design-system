@@ -29,6 +29,8 @@
       "error": { "value": "#ef4444" },
       "error-bg": { "value": "#fef2f2" },
       "error-border": { "value": "#fecaca" },
+      "error-solid": { "value": "#dc2626" },
+      "error-solid-hover": { "value": "#b91c1c" },
       "warning": { "value": "#f59e0b" },
       "warning-bg": { "value": "#fffbeb" },
       "warning-border": { "value": "#fde68a" },
