@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.1.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.0.0...v3.1.0) (2026-12-21)
+
+Light theme looks the same. Apps that set their own `--isu-primary` should also set `--isu-primary-solid` and `--isu-primary-solid-hover`; filled buttons now take their color from these. Apps that only use `var(--isu-primary)` need no change.
+
+### Features
+
+* **tokens:** `--isu-primary-solid` and `--isu-primary-solid-hover` for primary fills under white text or icons; `--isu-primary` stays the link, icon, border and focus color
+
+### Bug Fixes
+
+* **dark theme:** white text on primary fills meets AA contrast: 5.17:1 (was 2.54:1), 6.70:1 on hover (was 3.68:1). Applies to the primary button, outline button hover, FAB, selected toggle group item, active step, selected date, pressed number input button, score display and skip link; the icon of the primary icon button is now 3.49:1 (was 1.72:1, 3:1 required)
+
 ## [3.0.0](https://github.com/istinyeuniversity/isu-design-system/compare/v2.8.0...v3.0.0) (2026-12-18)
 
 The only breaking change is the removal of the React and JSON Forms integrations. Markup, `isu-*` class names, vanilla factory options and default texts from 2.x keep working. (2.9.0 was prepared but never published; its changes are part of this release.)
