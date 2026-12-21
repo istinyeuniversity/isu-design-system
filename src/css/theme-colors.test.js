@@ -51,3 +51,24 @@ describe('secondary button in dark theme', () => {
     expect(darkRule(button, 'border-color')).not.toBe(darkRule(card, 'border-color'));
   });
 });
+
+describe('primary fill in dark theme', () => {
+  const tokens = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'generated/tokens.css'), 'utf8');
+  const darkTokens = tokens.match(/\[data-theme="dark"\] \{([^}]*)\}/)[1];
+  const darkToken = (name) => darkTokens.match(new RegExp(`--${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
+
+  // WCAG 2 relative luminance and contrast ratio.
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5]
+      .map((start) => parseInt(hex.slice(start, start + 2), 16) / 255)
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrastWithWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
+
+  it.each(['isu-primary-solid', 'isu-primary-solid-hover'])('--%s meets AA (4.5:1) with white text', (name) => {
+    const value = darkToken(name);
+    expect(value).toBeDefined();
+    expect(contrastWithWhite(value)).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -66,7 +66,7 @@ Use these in app CSS instead of hex values; they change with the theme.
 
 | Group | Variables |
 |---|---|
-| Brand | `--isu-primary`, `--isu-primary-dark`, `--isu-primary-light`, `--isu-neutral`, `--isu-neutral-dark` |
+| Brand | `--isu-primary`, `--isu-primary-dark`, `--isu-primary-light` (links, icons, borders, focus rings); `--isu-primary-solid`, `--isu-primary-solid-hover` (fills under white text, AA in dark theme); `--isu-neutral`, `--isu-neutral-dark` |
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
@@ -85,6 +85,22 @@ Use these in app CSS instead of hex values; they change with the theme.
 Use `--text-primary` / `--text-secondary` for text users must read.
 `--text-muted` and `--text-disabled` are low-contrast by design (hints,
 disabled states).
+
+Under white text or a white icon use `--isu-primary-solid`, not
+`--isu-primary`: in dark theme `--isu-primary` is a light blue for links on a
+dark surface, and white on it is only 2.54:1.
+
+| Variable | Light (white text) | Dark (white text) |
+|---|---|---|
+| `--isu-primary-solid` | `#007fff` (3.83:1) | `#2563eb` (5.17:1) |
+| `--isu-primary-solid-hover` | `#0066cc` (5.57:1) | `#1d4ed8` (6.70:1) |
+
+```css
+.app-badge {
+  background: var(--isu-primary-solid);
+  color: white;
+}
+```
 
 ## Fonts
 

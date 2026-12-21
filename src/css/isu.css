@@ -94,11 +94,11 @@
 @utility isu-button-primary {
   /* Button Variants */
   @apply isu-button text-white focus-visible:ring-primary/20;
-  background-color: var(--isu-primary);
+  background-color: var(--isu-primary-solid);
   box-shadow: var(--shadow-sm);
 
   &:hover {
-    background-color: var(--isu-primary-dark);
+    background-color: var(--isu-primary-solid-hover);
     box-shadow: var(--shadow-md);
   }
 }
@@ -150,7 +150,7 @@
   border-color: var(--isu-primary);
 
   &:hover {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
   }
 
@@ -384,7 +384,7 @@
   }
 
   &.isu-step .isu-step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -404,7 +404,7 @@
   }
 
   &.isu-lang-btn {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
@@ -444,7 +444,7 @@
   }
 
   &.step .step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -454,7 +454,7 @@
   }
 
   & .isu-step .isu-step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -484,13 +484,13 @@
   }
 
   &.lang-btn {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
 
   & .isu-lang-btn {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
@@ -541,7 +541,7 @@
            focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed;
   width: 3.5rem;
   height: 3.5rem;
-  background-color: var(--isu-primary);
+  background-color: var(--isu-primary-solid);
   color: white;
   box-shadow: var(--shadow-lg);
   font-family: var(--font-body);
@@ -549,7 +549,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--isu-primary-dark);
+    background-color: var(--isu-primary-solid-hover);
     transform: translateY(-2px);
     box-shadow:
       0 20px 25px -5px rgb(0 0 0 / 0.18),
@@ -685,11 +685,11 @@
 }
 @utility isu-icon-button-primary {
   /* Icon Button Variants */
-  background-color: var(--isu-primary);
+  background-color: var(--isu-primary-solid);
   color: white;
 
   &:hover {
-    background-color: var(--isu-primary-dark);
+    background-color: var(--isu-primary-solid-hover);
     color: white;
   }
 }
@@ -3129,7 +3129,7 @@
   }
 
   &.active .isu-step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -3197,7 +3197,7 @@
   }
 
   &.active .isu-step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -3247,7 +3247,7 @@
   }
 
   .isu-step.active & {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -3275,7 +3275,7 @@
   }
 
   .isu-step.active & {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -3397,7 +3397,7 @@
   }
 
   &.active .step-circle {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -3836,8 +3836,8 @@
   @apply rounded-lg p-6 text-center relative overflow-hidden;
   background: linear-gradient(
     135deg,
-    var(--isu-primary) 0%,
-    var(--isu-primary-dark) 100%
+    var(--isu-primary-solid) 0%,
+    var(--isu-primary-solid-hover) 100%
   );
   color: white;
   font-family: var(--font-body);
@@ -3845,15 +3845,15 @@
   [data-theme='dark'] & {
     background: linear-gradient(
       135deg,
-      var(--isu-primary) 0%,
-      var(--isu-primary-dark) 100%
+      var(--isu-primary-solid) 0%,
+      var(--isu-primary-solid-hover) 100%
     );
   }
   @apply rounded-lg p-6 text-center relative overflow-hidden;
   background: linear-gradient(
     135deg,
-    var(--isu-primary) 0%,
-    var(--isu-primary-dark) 100%
+    var(--isu-primary-solid) 0%,
+    var(--isu-primary-solid-hover) 100%
   );
   color: white;
   font-family: var(--font-body);
@@ -3861,8 +3861,8 @@
   [data-theme='dark'] & {
     background: linear-gradient(
       135deg,
-      var(--isu-primary) 0%,
-      var(--isu-primary-dark) 100%
+      var(--isu-primary-solid) 0%,
+      var(--isu-primary-solid-hover) 100%
     );
   }
 }
@@ -4252,7 +4252,7 @@
   }
 
   &.active {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
@@ -4275,7 +4275,7 @@
   }
 
   &.active {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
@@ -6771,7 +6771,7 @@
   }
 
   .step.active & {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     border-color: var(--isu-primary);
     color: white;
     box-shadow:
@@ -6880,8 +6880,8 @@
   @apply rounded-lg p-6 text-center relative overflow-hidden;
   background: linear-gradient(
     135deg,
-    var(--isu-primary) 0%,
-    var(--isu-primary-dark) 100%
+    var(--isu-primary-solid) 0%,
+    var(--isu-primary-solid-hover) 100%
   );
   color: white;
   font-family: var(--font-body);
@@ -6890,8 +6890,8 @@
   [data-theme='dark'] & {
     background: linear-gradient(
       135deg,
-      var(--isu-primary) 0%,
-      var(--isu-primary-dark) 100%
+      var(--isu-primary-solid) 0%,
+      var(--isu-primary-solid-hover) 100%
     );
   }
 }
@@ -6949,7 +6949,7 @@
   }
 
   &.active {
-    background-color: var(--isu-primary);
+    background-color: var(--isu-primary-solid);
     color: white;
     border-color: var(--isu-primary);
   }
@@ -7915,7 +7915,7 @@
   & > .isu-toggle-group-item[aria-pressed="true"],
   & > .isu-toggle-group-item[aria-checked="true"] {
     z-index: 1;
-    background-color: var(--isu-primary, #007fff);
+    background-color: var(--isu-primary-solid, #007fff);
     color: white;
     border-color: var(--isu-primary, #007fff);
   }
@@ -8135,11 +8135,11 @@
 }
 
 @utility isu-date-picker-day-selected {
-  background-color: var(--isu-primary, #007fff);
+  background-color: var(--isu-primary-solid, #007fff);
   color: white;
 
   &:hover {
-    background-color: var(--isu-primary, #007fff);
+    background-color: var(--isu-primary-solid, #007fff);
   }
 }
 
@@ -8961,7 +8961,7 @@
     background-color: #e5e5e5;
   }
   &:active:not(:disabled) {
-    background-color: var(--isu-primary, #007fff);
+    background-color: var(--isu-primary-solid, #007fff);
     color: white;
   }
   &:disabled {
