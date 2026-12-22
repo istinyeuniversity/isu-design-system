@@ -149,6 +149,25 @@ types, with defaults and descriptions:
 | `init` | `init(root)` / `ISU.init(root)`: upgrade `data-isu-*` markup inside `root` (call after HTMX or partial page updates) |
 | `version` | Package version |
 
+#### When to call configure
+
+`configure()` affects components created after the call, so call it before the
+library upgrades the `data-isu-*` markup (on `DOMContentLoaded`, before the
+app's own listeners):
+
+- **Bundler / module:** at the top level of the entry file, right after the
+  imports. With a lazy `await import('isu-design-system')`, right after the `await`.
+- **`isu.js` with `defer`:** at the top level of a later `defer` script or an
+  inline `<script type="module">`. A plain inline script runs too early: `ISU`
+  does not exist yet.
+- **`isu.js` without `defer`:** in any script after it, inline ones included.
+- **`isu.js` injected after page load:** in the script's `onload` handler.
+
+Not supported: a `DOMContentLoaded` listener, after another `await`, or an
+`async` script. The markup may already be upgraded, and existing components do
+not change. To use the upgraded components at once in the same script, call
+`init()` after `configure()`.
+
 ## Declarative API (`data-isu-*`)
 
 Server-rendered markup gets its behavior from attributes instead of factory

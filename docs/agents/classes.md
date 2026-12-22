@@ -15,7 +15,14 @@ behavior, `import { init, configure } from 'isu-design-system'`, then call
 [Behavior in HTMX](#behavior-in-htmx)).
 
 Built-in texts (close labels, calendar, …) follow `configure({ locale: 'tr' })`
-([index.md](index.md)). Text you write in the markup is yours.
+([index.md](index.md)). Text you write in the markup is yours. With script
+tags, call it in a deferred script after `isu.js`, not in a `DOMContentLoaded`
+listener ([details](vanilla.md#when-to-call-configure)):
+
+```html
+<script src="…/isu-design-system/dist/isu.js" defer></script>
+<script src="/static/app.js" defer></script>  <!-- ISU.configure({ locale: 'tr' }); -->
+```
 
 Every class in this file exists in `dist/isu.css` (checked by `npm test`).
 

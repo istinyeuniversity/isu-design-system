@@ -42,6 +42,7 @@ import { createInput, createTextarea, createSelect, createCheckbox, createRadio,
 import { createHeading, createParagraph, createLink, createQuote, createCaption, createTextBlock } from '../components/Typography.js';
 import { configure, getConfig, getMessages } from './config.js';
 import { initAuto } from './auto-init.js';
+import { startAuto } from './auto-start.js';
 import { initTheme, setTheme, getTheme, getThemePreference, toggleTheme, onThemeChange, getThemeScript } from './theme.js';
 
 const ISU = {
@@ -148,11 +149,7 @@ if (typeof window !== 'undefined') {
   window.ISU = ISU;
   if (typeof document !== 'undefined') {
     initTheme();
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => initAuto(), { once: true });
-    } else {
-      initAuto();
-    }
+    startAuto();
   }
 }
 

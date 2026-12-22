@@ -56,7 +56,7 @@ This is a **vanilla-JS component library** consumed as plain CSS + an optional J
 1. **`dist/isu.css`** — Tailwind v4 compiled from `src/css/isu.css`. Most components are pure CSS (class-based). Source uses Tailwind v4 `@utility` / `@theme` / `@custom-variant` directives plus generated tokens from `src/css/generated/tokens.css`.
 2. **`dist/isu.js`** (IIFE) — Bundles `src/js/index.js`. When loaded in a browser it:
    - exposes every factory on `window.ISU`,
-   - on `DOMContentLoaded` calls `initAuto(document)` which scans for `data-isu-*` attributes and upgrades them (declarative API).
+   - on `DOMContentLoaded` (in the next task when loaded later; see `src/js/auto-start.js`) calls `initAuto(document)` which scans for `data-isu-*` attributes and upgrades them (declarative API).
 3. **`dist/isu.esm.js`** — Same entry, ESM format, for bundler-based consumers who `import { createX } from 'isu-design-system'`.
 
 `package.json#exports` also publishes individual components under `./src/components/*` so consumers can tree-shake.

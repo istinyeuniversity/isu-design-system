@@ -85,7 +85,9 @@ Shared maintenance, 404, 403 and 500 pages: [pages.md](pages.md).
    roles and keyboard handling the components add. Icon-only buttons need
    `ariaLabel`. Every form control needs a visible label.
 7. **Language.** Built-in texts (close buttons, pagination, table labels, …)
-   come from `configure()`. Call it once at startup; per-component options
+   come from `configure()`. Call it once at startup, right after the import or
+   in a deferred script after `isu.js` (see
+   [vanilla.md](vanilla.md#when-to-call-configure)); per-component options
    still override it:
 
    ```ts

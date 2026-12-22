@@ -248,7 +248,9 @@ const state = {
  */
 
 /**
- * Sets library-wide options. Call once at startup, before creating components.
+ * Sets library-wide options. Call once at startup, before creating components:
+ * right after the import, or in a script after `isu.js` (not in a
+ * `DOMContentLoaded` listener, which runs after `data-isu-*` markup is upgraded).
  * Options passed directly to a factory always win over these settings.
  * @param {ISUConfig} [config]
  * @returns {void}

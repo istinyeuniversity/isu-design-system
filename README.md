@@ -544,6 +544,37 @@ the historical default. Without `configure()` nothing changes: texts keep
 their previous defaults (a mix of Turkish and English) and logos load from
 `/assets/logos` (copy `src/assets/logos` there, or set `assetsPath`).
 
+**Where to call it.** `configure()` affects components created after the call,
+so call it before the library upgrades the `data-isu-*` markup:
+
+```html
+<!-- Script tag: a deferred script after isu.js -->
+<script src="/static/isu/isu.js" defer></script>
+<script src="/static/app.js" defer></script>  <!-- ISU.configure({ locale: 'tr' }); -->
+```
+
+```javascript
+// Bundler: in the entry file, right after the imports
+import { configure } from 'isu-design-system';
+configure({ locale: 'tr' });
+```
+
+| How the library is loaded | Markup is upgraded | Call `configure()` |
+| --- | --- | --- |
+| `<script defer>`, `<script type="module">`, bundler entry | on `DOMContentLoaded`, before the app's own listeners | at the top level of a later `defer` / module script, or right after the import |
+| `<script>` without `defer` | on `DOMContentLoaded` | in any script after it, inline ones included |
+| after `DOMContentLoaded` (`await import()`, injected script) | in the next task | right after the `await`, or in the script's `onload` handler |
+
+- Inline scripts cannot be deferred: with `isu.js` on `defer`, `ISU` does not
+  exist yet when they run. Put the call in a deferred file or in an inline
+  `<script type="module">`.
+- Do not call it in a `DOMContentLoaded` listener, after an `await` (other than
+  importing the library itself) or in an `async` script: the markup may already
+  be upgraded, and existing components are not changed.
+- To use the upgraded components at once in the same script, call `ISU.init()`
+  after `configure()`; otherwise use a `DOMContentLoaded` listener. Calling
+  `init` more than once is safe.
+
 #### Pagination
 ```javascript
 import { createPagination } from 'isu-design-system';
@@ -1191,6 +1222,7 @@ isu-design-system/
 │   ├── js/
 │   │   ├── index.js             # Package entry (named exports + ISU object)
 │   │   ├── auto-init.js         # Declarative data-isu-* API
+│   │   ├── auto-start.js        # When the first auto-init runs
 │   │   └── config.js            # configure(): locale, labels, assetsPath
 │   ├── css/generated/
 │   │   └── tokens.css           # Auto-generated design tokens
