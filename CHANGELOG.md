@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.1.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.1.0...v3.1.1) (2026-12-22)
+
+With `isu.js` on `defer` or imported as a module, `data-isu-*` markup is now upgraded on `DOMContentLoaded` instead of while the script runs. Code at the top level of a later deferred script that uses the upgraded components should move to a `DOMContentLoaded` listener, or call `ISU.init()` first. When the library is loaded after `DOMContentLoaded`, the markup is upgraded in the next task.
+
+### Bug Fixes
+
+* **configure:** `configure({ locale, labels, assetsPath })` called in a later deferred script, right after the import, or in the `onload` handler of an injected script now applies to auto-initialized `data-isu-*` markup; before, those components kept the historical default texts. Where to call it: `docs/agents/vanilla.md`
+
 ## [3.1.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.0.0...v3.1.0) (2026-12-21)
 
 Light theme looks the same. Apps that set their own `--isu-primary` should also set `--isu-primary-solid` and `--isu-primary-solid-hover`; filled buttons now take their color from these. Apps that only use `var(--isu-primary)` need no change.
