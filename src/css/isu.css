@@ -62,6 +62,11 @@
   .isu-button-group > & {
     position: relative;
   }
+
+  /* The gap inside the focus outline is white by default. */
+  [data-theme='dark'] & {
+    --tw-ring-offset-color: transparent;
+  }
 }
 @utility isu-button-sm {
   /* Button Sizes */
@@ -93,7 +98,7 @@
 }
 @utility isu-button-primary {
   /* Button Variants */
-  @apply isu-button text-white focus-visible:ring-primary/20;
+  @apply isu-button text-white focus-visible:ring-(color:--isu-primary)/20;
   background-color: var(--isu-primary-solid);
   box-shadow: var(--shadow-sm);
 
@@ -110,7 +115,7 @@
   box-shadow: var(--shadow-sm);
 
   &:hover {
-    background-color: var(--hover-bg);
+    background-color: var(--bg-hover);
     box-shadow: var(--shadow-md);
   }
 
@@ -133,11 +138,11 @@
   }
 }
 @utility isu-button-ghost {
-  @apply isu-button bg-transparent focus-visible:ring-primary/20;
+  @apply isu-button bg-transparent focus-visible:ring-(color:--isu-primary)/20;
   color: var(--isu-primary);
 
   &:hover {
-    background-color: rgba(var(--isu-primary-rgb), 0.05);
+    background-color: color-mix(in srgb, var(--isu-primary) 5%, transparent);
   }
 
   &.isu-button-loading::after {
@@ -145,7 +150,7 @@
   }
 }
 @utility isu-button-outline {
-  @apply isu-button bg-transparent border-2 focus-visible:ring-primary/20;
+  @apply isu-button bg-transparent border-2 focus-visible:ring-(color:--isu-primary)/20;
   color: var(--isu-primary);
   border-color: var(--isu-primary);
 
@@ -353,7 +358,7 @@
   }
 
   &.isu-pagination-link {
-    @apply text-primary bg-primary/10;
+    @apply text-(--isu-primary) bg-(--isu-primary)/10;
   }
 
   &.isu-nav-mobile-link {
@@ -633,9 +638,15 @@
     outline-offset: 2px;
   }
 
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.25rem;
     height: 1.25rem;
+  }
+
+  /* createIconButton wraps the icon. An svg with its own width keeps its size. */
+  & > .isu-icon-button-icon {
+    display: inline-flex;
   }
 
   &.active {
@@ -662,7 +673,8 @@
   /* Icon Button Sizes */
   width: 2rem;
   height: 2rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1rem;
     height: 1rem;
   }
@@ -670,7 +682,8 @@
 @utility isu-icon-button-md {
   width: 2.5rem;
   height: 2.5rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -678,7 +691,8 @@
 @utility isu-icon-button-lg {
   width: 3rem;
   height: 3rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.5rem;
     height: 1.5rem;
   }
@@ -689,6 +703,15 @@
   color: white;
 
   &:hover {
+    background-color: var(--isu-primary-solid-hover);
+    color: white;
+  }
+
+  [data-theme='dark'] & {
+    color: white;
+  }
+
+  [data-theme='dark'] &:hover {
     background-color: var(--isu-primary-solid-hover);
     color: white;
   }
@@ -737,6 +760,15 @@
     background-color: var(--error-bg);
     color: var(--error);
   }
+
+  [data-theme='dark'] & {
+    color: var(--error);
+  }
+
+  [data-theme='dark'] &:hover {
+    background-color: var(--error-bg);
+    color: var(--error);
+  }
 }
 @utility isu-icon-button-circle {
   /* Circular icon button variant */
@@ -775,7 +807,7 @@
   &.error,
   &[aria-invalid='true'] {
     border-color: var(--error);
-    --tw-ring-color: rgba(var(--error-rgb), 0.2);
+    --tw-ring-color: color-mix(in srgb, var(--error) 20%, transparent);
   }
 
   /* Input dark theme enhancements */
@@ -798,7 +830,7 @@
 @utility error {
   &.isu-input {
     border-color: var(--error);
-    --tw-ring-color: rgba(var(--error-rgb), 0.2);
+    --tw-ring-color: color-mix(in srgb, var(--error) 20%, transparent);
   }
 }
 @utility isu-textarea {
@@ -816,6 +848,13 @@
   /* Select arrow için dark theme */
   [data-theme='dark'] & {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a3a3a3' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  /* A list box (multiple, or size > 1) does not open, so it has no arrow. */
+  &:is([multiple], [size]:not([size='0'], [size='1'])),
+  [data-theme='dark'] &:is([multiple], [size]:not([size='0'], [size='1'])) {
+    background-image: none;
+    padding-right: 1rem;
   }
 }
 
@@ -837,7 +876,7 @@
   &.is-error .isu-multi-select-trigger,
   &.isu-multi-select-error .isu-multi-select-trigger {
     border-color: var(--error);
-    box-shadow: 0 0 0 3px rgba(var(--error-rgb), 0.14);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 14%, transparent);
   }
 }
 @utility isu-multi-select-native {
@@ -916,7 +955,7 @@
   cursor: pointer;
   color: var(--text-primary);
 
-  &:hover { background: var(--hover-bg); }
+  &:hover { background: var(--bg-hover); }
   &:focus-within {
     outline: 2px solid var(--isu-primary);
     outline-offset: -2px;
@@ -961,20 +1000,22 @@
 @utility isu-multi-select-error {
   & .isu-multi-select-trigger {
     border-color: var(--error);
-    box-shadow: 0 0 0 3px rgba(var(--error-rgb), 0.14);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 14%, transparent);
   }
 }
 @utility isu-checkbox {
-  @apply w-5 h-5 text-primary border-neutral/30 rounded-sm
-           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
-           checked:bg-primary checked:border-primary
+  @apply w-5 h-5 text-(--isu-primary-solid) border-neutral/30 rounded-sm
+           focus-visible:ring-(color:--isu-primary)/20 focus-visible:ring-2 focus-visible:ring-offset-0
+           checked:bg-(--isu-primary-solid) checked:border-(--isu-primary-solid)
            transition-all duration-200 cursor-pointer;
+  accent-color: var(--isu-primary);
 }
 @utility isu-radio {
-  @apply w-5 h-5 text-primary border-neutral/30 rounded-full
-           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
-           checked:bg-primary checked:border-primary
+  @apply w-5 h-5 text-(--isu-primary-solid) border-neutral/30 rounded-full
+           focus-visible:ring-(color:--isu-primary)/20 focus-visible:ring-2 focus-visible:ring-offset-0
+           checked:bg-(--isu-primary-solid) checked:border-(--isu-primary-solid)
            transition-all duration-200 cursor-pointer;
+  accent-color: var(--isu-primary);
 }
 @utility isu-form-group {
   @apply mb-6;
@@ -2121,7 +2162,7 @@
   color: var(--text-tertiary);
 }
 @utility isu-breadcrumb-link {
-  @apply hover:text-primary transition-colors;
+  @apply hover:text-(--isu-primary) transition-colors;
   font-family: var(--font-body);
 }
 @utility isu-breadcrumb-separator {
@@ -2138,7 +2179,7 @@
 }
 @utility isu-pagination-link {
   @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
-           hover:text-primary hover:bg-primary/5;
+           hover:text-(--isu-primary) hover:bg-(--isu-primary)/5;
   font-family: var(--font-body);
   color: var(--text-secondary);
 
@@ -2148,16 +2189,16 @@
   }
 
   &.active {
-    @apply text-primary bg-primary/10;
+    @apply text-(--isu-primary) bg-(--isu-primary)/10;
   }
 }
 @utility isu-pagination-prev {
-  @apply px-2 py-2 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-(--isu-primary) transition-colors;
   color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply px-2 py-2 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-(--isu-primary) transition-colors;
   color: var(--text-muted);
   font-family: var(--font-body);
 }
@@ -2177,7 +2218,7 @@
   @apply px-4 py-2;
 
   &.active {
-    @apply border-b-2 border-primary;
+    @apply border-b-2 border-(--isu-primary);
   }
 }
 @utility isu-nav-brand-logo {
@@ -2458,7 +2499,7 @@
   @apply justify-between items-center mb-2;
 }
 @utility isu-progress-value {
-  @apply text-primary;
+  color: var(--isu-primary);
 }
 @utility isu-toast-content {
   @apply items-start space-x-3;
@@ -2482,6 +2523,11 @@
 @utility isu-badge-secondary {
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
+
+  /* Cards and modals sit on --bg-tertiary in dark theme. */
+  [data-theme='dark'] & {
+    background-color: var(--isu-neutral);
+  }
 }
 @utility isu-badge-success {
   background-color: var(--success-bg);
@@ -2554,7 +2600,7 @@
 
   [data-theme='dark'] &.isu-status-hr {
     background-color: rgba(129, 140, 248, 0.2);
-    color: #818cf8;
+    color: #a5b4fc;
   }
 }
 @utility isu-status-in-progress {
@@ -2588,7 +2634,7 @@
 
   [data-theme='dark'] &.isu-status-badge {
     background-color: rgba(129, 140, 248, 0.2);
-    color: #818cf8;
+    color: #a5b4fc;
   }
 }
 @utility isu-status-completed {
@@ -7940,6 +7986,24 @@
   }
 }
 
+@utility isu-toggle-group-item {
+  gap: 0.5rem;
+
+  &.isu-button-sm {
+    gap: 0.375rem;
+  }
+
+  /* The gap replaces the inner margins of an icon, both those of the button icon
+     slots and those an app added before the gap existed, so they do not add up.
+     !important: app CSS outside a cascade layer would win otherwise. */
+  .isu-toggle-group > & > :first-child {
+    margin-right: 0 !important;
+  }
+  .isu-toggle-group > & > :last-child {
+    margin-left: 0 !important;
+  }
+}
+
 /* ============================================
    DATE PICKER — input + popover calendar (combobox pattern, TR locale default)
    ============================================ */
@@ -8593,6 +8657,8 @@
 }
 
 @utility isu-data-table-scroll {
+  /* Keeps absolutely positioned cell content (isu-sr-only) from widening the page. */
+  position: relative;
   overflow: auto;
   border: 1px solid var(--border-primary, #e5e5e5);
   border-radius: 0.5rem;

@@ -23,3 +23,11 @@ DisabledSelect.args = {
   disabled: true,
   value: 'option1',
 };
+
+// A list box does not open, so it has no dropdown arrow.
+export const MultipleSelect = () => {
+  const select = createSelect({});
+  select.multiple = true;
+  select.setAttribute('aria-label', 'Departments');
+  return select;
+};

@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 // unreadable. Text colors come from the theme variables (--text-*, --error),
 // which change with <html data-theme>.
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'isu.css'), 'utf8');
+const customCss = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'custom-utilities.css'), 'utf8');
+const tokensCss = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'generated/tokens.css'), 'utf8');
 
 function utilityBlocks() {
   const blocks = [];
@@ -75,5 +77,76 @@ describe('solid fills in dark theme', () => {
   it('form error text uses --error, not the darker fill', () => {
     const { body } = utilityBlocks().find(({ name }) => name === 'isu-form-error');
     expect(body).toMatch(/\[data-theme='dark'\] & \{\s*color: var\(--error\);/);
+  });
+});
+
+describe('variants keep their own color in dark theme', () => {
+  const block = (name) => utilityBlocks().find((b) => b.name === name)?.body ?? '';
+  const darkRules = (name, state = '') => [...block(name)
+    .matchAll(/\[data-theme='dark'\] &(:hover)? \{([^}]*)\}/g)]
+    .filter(([, pseudo = '']) => pseudo === state)
+    .map(([, , body]) => body)
+    .join('');
+
+  // The dark rule of isu-icon-button is more specific than a plain variant rule.
+  it.each([
+    ['isu-icon-button-danger', 'var(--error)', 'var(--error-bg)'],
+    ['isu-icon-button-primary', 'white', 'var(--isu-primary-solid-hover)'],
+  ])('%s is not grayed out by isu-icon-button', (name, color, hoverBackground) => {
+    expect(darkRules(name)).toContain(`color: ${color};`);
+    expect(darkRules(name, ':hover')).toContain(`color: ${color};`);
+    expect(darkRules(name, ':hover')).toContain(`background-color: ${hoverBackground};`);
+  });
+
+  it('isu-badge-secondary does not share the dark card surface', () => {
+    const background = darkRules('isu-badge-secondary').match(/background-color:\s*([^;]+);/)?.[1];
+    expect(background).toBeDefined();
+    expect(background).not.toBe('var(--bg-tertiary)');
+  });
+
+  it('uses --isu-primary, not the fixed Tailwind primary color', () => {
+    // isu-link sets its dark hover color itself.
+    const fixedPrimary = /(?<![\w-])(?:text|bg|border|ring)-primary(?![\w-])/;
+    const offenders = [...utilityBlocks(), { name: 'custom-utilities.css', body: customCss }]
+      .filter(({ body }) => body.split('\n').some((line) => line.includes('@apply') || /^\s+(?:focus|hover|checked)[\w-]*:/.test(line)
+        ? fixedPrimary.test(line) : false))
+      .map(({ name }) => name);
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe('CSS variables', () => {
+  it('are defined, or used with a fallback', () => {
+    const source = [css, customCss, tokensCss].join('\n');
+    const defined = new Set([...source.matchAll(/(--[a-z][\w-]*)\s*:/g)].map((m) => m[1]));
+    const used = new Set([...source.matchAll(/var\((--[a-z][\w-]*)\)/g)].map((m) => m[1]));
+    expect([...used].filter((name) => !defined.has(name))).toEqual([]);
+  });
+});
+
+describe('component gaps', () => {
+  const block = (name) => utilityBlocks().find((b) => b.name === name)?.body ?? '';
+
+  it('isu-select draws no dropdown arrow on a list box', () => {
+    expect(block('isu-select')).toMatch(/\[multiple\][^{]*\{[^}]*background-image: none;/);
+  });
+
+  it('isu-data-table-scroll contains absolutely positioned cell content (isu-sr-only)', () => {
+    expect(block('isu-data-table-scroll')).toContain('position: relative;');
+  });
+
+  it('isu-toggle-group-item separates an icon from its text', () => {
+    expect(block('isu-toggle-group-item')).toContain('gap: 0.5rem;');
+  });
+
+  it('isu-icon-button sizes the icon that createIconButton wraps', () => {
+    for (const name of ['isu-icon-button', 'isu-icon-button-sm', 'isu-icon-button-md', 'isu-icon-button-lg']) {
+      expect(block(name)).toMatch(/\.isu-icon-button-icon > svg:not\(\[width\]\) \{\s*width:/);
+    }
+  });
+
+  it('native checkbox and radio use the brand color', () => {
+    expect(block('isu-checkbox')).toContain('accent-color: var(--isu-primary);');
+    expect(block('isu-radio')).toContain('accent-color: var(--isu-primary);');
   });
 });

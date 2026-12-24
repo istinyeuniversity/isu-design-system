@@ -160,6 +160,29 @@ ToggleGroupSingle.parameters = {
   },
 };
 
+// Icon and text placed directly in the item, as an app writes it in its own markup.
+export const ToggleGroupMarkup = () => {
+  const group = document.createElement('div');
+  group.className = 'isu-toggle-group';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', 'View mode');
+  ['List', 'Grid'].forEach((label, index) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'isu-button isu-button-outline isu-button-sm isu-toggle-group-item';
+    item.setAttribute('aria-pressed', String(index === 0));
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '☰';
+    const text = document.createElement('span');
+    text.textContent = label;
+    item.append(icon, text);
+    group.append(item);
+  });
+  return group;
+};
+ToggleGroupMarkup.storyName = 'Toggle Group — markup with icons';
+
 export const ToggleGroupMultiple = ToggleGroupTemplate.bind({});
 ToggleGroupMultiple.storyName = 'Toggle Group — multiple';
 ToggleGroupMultiple.args = {
