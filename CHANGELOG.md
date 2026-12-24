@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.2.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.1.1...v3.2.0) (2026-12-24)
+
+Apps that keep their own copy of the shared pages (e.g. in the reverse proxy) should copy them again. If these pages are served under a strict CSP, `img-src` must allow `data:`; otherwise the browser blocks the favicon.
+
+### Features
+
+* **pages:** the ISU favicon is embedded in `503.html`, `404.html`, `403.html`, `500.html` and `maintenance.html` as a `data:` URI, so the tab shows it without a network request. It is readable on light and dark tabs
+
 ## [3.1.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.1.0...v3.1.1) (2026-12-22)
 
 With `isu.js` on `defer` or imported as a module, `data-isu-*` markup is now upgraded on `DOMContentLoaded` instead of while the script runs. Code at the top level of a later deferred script that uses the upgraded components should move to a `DOMContentLoaded` listener, or call `ISU.init()` first. When the library is loaded after `DOMContentLoaded`, the markup is upgraded in the next task.

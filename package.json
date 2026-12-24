@@ -1,6 +1,6 @@
 {
   "name": "isu-design-system",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "type": "module",
   "description": "Official design system for Istinye University - Tailwind CSS based components and styles",
   "main": "dist/isu.js",
@@ -62,8 +62,8 @@
   "scripts": {
     "tokens": "node build-tokens.js",
     "build:css": "npx tailwindcss -i ./src/css/isu.css -o ./dist/isu.css --minify",
-    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v3.1.1 | MIT */\"",
-    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v3.1.1 | MIT */\"",
+    "build:js": "esbuild src/js/index.js --bundle --format=iife --global-name=ISU --minify --outfile=dist/isu.js --banner:js=\"/*! isu-design-system v3.2.0 | MIT */\"",
+    "build:esm": "esbuild src/js/index.js --bundle --format=esm --minify --outfile=dist/isu.esm.js --banner:js=\"/*! isu-design-system v3.2.0 | MIT */\"",
     "build:theme": "esbuild src/js/theme-boot.js --bundle --format=iife --minify --outfile=dist/isu-theme.js",
     "build:types": "node scripts/build-types.mjs",
     "build:pages": "npm run tokens && node scripts/build-pages.mjs",
