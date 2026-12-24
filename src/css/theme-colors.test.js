@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 // A fixed Tailwind gray/red text color looks right in light theme only: in dark
 // theme it lands on a dark surface (cards, modals, popovers) and becomes
-// unreadable. Text colors come from the theme variables (--text-*, --error-solid),
+// unreadable. Text colors come from the theme variables (--text-*, --error),
 // which change with <html data-theme>.
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'isu.css'), 'utf8');
 
@@ -52,7 +52,7 @@ describe('secondary button in dark theme', () => {
   });
 });
 
-describe('primary fill in dark theme', () => {
+describe('solid fills in dark theme', () => {
   const tokens = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'generated/tokens.css'), 'utf8');
   const darkTokens = tokens.match(/\[data-theme="dark"\] \{([^}]*)\}/)[1];
   const darkToken = (name) => darkTokens.match(new RegExp(`--${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
@@ -66,9 +66,14 @@ describe('primary fill in dark theme', () => {
   };
   const contrastWithWhite = (hex) => 1.05 / (luminance(hex) + 0.05);
 
-  it.each(['isu-primary-solid', 'isu-primary-solid-hover'])('--%s meets AA (4.5:1) with white text', (name) => {
+  it.each(['isu-primary-solid', 'isu-primary-solid-hover', 'error-solid', 'error-solid-hover'])('--%s meets AA (4.5:1) with white text', (name) => {
     const value = darkToken(name);
     expect(value).toBeDefined();
     expect(contrastWithWhite(value)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('form error text uses --error, not the darker fill', () => {
+    const { body } = utilityBlocks().find(({ name }) => name === 'isu-form-error');
+    expect(body).toMatch(/\[data-theme='dark'\] & \{\s*color: var\(--error\);/);
   });
 });

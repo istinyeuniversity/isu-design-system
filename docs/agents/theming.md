@@ -70,7 +70,7 @@ Use these in app CSS instead of hex values; they change with the theme.
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
-| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text) |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text; for error text use `--error`) |
 | Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
 
@@ -94,6 +94,8 @@ dark surface, and white on it is only 2.54:1.
 |---|---|---|
 | `--isu-primary-solid` | `#007fff` (3.83:1) | `#2563eb` (5.17:1) |
 | `--isu-primary-solid-hover` | `#0066cc` (5.57:1) | `#1d4ed8` (6.70:1) |
+| `--error-solid` | `#dc2626` (4.83:1) | `#dc2626` (4.83:1) |
+| `--error-solid-hover` | `#b91c1c` (6.47:1) | `#b91c1c` (6.47:1) |
 
 ```css
 .app-badge {

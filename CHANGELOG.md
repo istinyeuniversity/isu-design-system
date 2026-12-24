@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+Light theme looks the same. In dark theme only the filled error button changes.
+
+### Bug Fixes
+
+* **dark theme:** white text on the error button meets AA contrast: 4.83:1 (was 2.77:1), 6.47:1 on hover (was 4.83:1). `--error-solid` and `--error-solid-hover` now have the light theme values; app CSS that uses `--error-solid` as a text color should use `--error` in dark theme, as `isu-form-error` does
+
 ## [3.2.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.1.1...v3.2.0) (2026-12-24)
 
 Apps that keep their own copy of the shared pages (e.g. in the reverse proxy) should copy them again. If these pages are served under a strict CSP, `img-src` must allow `data:`; otherwise the browser blocks the favicon.
