@@ -142,7 +142,7 @@ const ISU = {
   onThemeChange,
   getThemeScript,
   init: initAuto,
-  version: '3.2.0',
+  version: '3.2.1',
 };
 
 if (typeof window !== 'undefined') {

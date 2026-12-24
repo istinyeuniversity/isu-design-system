@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased
+## [3.2.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.0...v3.2.1) (2026-12-24)
 
 Light theme looks the same. In dark theme only the filled error button changes.
 
