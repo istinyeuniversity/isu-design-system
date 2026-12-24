@@ -2,8 +2,8 @@
 // Builds the shared pages apps serve on their own: dist/503.html (maintenance),
 // dist/404.html, dist/403.html and dist/500.html, plus dist/maintenance.html,
 // the 2.8 name of 503.html (deprecated, removed in 3.0). Each is a single,
-// self-contained HTML file: pages.css, the fonts (as data: URIs) and the logo
-// are inlined, so a page makes no network requests and works while the app
+// self-contained HTML file: pages.css, the fonts and favicon (as data: URIs)
+// and the logo are inlined, so a page makes no network requests and works while the app
 // it stands in for is down.
 
 import { buildSync } from 'esbuild';
@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDir = join(repoRoot, 'src/pages');
 const logoPath = join(repoRoot, 'src/assets/logos/tr/logo-white.svg');
+// The mark sits on a white plate so it stays readable on dark browser tabs.
+const faviconPath = join(repoRoot, 'src/assets/logos/favicon.png');
 const outDir = join(repoRoot, 'dist');
 
 // Bundle only the shared theme initializer so pages also work during outages.
@@ -24,6 +26,7 @@ const themeScript = buildSync({
 }).outputFiles[0].text;
 
 const BASE_MARKER = '/* @isu-page:base */';
+const FAVICON_MARKER = '<!-- @isu-page:favicon -->';
 const LOGO_MARKER = '<!-- @isu-page:logo -->';
 const ACTIONS_MARKER = '<!-- @isu-page:actions -->';
 const TEXTS_MARKER = '/* @isu-page:texts */ {}';
@@ -70,9 +73,15 @@ function buildLogo() {
     .trim();
 }
 
+function buildFavicon() {
+  const data = readFileSync(faviconPath).toString('base64');
+  return `<link rel="icon" type="image/png" href="data:image/png;base64,${data}">`;
+}
+
 function finish(html, page) {
   let out = replaceOnce(html, BASE_MARKER, read('../css/generated/pages.css') + read('pages.css'), page);
   out = replaceOnce(out, '/* @isu-page:theme */', themeScript, page);
+  out = replaceOnce(out, FAVICON_MARKER, buildFavicon(), page);
   out = replaceOnce(out, LOGO_MARKER, buildLogo(), page);
   out = inlineFonts(out);
   if (/url\(fonts\//.test(out)) throw new Error(`${page}: a font reference was not inlined`);

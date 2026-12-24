@@ -643,11 +643,11 @@ Self-contained pages for apps built on this design system, in `dist/`:
 | `403.html` | the user may not see the page |
 | `500.html` | unexpected server error |
 
-- **Self-contained**: fonts (Poppins, Space Grotesk) and the logo are inlined, so the pages make no network requests and render the same when the app's own assets or the internet are unreachable.
+- **Self-contained**: fonts (Poppins, Space Grotesk), the logo and the favicon are inlined, so the pages make no network requests and render the same when the app's own assets or the internet are unreachable.
 - **Language** follows the user's system language: Turkish for `tr*`, English otherwise (Turkish without JavaScript).
 - **Theme** follows the saved ISU preference, falling back to the OS. Animations stop under `prefers-reduced-motion`.
 
-Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in a later major release). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts and logo.
+Find them in an installed package at `node_modules/isu-design-system/dist/` (or resolve `isu-design-system/404.html` etc.). `maintenance.html`, the 2.8 name of `503.html`, is still built as an identical copy (deprecated, removed in a later major release). nginx and app examples: [docs/agents/pages.md](docs/agents/pages.md). Source: `src/pages/` (`page.html` template, `pages.js` content and `pages.css` standalone styles); `npm run build:pages` (part of `npm run build`) fills the template and inlines the fonts, logo and favicon.
 
 ## 🤖 Using with AI coding agents
 

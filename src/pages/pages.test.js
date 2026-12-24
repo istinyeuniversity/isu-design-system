@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { ERROR_PAGES } from './pages.js';
@@ -39,6 +40,19 @@ describe('shared pages', () => {
     expect(html).not.toMatch(/url\(fonts\//);
     expect(html).toContain('url(data:font/woff2;base64,');
     expect(html).toContain('class="isu-page-logo"');
+  });
+
+  it.each(Object.keys(pages))('%s embeds the favicon once, as a data: URI', (file) => {
+    const { document } = new JSDOM(pages[file]).window;
+    const icons = document.querySelectorAll('link[rel~="icon"]');
+    expect(icons).toHaveLength(1);
+    expect(icons[0].parentElement).toBe(document.head);
+
+    const prefix = 'data:image/png;base64,';
+    const href = icons[0].getAttribute('href');
+    expect(href.startsWith(prefix)).toBe(true);
+    const source = readFileSync(new URL('../assets/logos/favicon.png', import.meta.url));
+    expect(Buffer.from(href.slice(prefix.length), 'base64').equals(source)).toBe(true);
   });
 
   it.each(Object.keys(ERROR_PAGES))('%s.html follows the browser language', (code) => {

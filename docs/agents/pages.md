@@ -10,8 +10,10 @@ resolvable as `isu-design-system/<file>`):
 | `403.html` | 403 | the user may not see the page | home (`/`), back |
 | `500.html` | 500 | unexpected server error | try again, home (`/`) |
 
-- One file each: fonts and logo are inlined, no network requests. They work
-  when the app, its assets and the internet are all unreachable.
+- One file each: fonts, logo and favicon are inlined, no network requests. They
+  work when the app, its assets and the internet are all unreachable.
+- Under a strict CSP, `img-src` must allow `data:`; otherwise the browser blocks
+  the embedded favicon.
 - Turkish or English from the browser language; theme from the saved ISU preference, falling back to the OS.
 - Generic text, no app name: the same files serve every app. Do not edit the
   copies in `node_modules`; ask for a change in the design system instead.
