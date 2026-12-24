@@ -421,7 +421,7 @@ too, or its buttons turn ISU blue:
 These hex values are examples; use the app's own. White text on
 `--isu-primary-solid` should reach 4.5:1 contrast. In the same way, an app that
 overrides `--error` must also set `--error-solid` and `--error-solid-hover`
-(filled error button and form error text).
+(filled error button and light theme form error text).
 
 In the app's own CSS, change `background: var(--isu-primary)` under white text
 to `var(--isu-primary-solid)`. Keep `--isu-primary` for text, icons and borders.

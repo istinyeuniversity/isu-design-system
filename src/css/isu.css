@@ -993,6 +993,11 @@
   @apply text-sm mt-1;
   font-family: var(--font-body);
   color: var(--error-solid);
+
+  /* --error-solid is a fill under white text; as text it is too dark here. */
+  [data-theme='dark'] & {
+    color: var(--error);
+  }
 }
 @utility isu-container {
   /* ------ Layout Components ------ */

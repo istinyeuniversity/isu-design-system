@@ -89,8 +89,8 @@
   --error: #f87171;
   --error-bg: rgba(239, 68, 68, 0.1);
   --error-border: rgba(239, 68, 68, 0.3);
-  --error-solid: #f87171;
-  --error-solid-hover: #dc2626;
+  --error-solid: #dc2626;
+  --error-solid-hover: #b91c1c;
   --warning: #fbbf24;
   --warning-bg: rgba(245, 158, 11, 0.1);
   --warning-border: rgba(245, 158, 11, 0.3);
