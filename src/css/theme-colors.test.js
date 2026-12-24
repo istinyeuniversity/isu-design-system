@@ -150,3 +150,31 @@ describe('component gaps', () => {
     expect(block('isu-radio')).toContain('accent-color: var(--isu-primary);');
   });
 });
+
+describe('primary color in light theme', () => {
+  const light = [...tokensCss.matchAll(/:root \{([^}]*)\}/g)].map((m) => m[1]).join('');
+  const token = (name) => light.match(new RegExp(`--${name}: ([^;]+);`))?.[1];
+  const channels = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((value) => value / 255)
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrastWithWhite = (rgb) => 1.05 / (luminance(rgb) + 0.05);
+
+  it.each(['isu-primary-solid', 'isu-primary-solid-hover'])('--%s meets AA with white text', (name) => {
+    expect(contrastWithWhite(channels(token(name)))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('--isu-primary-text derives from --isu-primary and meets AA on white', () => {
+    const share = token('isu-primary-text').match(/^color-mix\(in srgb, var\(--isu-primary\) (\d+)%, black\)$/)?.[1];
+    expect(share).toBeDefined();
+    const mixed = channels(token('isu-primary')).map((value) => value * share / 100);
+    expect(contrastWithWhite(mixed)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('no class uses --isu-primary itself as a text color', () => {
+    expect(css).not.toMatch(/(?<![-\w])color: var\(--isu-primary[,)]/);
+    expect(css).not.toContain('text-(--isu-primary)');
+  });
+});

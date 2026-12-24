@@ -4,6 +4,7 @@
       "isu-primary": { "value": "#60a5fa" },
       "isu-primary-dark": { "value": "{scale.primary.500}" },
       "isu-primary-light": { "value": "#93c5fd" },
+      "isu-primary-text": { "value": "var(--isu-primary)" },
       "isu-primary-solid": { "value": "#2563eb" },
       "isu-primary-solid-hover": { "value": "#1d4ed8" },
       "isu-neutral": { "value": "{scale.neutral.700}" },

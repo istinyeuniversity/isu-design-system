@@ -408,7 +408,7 @@ too, or its buttons turn ISU blue:
 
 ```css
 :root {
-  --isu-primary: #7a1f3d;             /* links, icons, borders, focus */
+  --isu-primary: #7a1f3d;             /* icons, borders, focus; --isu-primary-text derives from it */
   --isu-primary-solid: #7a1f3d;       /* fills under white text */
   --isu-primary-solid-hover: #5e1730;
 }
@@ -424,7 +424,8 @@ overrides `--error` must also set `--error-solid` and `--error-solid-hover`
 (filled error button and light theme form error text).
 
 In the app's own CSS, change `background: var(--isu-primary)` under white text
-to `var(--isu-primary-solid)`. Keep `--isu-primary` for text, icons and borders.
+to `var(--isu-primary-solid)`, and `color: var(--isu-primary)` on text to
+`var(--isu-primary-text)`. Keep `--isu-primary` for icons and borders.
 
 ### 4.6 Theme switch
 

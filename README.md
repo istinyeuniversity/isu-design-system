@@ -1055,10 +1055,11 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 - **Primary Dark**: `var(--color-primary-dark)` → `#003eff`
 - **Neutral**: `var(--color-neutral)` → `#ededed`
 - **Neutral Dark**: `var(--color-neutral-dark)` → `#1a1a1a`
-- **Primary Solid**: `var(--isu-primary-solid)` → `#007fff` (dark theme: `#2563eb`) - Primary fill under white text or icons
-- **Primary Solid Hover**: `var(--isu-primary-solid-hover)` → `#0066cc` (dark theme: `#1d4ed8`)
+- **Primary Text**: `var(--isu-primary-text)` → `#0066cc`, 80% `--isu-primary` + 20% black (dark theme: `--isu-primary`) - Links and other primary-colored text
+- **Primary Solid**: `var(--isu-primary-solid)` → `#006ee6` (dark theme: `#2563eb`) - Primary fill under white text or icons
+- **Primary Solid Hover**: `var(--isu-primary-solid-hover)` → `#0059b8` (dark theme: `#1d4ed8`)
 
-In dark theme `--isu-primary` is a light blue for links, icons, borders and focus rings; use `--isu-primary-solid` for filled surfaces with white text (5.17:1, hover 6.70:1).
+`--isu-primary` (`#007fff`) is the brand color for icons, borders and focus rings; as small text on white it is only 3.83:1, so use `--isu-primary-text` there. In dark theme it is a light blue; use `--isu-primary-solid` for filled surfaces with white text (5.17:1, hover 6.70:1).
 
 ### Typography
 - **Heading**: Space Grotesk
