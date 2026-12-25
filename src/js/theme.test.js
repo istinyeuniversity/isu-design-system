@@ -72,6 +72,65 @@ describe('theme', () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  describe('switches in one frame (data-isu-theme-switching)', () => {
+    // jsdom has no layout: record what <html> looks like when styles are read.
+    const attrs = () => ({
+      theme: root.getAttribute('data-theme'),
+      preference: root.getAttribute('data-isu-theme-preference'),
+      switching: root.hasAttribute('data-isu-theme-switching'),
+    });
+    let steps;
+
+    beforeEach(() => {
+      steps = [];
+      Object.defineProperty(root, 'offsetHeight', {
+        configurable: true,
+        get() { steps.push({ step: 'styles', ...attrs() }); return 0; },
+      });
+    });
+
+    afterEach(() => { delete root.offsetHeight; });
+
+    it('computes styles with the new theme after the listeners, then removes the attribute', async () => {
+      const theme = await loadTheme();
+      const stop = theme.onThemeChange(() => steps.push({ step: 'event', ...attrs() }));
+
+      theme.setTheme('dark');
+      const dark = { theme: 'dark', preference: 'dark', switching: true };
+      expect(steps).toEqual([{ step: 'event', ...dark }, { step: 'styles', ...dark }]);
+      expect(root.hasAttribute('data-isu-theme-switching')).toBe(false);
+      stop();
+    });
+
+    it('does nothing when theme and preference stay the same', async () => {
+      const theme = await loadTheme();
+      theme.setTheme('dark');
+      steps = [];
+      const listener = vi.fn();
+      const stop = theme.onThemeChange(listener);
+
+      theme.setTheme('dark');
+      expect(listener).not.toHaveBeenCalled();
+      expect(steps).toEqual([]);
+      expect(root.hasAttribute('data-isu-theme-switching')).toBe(false);
+      stop();
+    });
+
+    it('also covers changes from the OS and another tab', async () => {
+      const system = mockSystemTheme(false);
+      const theme = await loadTheme();
+      theme.setTheme('system');
+      steps = [];
+
+      system.set(true);
+      expect(steps).toEqual([{ step: 'styles', theme: 'dark', preference: 'system', switching: true }]);
+      steps = [];
+      window.dispatchEvent(new StorageEvent('storage', { key: 'isu-theme', newValue: 'light' }));
+      expect(steps).toEqual([{ step: 'styles', theme: 'light', preference: 'light', switching: true }]);
+      expect(root.hasAttribute('data-isu-theme-switching')).toBe(false);
+    });
+  });
+
   it('a saved choice wins over the server default on the next page load', async () => {
     localStorage.setItem('isu-theme', 'dark');
     root.setAttribute('data-theme', 'light');

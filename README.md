@@ -630,6 +630,8 @@ import { setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 setTheme('system'); // 'light' | 'dark' | 'system' (follows the OS)
 ```
 
+The whole page changes in one frame: the theme API turns CSS transitions off during the switch, hover and focus transitions stay. Setting `data-theme` on `<html>` yourself skips this, so switch with the API or `data-isu-theme-*`.
+
 Theme API details and events: [docs/agents/theming.md](docs/agents/theming.md).
 
 ## 🚧 Shared pages: 503 (maintenance), 404, 403, 500

@@ -20,6 +20,7 @@
 
 const STORAGE_KEY = 'isu-theme';
 const PREFERENCE_ATTR = 'data-isu-theme-preference';
+const SWITCHING_ATTR = 'data-isu-theme-switching';
 const CHANGE_EVENT = 'isu:themechange';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 const PREFERENCES = { light: 'light', dark: 'dark', system: 'system' };
@@ -77,6 +78,11 @@ function writeStorage(preference) {
 /**
  * Writes the preference and the resolved theme to <html> and fires
  * `isu:themechange` on `document` when the applied theme or preference changed.
+ *
+ * The whole page changes in one frame: isu.css turns transitions off while
+ * `data-isu-theme-switching` is on <html>. Reading `offsetHeight` makes the
+ * browser compute the new colors before the attribute is removed, so nothing
+ * is left to animate. Listeners run inside, so their DOM changes are covered.
  * @param {ThemePreference} preference
  */
 function apply(preference) {
@@ -84,13 +90,16 @@ function apply(preference) {
   const theme = resolve(preference);
   const changed = root.getAttribute('data-theme') !== theme
     || root.getAttribute(PREFERENCE_ATTR) !== preference;
+  if (!changed) return;
+
+  root.setAttribute(SWITCHING_ATTR, '');
   root.setAttribute(PREFERENCE_ATTR, preference);
   root.setAttribute('data-theme', theme);
-  if (changed) {
-    /** @type {ThemeChangeDetail} */
-    const detail = { theme, preference };
-    document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail }));
-  }
+  /** @type {ThemeChangeDetail} */
+  const detail = { theme, preference };
+  document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail }));
+  void root.offsetHeight;
+  root.removeAttribute(SWITCHING_ATTR);
 }
 
 let initialized = false;

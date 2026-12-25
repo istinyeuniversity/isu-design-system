@@ -9458,3 +9458,17 @@
     transition-duration: 200ms;
   }
 }
+
+/* theme.js sets this attribute while it switches the theme, so every color
+   changes in one frame. In `base` because !important in an earlier layer wins
+   over !important in later layers and in unlayered app CSS. */
+@layer base {
+  :root[data-isu-theme-switching],
+  :root[data-isu-theme-switching] *,
+  :root[data-isu-theme-switching] *::before,
+  :root[data-isu-theme-switching] *::after,
+  :root[data-isu-theme-switching]::before,
+  :root[data-isu-theme-switching]::after {
+    transition: none !important;
+  }
+}

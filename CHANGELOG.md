@@ -25,6 +25,7 @@ Small text and filled buttons meet AA contrast (4.5:1) in both themes. No class 
 * **data table:** hidden content in `isu-data-table-scroll` no longer widens the page
 * **toggle group:** `isu-toggle-group-item` has a gap between icon and text; it replaces margins set on the icon, so they do not add up
 * **icon button:** an SVG without a `width` passed to `createIconButton` is visible
+* **theme:** switching between light and dark changes every color in one frame; colors no longer fade in layer by layer (up to about 1.3 s on nested content). Applies to `setTheme`, `toggleTheme`, `data-isu-theme-*`, OS and other-tab changes. Hover and focus transitions are unchanged
 
 ## [3.2.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.0...v3.2.1) (2026-12-24)
 
