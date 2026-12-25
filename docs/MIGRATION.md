@@ -1,11 +1,11 @@
-# Migrate an app to isu-design-system 3.1.1
+# Migrate an app to isu-design-system 3.3.0
 
 This file is written for coding agents. It is self-contained: follow it from
 top to bottom in the consuming app's repository. It covers every published
-2.x version, 3.0.0 and 3.1.0 as the starting point.
+2.x and 3.x version before it as the starting point.
 
-- Target version: `3.1.1`
-- Every `isu-*` class name that existed in 2.x still exists in 3.1.1.
+- Target version: `3.3.0`
+- Every `isu-*` class name that existed in 2.x still exists in 3.3.0.
 - `data-isu-*` attributes and JS factory options from 2.x keep working.
 - What can break: React / JSON Forms imports, plain Tailwind classes that the
   app got from `isu.css` by accident, code that depends on the inner markup
@@ -124,7 +124,7 @@ library classes in the same component too.
 ### 2.5 App overrides of library colors
 
 ```bash
-git grep -nE "\-\-(isu-primary|isu-primary-dark|error)[[:space:]]*:"
+git grep -nE "\-\-(isu-primary|isu-primary-dark|success|warning|error|info)[[:space:]]*:"
 ```
 
 Any match that *sets* the variable (not `var(--…)`) needs
@@ -169,7 +169,7 @@ sources (4.2), **copy them before this step**.
 **npm**
 
 ```bash
-npm install isu-design-system@3.1.1
+npm install isu-design-system@3.3.0
 ```
 
 Use the project's own package manager and commit the lock file. If the image
@@ -180,13 +180,13 @@ longer peer dependencies; keep them if the app itself uses them.
 versions of `isu.css` and `isu.js`.
 
 ```bash
-curl -fsSL https://cdn.jsdelivr.net/npm/isu-design-system@3.1.1/dist/isu.css -o <app-path>/isu.css
-curl -fsSL https://cdn.jsdelivr.net/npm/isu-design-system@3.1.1/dist/isu.js -o <app-path>/isu.js
+curl -fsSL https://cdn.jsdelivr.net/npm/isu-design-system@3.3.0/dist/isu.css -o <app-path>/isu.css
+curl -fsSL https://cdn.jsdelivr.net/npm/isu-design-system@3.3.0/dist/isu.js -o <app-path>/isu.js
 ```
 
 If the app adds a manual cache-busting query (`isu.css?v=…`), update it.
 
-**CDN:** change the version in every URL to `@3.1.1`. Update or remove
+**CDN:** change the version in every URL to `@3.3.0`. Update or remove
 `integrity` hashes, which no longer match.
 
 ## Step 4: Fix what step 2 found
@@ -307,7 +307,7 @@ Preferred: use the library class.
 | `text-sm` for body text | `isu-body-sm` (also sets a theme color) |
 | `text-gray-900` | `color: var(--text-primary)` |
 | `text-gray-400` | `color: var(--text-muted)` |
-| `text-primary` | `color: var(--isu-primary)` |
+| `text-primary` | `color: var(--isu-primary-text)` |
 | `mb-3` on a card title | `isu-card-title` |
 | `mt-4 pt-4 border-t border-neutral/20` on a card footer | `isu-card-footer` |
 | badge sizes `text-sm px-3 py-1` / `text-base px-4 py-1.5` | `isu-badge-md` / `isu-badge-lg` |
@@ -378,7 +378,7 @@ classes the app uses** from this list into the app's own CSS, loaded after
 ```
 
 Classes such as `mt-4`, `flex`, `grid`, `gap-4` and `p-6` still happen to be in
-`isu.css` 3.1.1. They are not a public API either and can disappear in any
+`isu.css` 3.3.0. They are not a public API either and can disappear in any
 release. Do not add new uses; mention existing ones in the report.
 
 ### 4.4 Changed factory output and options
@@ -479,7 +479,7 @@ it in the project root. It also works for vendored and CDN apps; it needs Node
 18 or newer, but no `package.json`.
 
 ```bash
-npx isu-design-system@3.1.1 agents
+npx isu-design-system@3.3.0 agents
 ```
 
 It writes `.agents/skills/isu-design-system/` and
@@ -495,7 +495,14 @@ It writes `.agents/skills/isu-design-system/` and
   lighter than its card, and form, breadcrumb and pagination text is more
   readable.
 - Native scrollbars and date inputs follow the dark theme.
-- The filled error button is a slightly darker red.
+- The filled error button is a slightly darker red. Since 3.3.0 the primary,
+  success and warning buttons, toasts and completed steps are darker too, and
+  toast icons are white.
+- Light theme, since 3.3.0: links, badges, alerts, status badges and muted text
+  (captions, placeholders) are darker, so small text meets AA contrast. In dark
+  theme, muted text and error text are slightly lighter.
+- Since 3.3.0 icons in an `isu-toggle-group-item` get their spacing from `gap`;
+  an extra margin on the icon no longer adds to it.
 - Tooltips show again on hover and focus.
 - Open menus are no longer cut off inside scrolling containers.
 
@@ -511,9 +518,9 @@ step 4.
 
 1. Repeat the searches in step 2. The remaining matches must be intentional.
 2. Run the project's build, type check, lint and tests.
-3. `npx isu-design-system@3.1.1 agents --check` exits with 0.
+3. `npx isu-design-system@3.3.0 agents --check` exits with 0.
 4. Run the app and open its main pages. In the browser console:
-   - `ISU.version` returns `"3.1.1"` (only when `isu.js` is loaded with a script
+   - `ISU.version` returns `"3.3.0"` (only when `isu.js` is loaded with a script
      tag or the main entry is imported);
    - there are no errors and no deprecation warnings from the library;
    - `isu.css` and `isu.js` load with status 200;
@@ -534,7 +541,7 @@ checks for a person to do.
 ## Step 8: Report
 
 ```text
-isu-design-system: <old version> -> 3.1.1 (<npm | vendored | CDN>)
+isu-design-system: <old version> -> 3.3.0 (<npm | vendored | CDN>)
 Changed: <files and why, by step number>
 Search results left on purpose: <list or none>
 Checks run: <command -> pass/fail>
