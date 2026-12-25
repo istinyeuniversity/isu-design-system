@@ -18,6 +18,7 @@ import { createSlider } from '../components/Slider.js';
 import { createRating } from '../components/Rating.js';
 import { createFileUpload } from '../components/FileUpload.js';
 import { createSearchbar } from '../components/Searchbar.js';
+import { createChip } from '../components/Chip.js';
 import { createCopyLink } from '../components/CopyLink.js';
 import { createSkeleton } from '../components/Skeleton.js';
 import { createKbd } from '../components/Kbd.js';
@@ -80,6 +81,7 @@ const ISU = {
   createFileUpload,
   createCombobox,
   createSearchbar,
+  createChip,
   createCopyLink,
   createSkeleton,
   createKbd,
@@ -192,6 +194,7 @@ export {
   createFileUpload,
   createCombobox,
   createSearchbar,
+  createChip,
   createCopyLink,
   createSkeleton,
   createKbd,

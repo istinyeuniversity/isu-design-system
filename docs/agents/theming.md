@@ -70,7 +70,8 @@ Use these in app CSS instead of hex values; they change with the theme.
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
-| Status | `--success`, `--error`, `--warning`, `--info`, each with `-text` (status text, AA on white, on `-bg` and in dark theme), `-bg` and `-border`; the plain color is for icons, borders and dots; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text; for error text use `--error-text`) |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-text` (status text, AA on white, on `-bg` and in dark theme), `-bg` and `-border`; the plain color is for icons, borders and dots; `--success-solid`, `--warning-solid`, `--error-solid` (each with `-hover`) and `--info-solid` (fills under white text, AA in both themes) |
+| Charts | `--isu-chart-1` … `--isu-chart-6` (series colors) |
 | Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
 
@@ -100,8 +101,18 @@ dark surface, and white on it is only 2.54:1.
 |---|---|---|
 | `--isu-primary-solid` | `#006ee6` (4.80:1) | `#2563eb` (5.17:1) |
 | `--isu-primary-solid-hover` | `#0059b8` (6.73:1) | `#1d4ed8` (6.70:1) |
+| `--success-solid` | `#047857` (5.48:1) | `#047857` (5.48:1) |
+| `--success-solid-hover` | `#065f46` (7.68:1) | `#065f46` (7.68:1) |
+| `--warning-solid` | `#b45309` (5.02:1) | `#b45309` (5.02:1) |
+| `--warning-solid-hover` | `#92400e` (7.09:1) | `#92400e` (7.09:1) |
+| `--info-solid` | `#2563eb` (5.17:1) | `#2563eb` (5.17:1) |
 | `--error-solid` | `#dc2626` (4.83:1) | `#dc2626` (4.83:1) |
 | `--error-solid-hover` | `#b91c1c` (6.47:1) | `#b91c1c` (6.47:1) |
+
+For chart series take `--isu-chart-1`, `--isu-chart-2`, … in this order: neighbors
+stay distinguishable with color blindness, and each color has at least 3:1 on a
+card. Do not use `--warning` or `--error` for a series that is not a warning or
+an error. The colors are for bars and lines, not for text.
 
 ```css
 .app-badge {

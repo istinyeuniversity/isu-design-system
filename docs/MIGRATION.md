@@ -421,7 +421,10 @@ too, or its buttons turn ISU blue:
 These hex values are examples; use the app's own. White text on
 `--isu-primary-solid` should reach 4.5:1 contrast. In the same way, an app that
 overrides `--error` must also set `--error-solid` and `--error-solid-hover`
-(filled error button and light theme form error text). An app that overrides
+(filled error button and light theme form error text), and one that overrides
+`--success`, `--warning` or `--info` the matching `--success-solid`,
+`--warning-solid` (both with `-hover`) or `--info-solid` (filled buttons, toasts,
+completed steps). An app that overrides
 `--success`, `--warning`, `--error` or `--info` must also set the matching
 `--success-text`, `--warning-text`, `--error-text` or `--info-text` in light
 theme; in dark theme they derive from the plain color.

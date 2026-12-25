@@ -79,7 +79,7 @@ const preview = {
         method: 'alphabetical',
         order: [
           'Foundations',
-          'Layout', ['Form Grid', 'Field Widths', 'Grid', 'Container', 'Flex', 'Splitter'],
+          'Layout', ['Form Grid', 'Field Widths', 'Grid', 'Container', 'Flex', 'Splitter', 'Hero'],
           'Forms', 'Actions', 'Navigation', 'Data Display', 'Feedback', 'Overlays', 'Pages',
         ],
       },

@@ -165,18 +165,18 @@
 }
 @utility isu-button-success {
   @apply isu-button text-white focus-visible:ring-green-500/20;
-  background-color: var(--success);
+  background-color: var(--success-solid);
 
   &:hover {
-    background-color: #059669;
+    background-color: var(--success-solid-hover);
   }
 }
 @utility isu-button-warning {
   @apply isu-button text-white focus-visible:ring-yellow-500/20;
-  background-color: var(--warning);
+  background-color: var(--warning-solid);
 
   &:hover {
-    background-color: #d97706;
+    background-color: var(--warning-solid-hover);
   }
 }
 @utility isu-button-error {
@@ -605,15 +605,15 @@
   }
 }
 @utility isu-fab-success {
-  background-color: var(--success);
+  background-color: var(--success-solid);
   &:hover {
-    background-color: #059669;
+    background-color: var(--success-solid-hover);
   }
 }
 @utility isu-fab-error {
-  background-color: var(--error);
+  background-color: var(--error-solid);
   &:hover {
-    background-color: #dc2626;
+    background-color: var(--error-solid-hover);
   }
 }
 @utility isu-icon-button {
@@ -2714,25 +2714,25 @@
   }
 
   &.isu-toast-success {
-    background-color: var(--success);
+    background-color: var(--success-solid);
     color: white;
     border-color: var(--success-border);
   }
 
   &.isu-toast-error {
-    background-color: var(--error);
+    background-color: var(--error-solid);
     color: white;
     border-color: var(--error-border);
   }
 
   &.isu-toast-info {
-    background-color: var(--info);
+    background-color: var(--info-solid);
     color: white;
     border-color: var(--info-border);
   }
 
   &.isu-toast-warning {
-    background-color: var(--warning);
+    background-color: var(--warning-solid);
     color: white;
     border-color: var(--warning-border);
   }
@@ -2743,45 +2743,61 @@
   }
 }
 @utility isu-toast-success {
-  background-color: var(--success);
+  background-color: var(--success-solid);
   color: white;
   border-color: var(--success-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--success);
+    background-color: var(--success-solid);
     color: white;
     border-color: var(--success-border);
   }
 }
 @utility isu-toast-error {
-  background-color: var(--error);
+  background-color: var(--error-solid);
   color: white;
   border-color: var(--error-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--error);
+    background-color: var(--error-solid);
     color: white;
     border-color: var(--error-border);
   }
 }
 @utility isu-toast-info {
-  background-color: var(--info);
+  background-color: var(--info-solid);
   color: white;
   border-color: var(--info-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--info);
+    background-color: var(--info-solid);
     color: white;
     border-color: var(--info-border);
   }
 }
 @utility isu-toast-warning {
-  background-color: var(--warning);
+  background-color: var(--warning-solid);
   color: white;
   border-color: var(--warning-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--warning);
+    background-color: var(--warning-solid);
     color: white;
     border-color: var(--warning-border);
   }
@@ -2958,8 +2974,8 @@
   }
 
   &.isu-step .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -2994,14 +3010,14 @@
   }
 
   &.step .step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
   & .isu-step .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3174,8 +3190,8 @@
   }
 
   &.completed .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3242,8 +3258,8 @@
   }
 
   &.completed .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3292,8 +3308,8 @@
   transition: all 0.3s ease;
 
   .isu-step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3320,8 +3336,8 @@
   transition: all 0.3s ease;
 
   .isu-step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3442,8 +3458,8 @@
   }
 
   &.completed .step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -6816,8 +6832,8 @@
   transition: all 0.3s ease;
 
   .step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -9235,6 +9251,198 @@
   position: sticky;
   top: 0;
   z-index: 30;
+}
+
+/* Tag: a label in a color the user picks. The color carries no status meaning. */
+@utility isu-tag {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium;
+  font-family: var(--font-body);
+}
+@utility isu-tag-gray {
+  background-color: #e5e7eb;
+  color: #374151;
+
+  [data-theme='dark'] & {
+    background-color: rgb(163 163 163 / 0.2);
+    color: #d4d4d4;
+  }
+}
+@utility isu-tag-blue {
+  background-color: #dbeafe;
+  color: #1e40af;
+
+  [data-theme='dark'] & {
+    background-color: rgb(96 165 250 / 0.2);
+    color: #93c5fd;
+  }
+}
+@utility isu-tag-green {
+  background-color: #dcfce7;
+  color: #166534;
+
+  [data-theme='dark'] & {
+    background-color: rgb(74 222 128 / 0.2);
+    color: #86efac;
+  }
+}
+@utility isu-tag-yellow {
+  background-color: #fef9c3;
+  color: #854d0e;
+
+  [data-theme='dark'] & {
+    background-color: rgb(250 204 21 / 0.2);
+    color: #fde047;
+  }
+}
+@utility isu-tag-orange {
+  background-color: #fed7aa;
+  color: #9a3412;
+
+  [data-theme='dark'] & {
+    background-color: rgb(251 146 60 / 0.2);
+    color: #fdba74;
+  }
+}
+@utility isu-tag-red {
+  background-color: #fee2e2;
+  color: #991b1b;
+
+  [data-theme='dark'] & {
+    background-color: rgb(248 113 113 / 0.2);
+    color: #fca5a5;
+  }
+}
+@utility isu-tag-purple {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+
+  [data-theme='dark'] & {
+    background-color: rgb(192 132 252 / 0.2);
+    color: #d8b4fe;
+  }
+}
+
+/* Chip: a selectable button (aria-pressed) or a removable value. */
+@utility isu-chip {
+  @apply inline-flex items-center rounded-full transition-colors;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 1px 0.75rem;
+  border: 1px solid var(--border-secondary);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+
+  &:is(button):not(:disabled) {
+    cursor: pointer;
+  }
+
+  &:is(button):not(:disabled):hover {
+    background-color: var(--bg-hover);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-pressed='true']:not(:disabled):hover {
+    border-color: var(--isu-primary);
+    background-color: color-mix(in srgb, var(--isu-primary) 8%, transparent);
+    color: var(--isu-primary-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+@utility isu-chip-remove {
+  @apply inline-flex items-center justify-center rounded-full transition-colors;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 0;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+/* Code block: long lines scroll sideways instead of wrapping. */
+@utility isu-code-block {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre;
+
+  & code {
+    font: inherit;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Hero: text over a photo. Same look in both themes; use it with data-theme="dark"
+   so that components inside it are dark too. */
+@utility isu-hero {
+  /* The overlay lets 15% of the photo through, so only near-white text reaches
+     4.5:1 where a white spot meets its lightest corner (4.7:1). */
+  --text-primary: #fafafa;
+  --text-secondary: #fafafa;
+  --text-tertiary: #fafafa;
+  --text-muted: #fafafa;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #0a0a0a;
+  color: var(--text-primary);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(to bottom right, rgb(10 10 10 / 0.85), rgb(29 78 216 / 0.85));
+  }
+}
+@utility isu-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ============================================

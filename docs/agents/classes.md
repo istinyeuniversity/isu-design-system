@@ -163,6 +163,25 @@ From JS, `createToast()` returns an unpositioned `isu-toast-item` for your own s
 Badge variants: `isu-badge-primary`, `-secondary`, `-success`, `-warning`, `-error`; sizes `-sm`, `-md`, `-lg`.
 Status: `isu-status-in-progress`, `-pending`, `-hr`, `-completed`, `-rejected`.
 
+### Tag
+```html
+<span class="isu-tag isu-tag-orange">Altyapı</span>
+```
+For labels whose color the user picks. Tones: `isu-tag-gray`, `-blue`, `-green`, `-yellow`, `-orange`, `-red`, `-purple`.
+When the color means a status, use a badge instead.
+
+### Chip — behavior: `data-isu-chip`
+```html
+<button type="button" class="isu-chip" data-isu-chip aria-pressed="true">Yazılım</button>
+<button type="button" class="isu-chip" data-isu-chip aria-pressed="false">Altyapı</button>
+
+<span class="isu-chip">Ayşe Yılmaz
+  <button type="button" class="isu-chip-remove" data-isu-dismiss aria-label="Kaldır: Ayşe Yılmaz">×</button>
+</span>
+```
+A click flips `aria-pressed` and fires a bubbling `change` event on the chip. Leave `data-isu-chip` out when the
+app sets `aria-pressed` itself (e.g. React state). `data-isu-dismiss` removes the chip from the page.
+
 ### Spinner, progress, skeleton
 ```html
 <div class="isu-spinner isu-spinner-md" role="status" aria-label="Yükleniyor"></div>
@@ -560,6 +579,25 @@ Sizes `isu-avatar-xs` … `-2xl`; shapes `isu-avatar-square`, `-rounded`; colors
 <div data-isu-copy-link data-url="https://istinye.edu.tr/davet/7f3a" data-label="Davet bağlantısı"></div>
 ```
 
+### Code block
+```html
+<pre class="isu-code-block" tabindex="0" role="region" aria-label="Örnek istek"><code>curl https://api.example.edu/projects</code></pre>
+```
+Long lines scroll sideways; `tabindex="0"` lets keyboard users scroll them.
+
+### Hero (text over a photo)
+```html
+<section class="isu-hero" data-theme="dark">
+  <img class="isu-hero-image" src="/static/campus.jpg" alt="">
+  <h1 class="isu-heading-1">Tüm projeler tek yerde</h1>
+  <p class="isu-body">Planla, izle ve raporla.</p>
+</section>
+```
+Looks the same in both themes. The class adds the dark overlay and near-white text, at least 4.5:1 on any photo.
+`data-theme="dark"` makes the components inside it dark. Padding and layout are the app's own.
+For a label use `isu-badge isu-badge-secondary`; the other badges and the tags are translucent in dark theme and
+lose contrast on a bright photo.
+
 ### Typography
 ```html
 <h1 class="isu-heading-1">Başlık</h1>
@@ -600,7 +638,7 @@ needs one call:
 ```
 
 `init` is idempotent: calling it again on the same markup does nothing.
-Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
+Click actions (`data-isu-dismiss`, `data-isu-chip`, `data-isu-close`, `data-isu-nav-toggle`,
 `data-isu-theme-toggle`, `data-isu-theme-set`) work for any markup once `init` has run anywhere on the page.
 
 ## Reference: every `data-isu-*`
@@ -610,7 +648,8 @@ Click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`,
 | `data-isu-modal-target="#id"` | button | Opens the `<template id>` as a modal (`data-title`, `data-size`, …) |
 | `data-isu-drawer-target="#id"` | button | Opens the `<template id>` as a drawer (`data-title`, `data-side`, …) |
 | `data-isu-close` | element in a modal/drawer | Closes it |
-| `data-isu-dismiss` | button in alert/banner/toast | Removes it (or the closest match of its value, e.g. `data-isu-dismiss=".my-box"`) |
+| `data-isu-chip` | `isu-chip` button | Flips `aria-pressed` and fires `change` |
+| `data-isu-dismiss` | button in alert/banner/toast/chip | Removes it (or the closest match of its value, e.g. `data-isu-dismiss=".my-box"`) |
 | `data-isu-nav-toggle` | button with `aria-controls` | Toggles `is-open` on the target |
 | `data-isu-theme-toggle` | button | Switches the app between light and dark; `aria-pressed` = dark |
 | `data-isu-theme-set="light\|dark\|system"` | button | Switches to that theme (`system` follows the OS); `aria-pressed` = current choice |

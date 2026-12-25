@@ -390,7 +390,7 @@ Shows the ISU calendar; the form still submits `birth_date=2001-05-14` (YYYY-MM-
 <aside class="isu-sidebar" data-isu-sidebar>…`.isu-sidebar-group` items open/close…</aside>
 <button class="isu-nav-mobile-btn" data-isu-nav-toggle aria-controls="main-menu" aria-expanded="false">☰</button>
 <button data-isu-close>Cancel</button>          <!-- inside a modal or drawer -->
-<button data-isu-dismiss aria-label="Close">×</button>  <!-- inside an alert, banner or toast -->
+<button data-isu-dismiss aria-label="Close">×</button>  <!-- inside an alert, banner, toast or chip -->
 <div data-isu-copy-link data-url="https://example.edu"></div>
 ```
 
@@ -422,7 +422,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createChip`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -806,6 +806,12 @@ dismiss function while visible or waiting. Clearing the queue leaves standalone
 - `.isu-sidebar`, `.isu-sidebar-header`, `.isu-sidebar-section`, `.isu-sidebar-group`, `.isu-sidebar-link` - Sidebar structure with nested groups
 - `.isu-sidebar-badge`, `.isu-sidebar-divider`, `.isu-sidebar-footer` - Sidebar utility parts
 
+### Tag, Chip, Code Block and Hero
+- `.isu-tag` - Label in a user-picked color: `.isu-tag-gray/blue/green/yellow/orange/red/purple`
+- `.isu-chip`, `.isu-chip-remove` - Selectable (`aria-pressed`) or removable pill (`createChip`, `data-isu-chip`)
+- `.isu-code-block` - Monospace block that scrolls sideways
+- `.isu-hero`, `.isu-hero-image` - Readable text over a photo
+
 ### Feedback Components
 - `.isu-banner` - Page-level alert strip (full-width). **Alert is inline (card içi), Toast is transient (kayıp), Banner is global and persistent.**
   - `.isu-banner-info`, `.isu-banner-success`, `.isu-banner-warning`, `.isu-banner-error` - Variant colors (left-border accent)
@@ -1059,6 +1065,8 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 - **Primary Solid**: `var(--isu-primary-solid)` → `#006ee6` (dark theme: `#2563eb`) - Primary fill under white text or icons
 - **Primary Solid Hover**: `var(--isu-primary-solid-hover)` → `#0059b8` (dark theme: `#1d4ed8`)
 - **Status Text**: `var(--success-text)`, `var(--warning-text)`, `var(--error-text)`, `var(--info-text)` - Status-colored text; `var(--success)` etc. are for icons, borders and dots
+- **Status Solid**: `var(--success-solid)`, `var(--warning-solid)`, `var(--error-solid)`, `var(--info-solid)` - Status fills under white text
+- **Chart Series**: `var(--isu-chart-1)` … `var(--isu-chart-6)` - Series colors, in this order
 
 `--isu-primary` (`#007fff`) is the brand color for icons, borders and focus rings; as small text on white it is only 3.83:1, so use `--isu-primary-text` there. In dark theme it is a light blue; use `--isu-primary-solid` for filled surfaces with white text (5.17:1, hover 6.70:1).
 
@@ -1144,12 +1152,12 @@ Edit `tokens/layout.json` and run `npm run build` to update widths in both place
 
 | Category | Examples |
 |---|---|
-| Foundations | Typography, Logo, Keyboard Shortcuts |
-| Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter |
+| Foundations | Typography, Logo, Keyboard Shortcuts, Chart Colors |
+| Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter, Hero |
 | Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload |
-| Actions | Button, Icon Button, FAB, Copy Link |
+| Actions | Button, Icon Button, FAB, Copy Link, Chip |
 | Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
-| Data Display | Card, Badge, Table, Tree, Timeline, Stat |
+| Data Display | Card, Badge, Tag, Code Block, Table, Tree, Timeline, Stat |
 | Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
 | Overlays | Modal, Drawer, Tooltip, Popover |
 | Pages | Status Pages (403, 404, 500, 503) |

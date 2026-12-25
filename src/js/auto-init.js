@@ -9,6 +9,7 @@ import { createMultiSelect } from '../components/MultiSelect.js';
 import { parseIsoDate, toIsoDate } from './dates.js';
 import { createDatePicker, createDateRangePicker } from '../components/DatePicker.js';
 import { createCopyLink } from '../components/CopyLink.js';
+import { removeChip, toggleChip } from './behaviors/chip.js';
 import { wirePopover } from './behaviors/popover.js';
 import { wireMenu } from './behaviors/menu.js';
 import { enhanceSidebarInteractions } from './behaviors/sidebar.js';
@@ -371,13 +372,14 @@ function initCopyLinks(root) {
 }
 
 // Click actions that need no per-element setup; one listener on the document.
-//   data-isu-dismiss       removes the closest alert / banner / toast
+//   data-isu-dismiss       removes the closest alert / banner / toast / chip
+//   data-isu-chip          selects or clears a chip (aria-pressed), fires `change`
 //   data-isu-close         closes the modal or drawer it is inside
 //   data-isu-nav-toggle    opens/closes the element named in aria-controls
 //                          (navbar mobile menu) and updates aria-expanded
 //   data-isu-theme-toggle  switches the whole app between light and dark
 //   data-isu-theme-set     switches to its value: light, dark or system
-const DISMISSABLE = '.isu-alert, .isu-banner, .isu-toast-item, .isu-toast';
+const DISMISSABLE = '.isu-alert, .isu-banner, .isu-toast-item, .isu-toast, .isu-chip';
 
 function onDelegatedClick(event) {
   const target = event.target instanceof Element ? event.target : null;
@@ -387,7 +389,14 @@ function onDelegatedClick(event) {
   if (dismiss) {
     const selector = dismiss.getAttribute('data-isu-dismiss');
     const box = selector ? dismiss.closest(selector) : dismiss.closest(DISMISSABLE);
-    if (box) box.remove();
+    if (box && box.matches('.isu-chip')) removeChip(box);
+    else if (box) box.remove();
+    return;
+  }
+
+  const chip = target.closest('[data-isu-chip]');
+  if (chip) {
+    toggleChip(chip);
     return;
   }
 

@@ -236,4 +236,66 @@ describe('status and muted text', () => {
     // isu-form-error uses --error in dark theme only, where it meets AA.
     expect(offenders.sort()).toEqual(['isu-form-error', 'isu-icon-button-danger', 'isu-rating', 'isu-rating-star-filled']);
   });
+
+  it.each(['light', 'dark'])('%s theme: white text meets AA on every solid fill', (theme) => {
+    const fills = [...themes.light.matchAll(/--([\w-]+-solid(?:-hover)?):/g)].map((m) => m[1]);
+    expect(fills.length).toBeGreaterThanOrEqual(9);
+    const low = fills.filter((name) => contrast([255, 255, 255], color(theme, name)) < 4.5);
+    expect(low).toEqual([]);
+  });
+
+  it('no rule puts white text on a plain status color', () => {
+    const rules = [...css.matchAll(/(?:^|[;{}])([^;{}]*)\{([^{}]*)/g)].map((m) => m[2]);
+    const offenders = rules.filter((body) =>
+      /background-color: var\(--(?:success|warning|error|info)\)/.test(body) && /(?<![\w-])color: white/.test(body));
+    expect(offenders).toEqual([]);
+    for (const name of ['isu-button-success', 'isu-button-warning', 'isu-fab-success', 'isu-fab-error']) {
+      expect(utilityBlocks().find((b) => b.name === name).body).toMatch(/background-color: var\(--\w+-solid\)/);
+    }
+    // The colored feedback icons would disappear on a toast of the same color.
+    for (const variant of ['success', 'error', 'info', 'warning']) {
+      expect(utilityBlocks().find((b) => b.name === `isu-toast-${variant}`).body)
+        .toMatch(/\.isu-feedback-icon \{\s*color: white;/);
+    }
+  });
+
+  it.each(cases)('%s theme on --%s: --text-tertiary meets AA', (theme, surface) => {
+    expect(contrast(color(theme, 'text-tertiary'), color(theme, surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(cases)('%s theme on --%s: tags and the selected chip meet AA', (theme, surface) => {
+    const base = color(theme, surface);
+    const tags = utilityBlocks().filter(({ name }) => /^isu-tag-/.test(name));
+    expect(tags).toHaveLength(7);
+    for (const { name, body } of tags) {
+      const [lightRule, darkRule] = body.split("[data-theme='dark'] &");
+      const rule = theme === 'light' ? lightRule : darkRule;
+      const text = hexToRgb(rule.match(/(?<![\w-])color: (#[0-9a-f]{6})/)[1]);
+      const fill = theme === 'light'
+        ? hexToRgb(rule.match(/background-color: (#[0-9a-f]{6})/)[1])
+        : mix(rule.match(/rgb\((\d+) (\d+) (\d+)/).slice(1).map(Number), base, 0.2);
+      expect(contrast(text, fill), name).toBeGreaterThanOrEqual(4.5);
+    }
+    // Light --isu-primary-text is 80% of the brand color mixed with black.
+    const primary = theme === 'light' ? hexToRgb('#007fff') : color('dark', 'isu-primary');
+    const text = theme === 'light' ? mix(primary, [0, 0, 0], 0.8) : primary;
+    expect(contrast(text, mix(primary, base, 0.08))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(['light', 'dark'])('%s theme: chart colors reach 3:1 on a card', (theme) => {
+    const card = color(theme, theme === 'light' ? 'bg-primary' : 'bg-tertiary');
+    for (let i = 1; i <= 6; i += 1) {
+      expect(contrast(color(theme, `isu-chart-${i}`), card), `chart ${i}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('hero text meets AA where a white photo meets the lightest part of the overlay', () => {
+    const { body } = utilityBlocks().find((b) => b.name === 'isu-hero');
+    const [r, g, b, alpha] = body.match(/rgb\(29 78 216 \/ [\d.]+/)[0].match(/[\d.]+/g).map(Number);
+    const texts = [...body.matchAll(/--text-[\w-]+: (#[0-9a-f]{6})/g)].map((m) => m[1]);
+    expect(texts).toHaveLength(4);
+    for (const text of texts) {
+      expect(contrast(hexToRgb(text), mix([r, g, b], [255, 255, 255], alpha))).toBeGreaterThanOrEqual(4.5);
+    }
+  });
 });
