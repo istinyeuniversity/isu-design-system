@@ -175,7 +175,7 @@ describe('primary color in light theme', () => {
 
   it('no class uses --isu-primary itself as a text color', () => {
     expect(css).not.toMatch(/(?<![-\w])color: var\(--isu-primary[,)]/);
-    expect(css).not.toContain('text-(--isu-primary)');
+    expect(css).not.toMatch(/text-\(--isu-primary\)/);
   });
 });
 
@@ -210,8 +210,9 @@ describe('status and muted text', () => {
     return (high + 0.05) / (low + 0.05);
   };
 
-  const cases = ['light', 'dark'].flatMap((theme) => ['bg-primary', 'bg-secondary', 'bg-tertiary']
-    .map((surface) => [theme, surface]));
+  // Tailwind scans this file too: a surface name written out here would ship as a class.
+  const cases = ['light', 'dark'].flatMap((theme) => ['primary', 'secondary', 'tertiary']
+    .map((surface) => [theme, `bg-${surface}`]));
 
   it.each(cases)('%s theme on --%s: status text meets AA, also in an alert description', (theme, surface) => {
     const base = color(theme, surface);
@@ -283,7 +284,7 @@ describe('status and muted text', () => {
   });
 
   it.each(['light', 'dark'])('%s theme: chart colors reach 3:1 on a card', (theme) => {
-    const card = color(theme, theme === 'light' ? 'bg-primary' : 'bg-tertiary');
+    const card = color(theme, `bg-${theme === 'light' ? 'primary' : 'tertiary'}`);
     for (let i = 1; i <= 6; i += 1) {
       expect(contrast(color(theme, `isu-chart-${i}`), card), `chart ${i}`).toBeGreaterThanOrEqual(3);
     }
