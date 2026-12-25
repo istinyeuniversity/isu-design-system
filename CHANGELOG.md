@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.3.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.1...v3.3.0) (2026-12-25)
+
+Small text and filled buttons meet AA contrast (4.5:1) in both themes. No class or variable is removed and `--isu-primary` stays `#007fff`, but the light theme looks slightly darker: links, badges, alerts, muted text and filled buttons change color, so visual snapshots will differ. Apps that set their own `--isu-primary`, `--success`, `--warning`, `--error` or `--info` should also set the matching `-solid` and `-text` variables (`docs/MIGRATION.md`, 4.5).
+
+### Features
+
+* **tokens:** text colors `--isu-primary-text` (derived from `--isu-primary`), `--success-text`, `--warning-text`, `--error-text`, `--info-text`; fills under white text `--success-solid`, `--warning-solid` (both with `-hover`) and `--info-solid`. The plain colors are for icons, borders and dots
+* **charts:** `--isu-chart-1` to `--isu-chart-6`, series colors for both themes; neighbors stay distinguishable with color blindness
+* **tag:** `isu-tag` with `isu-tag-gray`, `-blue`, `-green`, `-yellow`, `-orange`, `-red` and `-purple`, for labels whose color the user picks
+* **chip:** `isu-chip` and `isu-chip-remove`, selectable or removable; `createChip` and `data-isu-chip`. `data-isu-dismiss` also removes a chip
+* **code block:** `isu-code-block`; long lines scroll sideways
+* **hero:** `isu-hero` and `isu-hero-image` for readable text over any photo
+
+### Bug Fixes
+
+* **light theme:** links, outline and ghost buttons and active states 5.57:1 on white (was 3.83:1), primary button 4.80:1 (was 3.83:1), success text 7.29:1 (was 2.41:1), warning text 6.84:1 (was 2.07:1), error text 5.91:1 (was 3.44:1), `--text-muted` 5.01:1 (was 2.54:1). `--text-tertiary` also reaches 4.5:1 on `--bg-tertiary`
+* **both themes:** white text on success and warning buttons, toasts, success and error FABs and completed steps is at least 4.83:1 (was as low as 1.67:1); toast icons are white
+* **dark theme:** readable `isu-badge-secondary`, `isu-status-hr`, `isu-icon-button-danger` and `isu-icon-button-primary`; `--text-muted` 4.99:1 on a card (was 3.19:1); no white gap around focus rings
+* **focus:** `isu-focus-ring` draws a 2px outline; its halo alone was about 1.3:1
+* **forms:** `select[multiple]` with `isu-select` has no dropdown arrow; checkboxes and radios follow `--isu-primary`
+* **data table:** hidden content in `isu-data-table-scroll` no longer widens the page
+* **toggle group:** `isu-toggle-group-item` has a gap between icon and text; it replaces margins set on the icon, so they do not add up
+* **icon button:** an SVG without a `width` passed to `createIconButton` is visible
+
 ## [3.2.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.0...v3.2.1) (2026-12-24)
 
 Light theme looks the same. In dark theme only the filled error button changes.

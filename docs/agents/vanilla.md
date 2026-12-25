@@ -25,6 +25,7 @@ types, with defaults and descriptions:
 | `createToggleGroup` | Button | `<div>` · getValue, setValue | Single or multi toggle buttons (segmented control) |
 | `createIconButton` | IconButton | `<button>` | Icon-only button; `ariaLabel` required; `pressed` for toggles |
 | `createFab` | Fab | `<button>` | Floating action button |
+| `createChip` | Chip | `<button>` / `<span>` · isSelected, setSelected | Small pill: selectable (`aria-pressed`), or `removable` with a remove button |
 | `createCopyLink` | CopyLink | `<div>` · getValue, setValue, copy | URL with copy / open buttons |
 | `createPopover` | Popover | `<div>` · open, close, toggle, isOpen | Non-modal dialog. Pass a button or label as `trigger`, plain text or a live element as `content`, optional `placement`, `ariaLabel` and `onOpenChange` |
 | `createMenu` | Menu | `<div>` · open, close, toggle, isOpen | Dropdown action menu (WAI-ARIA menu) |

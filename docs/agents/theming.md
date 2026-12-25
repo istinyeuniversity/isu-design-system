@@ -66,11 +66,12 @@ Use these in app CSS instead of hex values; they change with the theme.
 
 | Group | Variables |
 |---|---|
-| Brand | `--isu-primary`, `--isu-primary-dark`, `--isu-primary-light` (links, icons, borders, focus rings); `--isu-primary-solid`, `--isu-primary-solid-hover` (fills under white text, AA in dark theme); `--isu-neutral`, `--isu-neutral-dark` |
+| Brand | `--isu-primary`, `--isu-primary-dark`, `--isu-primary-light` (icons, borders, focus rings); `--isu-primary-text` (links and other primary-colored text, AA in both themes); `--isu-primary-solid`, `--isu-primary-solid-hover` (fills under white text, AA in both themes); `--isu-neutral`, `--isu-neutral-dark` |
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
-| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text; for error text use `--error`) |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-text` (status text, AA on white, on `-bg` and in dark theme), `-bg` and `-border`; the plain color is for icons, borders and dots; `--success-solid`, `--warning-solid`, `--error-solid` (each with `-hover`) and `--info-solid` (fills under white text, AA in both themes) |
+| Charts | `--isu-chart-1` … `--isu-chart-6` (series colors) |
 | Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
 
@@ -83,8 +84,14 @@ Use these in app CSS instead of hex values; they change with the theme.
 ```
 
 Use `--text-primary` / `--text-secondary` for text users must read.
-`--text-muted` and `--text-disabled` are low-contrast by design (hints,
-disabled states).
+`--text-muted` (hints, captions, placeholders) meets AA on the page, card and
+input surfaces; `--text-disabled` is low-contrast by design.
+
+For primary-colored text use `--isu-primary-text`, not `--isu-primary`: the
+brand blue `#007fff` on white is only 3.83:1. The text color is derived from
+`--isu-primary` (light: 80% of it mixed with black, `#0066cc`, 5.57:1; dark:
+the same color), so it follows an app that overrides `--isu-primary` on
+`:root` / `[data-theme="dark"]`.
 
 Under white text or a white icon use `--isu-primary-solid`, not
 `--isu-primary`: in dark theme `--isu-primary` is a light blue for links on a
@@ -92,10 +99,20 @@ dark surface, and white on it is only 2.54:1.
 
 | Variable | Light (white text) | Dark (white text) |
 |---|---|---|
-| `--isu-primary-solid` | `#007fff` (3.83:1) | `#2563eb` (5.17:1) |
-| `--isu-primary-solid-hover` | `#0066cc` (5.57:1) | `#1d4ed8` (6.70:1) |
+| `--isu-primary-solid` | `#006ee6` (4.80:1) | `#2563eb` (5.17:1) |
+| `--isu-primary-solid-hover` | `#0059b8` (6.73:1) | `#1d4ed8` (6.70:1) |
+| `--success-solid` | `#047857` (5.48:1) | `#047857` (5.48:1) |
+| `--success-solid-hover` | `#065f46` (7.68:1) | `#065f46` (7.68:1) |
+| `--warning-solid` | `#b45309` (5.02:1) | `#b45309` (5.02:1) |
+| `--warning-solid-hover` | `#92400e` (7.09:1) | `#92400e` (7.09:1) |
+| `--info-solid` | `#2563eb` (5.17:1) | `#2563eb` (5.17:1) |
 | `--error-solid` | `#dc2626` (4.83:1) | `#dc2626` (4.83:1) |
 | `--error-solid-hover` | `#b91c1c` (6.47:1) | `#b91c1c` (6.47:1) |
+
+For chart series take `--isu-chart-1`, `--isu-chart-2`, … in this order: neighbors
+stay distinguishable with color blindness, and each color has at least 3:1 on a
+card. Do not use `--warning` or `--error` for a series that is not a warning or
+an error. The colors are for bars and lines, not for text.
 
 ```css
 .app-badge {

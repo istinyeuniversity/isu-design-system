@@ -62,6 +62,11 @@
   .isu-button-group > & {
     position: relative;
   }
+
+  /* The gap inside the focus outline is white by default. */
+  [data-theme='dark'] & {
+    --tw-ring-offset-color: transparent;
+  }
 }
 @utility isu-button-sm {
   /* Button Sizes */
@@ -93,7 +98,7 @@
 }
 @utility isu-button-primary {
   /* Button Variants */
-  @apply isu-button text-white focus-visible:ring-primary/20;
+  @apply isu-button text-white focus-visible:ring-(color:--isu-primary)/20;
   background-color: var(--isu-primary-solid);
   box-shadow: var(--shadow-sm);
 
@@ -110,12 +115,12 @@
   box-shadow: var(--shadow-sm);
 
   &:hover {
-    background-color: var(--hover-bg);
+    background-color: var(--bg-hover);
     box-shadow: var(--shadow-md);
   }
 
   &.isu-button-loading::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   /* Dark theme: cards and modals sit on --bg-tertiary with a --border-primary
@@ -133,20 +138,20 @@
   }
 }
 @utility isu-button-ghost {
-  @apply isu-button bg-transparent focus-visible:ring-primary/20;
-  color: var(--isu-primary);
+  @apply isu-button bg-transparent focus-visible:ring-(color:--isu-primary)/20;
+  color: var(--isu-primary-text);
 
   &:hover {
-    background-color: rgba(var(--isu-primary-rgb), 0.05);
+    background-color: color-mix(in srgb, var(--isu-primary) 5%, transparent);
   }
 
   &.isu-button-loading::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 }
 @utility isu-button-outline {
-  @apply isu-button bg-transparent border-2 focus-visible:ring-primary/20;
-  color: var(--isu-primary);
+  @apply isu-button bg-transparent border-2 focus-visible:ring-(color:--isu-primary)/20;
+  color: var(--isu-primary-text);
   border-color: var(--isu-primary);
 
   &:hover {
@@ -155,23 +160,23 @@
   }
 
   &.isu-button-loading::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 }
 @utility isu-button-success {
   @apply isu-button text-white focus-visible:ring-green-500/20;
-  background-color: var(--success);
+  background-color: var(--success-solid);
 
   &:hover {
-    background-color: #059669;
+    background-color: var(--success-solid-hover);
   }
 }
 @utility isu-button-warning {
   @apply isu-button text-white focus-visible:ring-yellow-500/20;
-  background-color: var(--warning);
+  background-color: var(--warning-solid);
 
   &:hover {
-    background-color: #d97706;
+    background-color: var(--warning-solid-hover);
   }
 }
 @utility isu-button-error {
@@ -277,15 +282,15 @@
   }
 
   &.isu-button-outline::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   & .isu-button-ghost::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   & .isu-button-secondary::after {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &[data-loading-size='sm']::after {
@@ -349,20 +354,20 @@
 
   &.isu-icon-button {
     background-color: rgba(0, 127, 255, 0.1);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &.isu-pagination-link {
-    @apply text-primary bg-primary/10;
+    @apply text-(--isu-primary-text) bg-(--isu-primary)/10;
   }
 
   &.isu-nav-mobile-link {
     background-color: rgba(0, 127, 255, 0.12);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &.isu-nav-link {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     border-bottom-color: var(--isu-primary);
   }
 
@@ -600,15 +605,15 @@
   }
 }
 @utility isu-fab-success {
-  background-color: var(--success);
+  background-color: var(--success-solid);
   &:hover {
-    background-color: #059669;
+    background-color: var(--success-solid-hover);
   }
 }
 @utility isu-fab-error {
-  background-color: var(--error);
+  background-color: var(--error-solid);
   &:hover {
-    background-color: #dc2626;
+    background-color: var(--error-solid-hover);
   }
 }
 @utility isu-icon-button {
@@ -633,14 +638,20 @@
     outline-offset: 2px;
   }
 
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.25rem;
     height: 1.25rem;
   }
 
+  /* createIconButton wraps the icon. An svg with its own width keeps its size. */
+  & > .isu-icon-button-icon {
+    display: inline-flex;
+  }
+
   &.active {
     background-color: rgba(0, 127, 255, 0.1);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   /* Icon Button dark theme */
@@ -662,7 +673,8 @@
   /* Icon Button Sizes */
   width: 2rem;
   height: 2rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1rem;
     height: 1rem;
   }
@@ -670,7 +682,8 @@
 @utility isu-icon-button-md {
   width: 2.5rem;
   height: 2.5rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -678,7 +691,8 @@
 @utility isu-icon-button-lg {
   width: 3rem;
   height: 3rem;
-  & > svg {
+  & > svg,
+  & > .isu-icon-button-icon > svg:not([width]) {
     width: 1.5rem;
     height: 1.5rem;
   }
@@ -692,6 +706,15 @@
     background-color: var(--isu-primary-solid-hover);
     color: white;
   }
+
+  [data-theme='dark'] & {
+    color: white;
+  }
+
+  [data-theme='dark'] &:hover {
+    background-color: var(--isu-primary-solid-hover);
+    color: white;
+  }
 }
 @utility isu-icon-button-outline {
   border: 2px solid var(--border-primary);
@@ -699,7 +722,7 @@
 
   &:hover {
     border-color: var(--isu-primary);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     background-color: transparent;
   }
 
@@ -714,11 +737,11 @@
   }
 }
 @utility isu-icon-button-ghost {
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
 
   &:hover {
     background-color: rgba(0, 127, 255, 0.1);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   [data-theme='dark'] & {
@@ -734,6 +757,15 @@
   color: var(--error);
 
   &:hover {
+    background-color: var(--error-bg);
+    color: var(--error);
+  }
+
+  [data-theme='dark'] & {
+    color: var(--error);
+  }
+
+  [data-theme='dark'] &:hover {
     background-color: var(--error-bg);
     color: var(--error);
   }
@@ -775,7 +807,7 @@
   &.error,
   &[aria-invalid='true'] {
     border-color: var(--error);
-    --tw-ring-color: rgba(var(--error-rgb), 0.2);
+    --tw-ring-color: color-mix(in srgb, var(--error) 20%, transparent);
   }
 
   /* Input dark theme enhancements */
@@ -798,7 +830,7 @@
 @utility error {
   &.isu-input {
     border-color: var(--error);
-    --tw-ring-color: rgba(var(--error-rgb), 0.2);
+    --tw-ring-color: color-mix(in srgb, var(--error) 20%, transparent);
   }
 }
 @utility isu-textarea {
@@ -816,6 +848,13 @@
   /* Select arrow için dark theme */
   [data-theme='dark'] & {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23a3a3a3' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+  }
+
+  /* A list box (multiple, or size > 1) does not open, so it has no arrow. */
+  &:is([multiple], [size]:not([size='0'], [size='1'])),
+  [data-theme='dark'] &:is([multiple], [size]:not([size='0'], [size='1'])) {
+    background-image: none;
+    padding-right: 1rem;
   }
 }
 
@@ -837,7 +876,7 @@
   &.is-error .isu-multi-select-trigger,
   &.isu-multi-select-error .isu-multi-select-trigger {
     border-color: var(--error);
-    box-shadow: 0 0 0 3px rgba(var(--error-rgb), 0.14);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 14%, transparent);
   }
 }
 @utility isu-multi-select-native {
@@ -916,7 +955,7 @@
   cursor: pointer;
   color: var(--text-primary);
 
-  &:hover { background: var(--hover-bg); }
+  &:hover { background: var(--bg-hover); }
   &:focus-within {
     outline: 2px solid var(--isu-primary);
     outline-offset: -2px;
@@ -961,20 +1000,22 @@
 @utility isu-multi-select-error {
   & .isu-multi-select-trigger {
     border-color: var(--error);
-    box-shadow: 0 0 0 3px rgba(var(--error-rgb), 0.14);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 14%, transparent);
   }
 }
 @utility isu-checkbox {
-  @apply w-5 h-5 text-primary border-neutral/30 rounded-sm
-           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
-           checked:bg-primary checked:border-primary
+  @apply w-5 h-5 text-(--isu-primary-solid) border-neutral/30 rounded-sm
+           focus-visible:ring-(color:--isu-primary)/20 focus-visible:ring-2 focus-visible:ring-offset-0
+           checked:bg-(--isu-primary-solid) checked:border-(--isu-primary-solid)
            transition-all duration-200 cursor-pointer;
+  accent-color: var(--isu-primary);
 }
 @utility isu-radio {
-  @apply w-5 h-5 text-primary border-neutral/30 rounded-full
-           focus-visible:ring-primary/20 focus-visible:ring-2 focus-visible:ring-offset-0
-           checked:bg-primary checked:border-primary
+  @apply w-5 h-5 text-(--isu-primary-solid) border-neutral/30 rounded-full
+           focus-visible:ring-(color:--isu-primary)/20 focus-visible:ring-2 focus-visible:ring-offset-0
+           checked:bg-(--isu-primary-solid) checked:border-(--isu-primary-solid)
            transition-all duration-200 cursor-pointer;
+  accent-color: var(--isu-primary);
 }
 @utility isu-form-group {
   @apply mb-6;
@@ -1103,7 +1144,7 @@
 
   &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &:is(.stat-card, .isu-card-stat) {
@@ -1115,7 +1156,7 @@
 
   &:is(.stat-card, .isu-card-stat) .isu-heading-3 {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &:is(.hover-lift, .isu-card-hover-lift) {
@@ -1708,11 +1749,11 @@
 
   &[aria-current='page'] {
     background-color: rgba(0, 127, 255, 0.12);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &[aria-current='page'] .isu-sidebar-link-icon {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &.is-disabled {
@@ -1811,11 +1852,11 @@
   }
 
   .isu-sidebar-link-active & {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   .isu-sidebar-link[aria-current='page'] & {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   [data-theme='dark'] & {
@@ -1890,7 +1931,7 @@
 
   &[aria-current='page'] {
     background-color: rgba(0, 127, 255, 0.12);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &.is-disabled {
@@ -1918,10 +1959,10 @@
 }
 @utility isu-sidebar-link-active {
   background-color: rgba(0, 127, 255, 0.12);
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
 
   & .isu-sidebar-link-icon {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   [data-theme='dark'] & {
@@ -2019,12 +2060,12 @@
   .isu-card.stat-card &,
   .isu-card.isu-card-stat & {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   .stat-card & {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 }
 @utility isu-heading-4 {
@@ -2075,7 +2116,7 @@
 @utility isu-link {
   @apply hover:text-primary-dark transition-colors underline;
   font-family: var(--font-body);
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
 
   /* Link dark theme */
   [data-theme='dark'] & {
@@ -2083,7 +2124,7 @@
   }
 
   [data-theme='dark'] &:hover {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 }
 @utility isu-link-subtle {
@@ -2121,7 +2162,7 @@
   color: var(--text-tertiary);
 }
 @utility isu-breadcrumb-link {
-  @apply hover:text-primary transition-colors;
+  @apply hover:text-(--isu-primary-text) transition-colors;
   font-family: var(--font-body);
 }
 @utility isu-breadcrumb-separator {
@@ -2138,7 +2179,7 @@
 }
 @utility isu-pagination-link {
   @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
-           hover:text-primary hover:bg-primary/5;
+           hover:text-(--isu-primary-text) hover:bg-(--isu-primary)/5;
   font-family: var(--font-body);
   color: var(--text-secondary);
 
@@ -2148,16 +2189,16 @@
   }
 
   &.active {
-    @apply text-primary bg-primary/10;
+    @apply text-(--isu-primary-text) bg-(--isu-primary)/10;
   }
 }
 @utility isu-pagination-prev {
-  @apply px-2 py-2 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
   font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply px-2 py-2 hover:text-primary transition-colors;
+  @apply px-2 py-2 hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
   font-family: var(--font-body);
 }
@@ -2177,7 +2218,7 @@
   @apply px-4 py-2;
 
   &.active {
-    @apply border-b-2 border-primary;
+    @apply border-b-2 border-(--isu-primary);
   }
 }
 @utility isu-nav-brand-logo {
@@ -2293,7 +2334,7 @@
 
   &.active {
     background-color: rgba(0, 127, 255, 0.12);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &:focus-visible {
@@ -2323,12 +2364,12 @@
   border-bottom: 2px solid transparent;
 
   &:hover {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     border-bottom-color: var(--isu-primary);
   }
 
   &.active {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     border-bottom-color: var(--isu-primary);
   }
 
@@ -2360,46 +2401,46 @@
 }
 @utility isu-alert-success {
   background-color: var(--success-bg);
-  color: var(--success);
+  color: var(--success-text);
   border-color: var(--success-border);
 
   /* Alert dark theme colors */
   [data-theme='dark'] & {
     background-color: var(--success-bg);
-    color: var(--success);
+    color: var(--success-text);
     border-color: var(--success-border);
   }
 }
 @utility isu-alert-error {
   background-color: var(--error-bg);
-  color: var(--error);
+  color: var(--error-text);
   border-color: var(--error-border);
 
   [data-theme='dark'] & {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
     border-color: var(--error-border);
   }
 }
 @utility isu-alert-warning {
   background-color: var(--warning-bg);
-  color: var(--warning);
+  color: var(--warning-text);
   border-color: var(--warning-border);
 
   [data-theme='dark'] & {
     background-color: var(--warning-bg);
-    color: var(--warning);
+    color: var(--warning-text);
     border-color: var(--warning-border);
   }
 }
 @utility isu-alert-info {
   background-color: var(--info-bg);
-  color: var(--info);
+  color: var(--info-text);
   border-color: var(--info-border);
 
   [data-theme='dark'] & {
     background-color: var(--info-bg);
-    color: var(--info);
+    color: var(--info-text);
     border-color: var(--info-border);
   }
 }
@@ -2458,7 +2499,7 @@
   @apply justify-between items-center mb-2;
 }
 @utility isu-progress-value {
-  @apply text-primary;
+  color: var(--isu-primary-text);
 }
 @utility isu-toast-content {
   @apply items-start space-x-3;
@@ -2477,38 +2518,43 @@
 }
 @utility isu-badge-primary {
   background-color: rgba(96, 165, 250, 0.1);
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
 }
 @utility isu-badge-secondary {
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
+
+  /* Cards and modals sit on --bg-tertiary in dark theme. */
+  [data-theme='dark'] & {
+    background-color: var(--isu-neutral);
+  }
 }
 @utility isu-badge-success {
   background-color: var(--success-bg);
-  color: var(--success);
+  color: var(--success-text);
 
   /* Badge dark theme */
   [data-theme='dark'] & {
     background-color: var(--success-bg);
-    color: var(--success);
+    color: var(--success-text);
   }
 }
 @utility isu-badge-warning {
   background-color: var(--warning-bg);
-  color: var(--warning);
+  color: var(--warning-text);
 
   [data-theme='dark'] & {
     background-color: var(--warning-bg);
-    color: var(--warning);
+    color: var(--warning-text);
   }
 }
 @utility isu-badge-error {
   background-color: var(--error-bg);
-  color: var(--error);
+  color: var(--error-text);
 
   [data-theme='dark'] & {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 @utility isu-status-badge {
@@ -2533,12 +2579,12 @@
 
   &.isu-status-completed {
     background-color: var(--success-bg);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-status-rejected {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   /* Status Badge dark theme */
@@ -2549,12 +2595,12 @@
 
   [data-theme='dark'] &.isu-status-pending {
     background-color: rgba(251, 191, 36, 0.2);
-    color: var(--warning);
+    color: var(--warning-text);
   }
 
   [data-theme='dark'] &.isu-status-hr {
     background-color: rgba(129, 140, 248, 0.2);
-    color: #818cf8;
+    color: #a5b4fc;
   }
 }
 @utility isu-status-in-progress {
@@ -2577,7 +2623,7 @@
 
   [data-theme='dark'] &.isu-status-badge {
     background-color: rgba(251, 191, 36, 0.2);
-    color: var(--warning);
+    color: var(--warning-text);
   }
 }
 @utility isu-status-hr {
@@ -2588,19 +2634,19 @@
 
   [data-theme='dark'] &.isu-status-badge {
     background-color: rgba(129, 140, 248, 0.2);
-    color: #818cf8;
+    color: #a5b4fc;
   }
 }
 @utility isu-status-completed {
   &.isu-status-badge {
     background-color: var(--success-bg);
-    color: var(--success);
+    color: var(--success-text);
   }
 }
 @utility isu-status-rejected {
   &.isu-status-badge {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 @utility isu-spinner {
@@ -2668,25 +2714,25 @@
   }
 
   &.isu-toast-success {
-    background-color: var(--success);
+    background-color: var(--success-solid);
     color: white;
     border-color: var(--success-border);
   }
 
   &.isu-toast-error {
-    background-color: var(--error);
+    background-color: var(--error-solid);
     color: white;
     border-color: var(--error-border);
   }
 
   &.isu-toast-info {
-    background-color: var(--info);
+    background-color: var(--info-solid);
     color: white;
     border-color: var(--info-border);
   }
 
   &.isu-toast-warning {
-    background-color: var(--warning);
+    background-color: var(--warning-solid);
     color: white;
     border-color: var(--warning-border);
   }
@@ -2697,45 +2743,61 @@
   }
 }
 @utility isu-toast-success {
-  background-color: var(--success);
+  background-color: var(--success-solid);
   color: white;
   border-color: var(--success-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--success);
+    background-color: var(--success-solid);
     color: white;
     border-color: var(--success-border);
   }
 }
 @utility isu-toast-error {
-  background-color: var(--error);
+  background-color: var(--error-solid);
   color: white;
   border-color: var(--error-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--error);
+    background-color: var(--error-solid);
     color: white;
     border-color: var(--error-border);
   }
 }
 @utility isu-toast-info {
-  background-color: var(--info);
+  background-color: var(--info-solid);
   color: white;
   border-color: var(--info-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--info);
+    background-color: var(--info-solid);
     color: white;
     border-color: var(--info-border);
   }
 }
 @utility isu-toast-warning {
-  background-color: var(--warning);
+  background-color: var(--warning-solid);
   color: white;
   border-color: var(--warning-border);
 
+  & .isu-feedback-icon {
+    color: white;
+  }
+
   & .isu-toast {
-    background-color: var(--warning);
+    background-color: var(--warning-solid);
     color: white;
     border-color: var(--warning-border);
   }
@@ -2912,8 +2974,8 @@
   }
 
   &.isu-step .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -2948,14 +3010,14 @@
   }
 
   &.step .step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
   & .isu-step .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3128,8 +3190,8 @@
   }
 
   &.completed .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3196,8 +3258,8 @@
   }
 
   &.completed .isu-step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3246,8 +3308,8 @@
   transition: all 0.3s ease;
 
   .isu-step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3274,8 +3336,8 @@
   transition: all 0.3s ease;
 
   .isu-step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3396,8 +3458,8 @@
   }
 
   &.completed .step-circle {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -3560,23 +3622,23 @@
   &.met {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.met .isu-requirement-icon::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met .isu-requirement-icon::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
   @apply flex items-center gap-3 p-3 rounded-lg border transition-all duration-200 mb-2;
   font-family: var(--font-body);
@@ -3590,23 +3652,23 @@
   &.met {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.met .isu-requirement-icon::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met .isu-requirement-icon::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
 
   & .isu-requirement-text {
@@ -3629,16 +3691,16 @@
   &.isu-requirement-check {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-requirement-check .isu-requirement-icon::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-check-icon {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-check-icon::before {
@@ -3648,22 +3710,22 @@
   &.requirement-check {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   & .isu-requirement-check {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-requirement-check .isu-requirement-icon::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.isu-check-icon {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.requirement-check .check-icon::before {
@@ -3678,16 +3740,16 @@
   &.isu-requirement-check {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.isu-requirement-check .isu-requirement-icon::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.isu-check-icon {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.isu-check-icon::before {
@@ -3697,22 +3759,22 @@
   &.requirement-check {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   & .isu-requirement-check {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.isu-requirement-check .isu-requirement-icon::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.isu-check-icon {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.requirement-check .check-icon::before {
@@ -3738,12 +3800,12 @@
 
   .isu-requirement-check.met &::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .isu-requirement-check.not-met &::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
   @apply text-xl font-bold flex-shrink-0;
   font-size: 0; /* Hide text content */
@@ -3759,12 +3821,12 @@
 
   .isu-requirement-check.met &::before {
     content: '✓';
-    color: var(--success);
+    color: var(--success-text);
   }
 
   .isu-requirement-check.not-met &::before {
     content: '✗';
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 @utility isu-check-icon {
@@ -3780,11 +3842,11 @@
   height: 1.5rem;
 
   &.met {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.met::before {
@@ -3807,11 +3869,11 @@
   height: 1.5rem;
 
   &.met {
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.met::before {
@@ -4008,7 +4070,7 @@
 
   &.isu-card .isu-heading-3 {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
   @apply rounded-lg border-2 p-6 shadow-xs text-center;
   background-color: var(--bg-secondary);
@@ -4024,12 +4086,12 @@
 
   & .isu-heading-3 {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   & .isu-card .isu-heading-3 {
     @apply mb-2;
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   /* Stat Card dark theme for prefix-less classes */
@@ -4186,7 +4248,7 @@
 
   &:hover {
     background-color: var(--bg-tertiary);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   [data-theme='dark'] & {
@@ -4684,7 +4746,7 @@
 }
 @utility isu-slider-value {
   font-weight: 600;
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
   font-variant-numeric: tabular-nums;
 }
 @utility isu-slider {
@@ -4957,7 +5019,7 @@
 @utility isu-avatar-primary {
   /* Avatar color variants (initials background) */
   background-color: rgba(0, 127, 255, 0.15);
-  color: var(--isu-primary);
+  color: var(--isu-primary-text);
 
   [data-theme='dark'] & {
     background-color: rgba(96, 165, 250, 0.18);
@@ -4970,19 +5032,19 @@
 }
 @utility isu-avatar-success {
   background-color: var(--success-bg);
-  color: var(--success);
+  color: var(--success-text);
 }
 @utility isu-avatar-warning {
   background-color: var(--warning-bg);
-  color: var(--warning);
+  color: var(--warning-text);
 }
 @utility isu-avatar-error {
   background-color: var(--error-bg);
-  color: var(--error);
+  color: var(--error-text);
 }
 @utility isu-avatar-info {
   background-color: var(--info-bg);
-  color: var(--info);
+  color: var(--info-text);
 }
 @utility isu-avatar-status {
   /* Avatar status dot */
@@ -5494,11 +5556,11 @@
 }
 @utility isu-stat-trend-up {
   background-color: var(--success-bg);
-  color: var(--success);
+  color: var(--success-text);
 }
 @utility isu-stat-trend-down {
   background-color: var(--error-bg);
-  color: var(--error);
+  color: var(--error-text);
 }
 @utility isu-stat-trend-neutral {
   background-color: var(--bg-tertiary);
@@ -5878,7 +5940,7 @@
   }
 
   &[aria-selected='true'] {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   &::after {
@@ -5924,7 +5986,7 @@
 
   .isu-tabs-pills &[aria-selected='true'] {
     background-color: var(--bg-primary);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 
@@ -5980,7 +6042,7 @@
 
   & .isu-tabs-trigger[aria-selected='true'] {
     background-color: var(--bg-primary);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
   }
 
@@ -6167,7 +6229,7 @@
   }
 
   .isu-menu-item-danger & {
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 @utility isu-menu-item-label {
@@ -6184,20 +6246,20 @@
   margin-left: 0.75rem;
 }
 @utility isu-menu-item-danger {
-  color: var(--error);
+  color: var(--error-text);
 
   & .isu-menu-item-icon {
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &:hover:not(:disabled) {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &:focus-visible {
     background-color: var(--error-bg);
-    color: var(--error);
+    color: var(--error-text);
   }
 }
 @utility isu-menu-divider {
@@ -6770,8 +6832,8 @@
   transition: all 0.3s ease;
 
   .step.completed & {
-    background-color: var(--success);
-    border-color: var(--success);
+    background-color: var(--success-solid);
+    border-color: var(--success-solid);
     color: white;
   }
 
@@ -6836,13 +6898,13 @@
   &.met {
     background-color: var(--success-bg);
     border-color: var(--success-border);
-    color: var(--success);
+    color: var(--success-text);
   }
 
   &.not-met {
     background-color: var(--error-bg);
     border-color: var(--error-border);
-    color: var(--error);
+    color: var(--error-text);
   }
 
   &.met .check-icon::before {
@@ -7496,7 +7558,7 @@
   .isu-footer-university {
     @apply font-semibold text-lg;
     font-family: var(--font-heading);
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   .isu-footer-contact h4,
@@ -7515,7 +7577,7 @@
   }
 
   .isu-footer-links a:hover {
-    color: var(--isu-primary);
+    color: var(--isu-primary-text);
   }
 
   .isu-footer-bottom {
@@ -7940,6 +8002,24 @@
   }
 }
 
+@utility isu-toggle-group-item {
+  gap: 0.5rem;
+
+  &.isu-button-sm {
+    gap: 0.375rem;
+  }
+
+  /* The gap replaces the inner margins of an icon, both those of the button icon
+     slots and those an app added before the gap existed, so they do not add up.
+     !important: app CSS outside a cascade layer would win otherwise. */
+  .isu-toggle-group > & > :first-child {
+    margin-right: 0 !important;
+  }
+  .isu-toggle-group > & > :last-child {
+    margin-left: 0 !important;
+  }
+}
+
 /* ============================================
    DATE PICKER — input + popover calendar (combobox pattern, TR locale default)
    ============================================ */
@@ -8195,7 +8275,7 @@
   padding: 0.375rem 0.75rem;
   border: none;
   background: transparent;
-  color: var(--isu-primary, #007fff);
+  color: var(--isu-primary-text);
   font-size: 0.8125rem;
   font-weight: 500;
   border-radius: 0.375rem;
@@ -8273,7 +8353,7 @@
   background-color: rgba(0, 127, 255, 0.1);
 
   & .isu-tree-label {
-    color: var(--isu-primary, #007fff);
+    color: var(--isu-primary-text);
     font-weight: 600;
   }
 
@@ -8593,6 +8673,8 @@
 }
 
 @utility isu-data-table-scroll {
+  /* Keeps absolutely positioned cell content (isu-sr-only) from widening the page. */
+  position: relative;
   overflow: auto;
   border: 1px solid var(--border-primary, #e5e5e5);
   border-radius: 0.5rem;
@@ -8810,7 +8892,7 @@
   color: inherit;
 
   &:hover {
-    color: var(--isu-primary, #007fff);
+    color: var(--isu-primary-text);
   }
   &:focus-visible {
     outline: 2px solid var(--isu-primary, #007fff);
@@ -8825,13 +8907,13 @@
 }
 
 @utility isu-data-table-sort-asc {
-  color: var(--isu-primary, #007fff);
+  color: var(--isu-primary-text);
 
   & .isu-data-table-sort-icon { opacity: 1; }
 }
 
 @utility isu-data-table-sort-desc {
-  color: var(--isu-primary, #007fff);
+  color: var(--isu-primary-text);
 
   & .isu-data-table-sort-icon { opacity: 1; }
 }
@@ -9169,6 +9251,198 @@
   position: sticky;
   top: 0;
   z-index: 30;
+}
+
+/* Tag: a label in a color the user picks. The color carries no status meaning. */
+@utility isu-tag {
+  @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-medium;
+  font-family: var(--font-body);
+}
+@utility isu-tag-gray {
+  background-color: #e5e7eb;
+  color: #374151;
+
+  [data-theme='dark'] & {
+    background-color: rgb(163 163 163 / 0.2);
+    color: #d4d4d4;
+  }
+}
+@utility isu-tag-blue {
+  background-color: #dbeafe;
+  color: #1e40af;
+
+  [data-theme='dark'] & {
+    background-color: rgb(96 165 250 / 0.2);
+    color: #93c5fd;
+  }
+}
+@utility isu-tag-green {
+  background-color: #dcfce7;
+  color: #166534;
+
+  [data-theme='dark'] & {
+    background-color: rgb(74 222 128 / 0.2);
+    color: #86efac;
+  }
+}
+@utility isu-tag-yellow {
+  background-color: #fef9c3;
+  color: #854d0e;
+
+  [data-theme='dark'] & {
+    background-color: rgb(250 204 21 / 0.2);
+    color: #fde047;
+  }
+}
+@utility isu-tag-orange {
+  background-color: #fed7aa;
+  color: #9a3412;
+
+  [data-theme='dark'] & {
+    background-color: rgb(251 146 60 / 0.2);
+    color: #fdba74;
+  }
+}
+@utility isu-tag-red {
+  background-color: #fee2e2;
+  color: #991b1b;
+
+  [data-theme='dark'] & {
+    background-color: rgb(248 113 113 / 0.2);
+    color: #fca5a5;
+  }
+}
+@utility isu-tag-purple {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+
+  [data-theme='dark'] & {
+    background-color: rgb(192 132 252 / 0.2);
+    color: #d8b4fe;
+  }
+}
+
+/* Chip: a selectable button (aria-pressed) or a removable value. */
+@utility isu-chip {
+  @apply inline-flex items-center rounded-full transition-colors;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 1px 0.75rem;
+  border: 1px solid var(--border-secondary);
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+
+  &:is(button):not(:disabled) {
+    cursor: pointer;
+  }
+
+  &:is(button):not(:disabled):hover {
+    background-color: var(--bg-hover);
+  }
+
+  &[aria-pressed='true'],
+  &[aria-pressed='true']:not(:disabled):hover {
+    border-color: var(--isu-primary);
+    background-color: color-mix(in srgb, var(--isu-primary) 8%, transparent);
+    color: var(--isu-primary-text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+@utility isu-chip-remove {
+  @apply inline-flex items-center justify-center rounded-full transition-colors;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--bg-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 0;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+/* Code block: long lines scroll sideways instead of wrapping. */
+@utility isu-code-block {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-primary);
+  border-radius: 0.5rem;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre;
+
+  & code {
+    font: inherit;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--isu-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Hero: text over a photo. Same look in both themes; use it with data-theme="dark"
+   so that components inside it are dark too. */
+@utility isu-hero {
+  /* The overlay lets 15% of the photo through, so only near-white text reaches
+     4.5:1 where a white spot meets its lightest corner (4.7:1). */
+  --text-primary: #fafafa;
+  --text-secondary: #fafafa;
+  --text-tertiary: #fafafa;
+  --text-muted: #fafafa;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #0a0a0a;
+  color: var(--text-primary);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: linear-gradient(to bottom right, rgb(10 10 10 / 0.85), rgb(29 78 216 / 0.85));
+  }
+}
+@utility isu-hero-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ============================================
