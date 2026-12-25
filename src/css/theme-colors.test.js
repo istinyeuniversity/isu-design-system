@@ -178,3 +178,62 @@ describe('primary color in light theme', () => {
     expect(css).not.toContain('text-(--isu-primary)');
   });
 });
+
+describe('status and muted text', () => {
+  const themeTokens = (pattern) => [...tokensCss.matchAll(pattern)].map((m) => m[1]).join('');
+  const themes = {
+    light: themeTokens(/:root \{([^}]*)\}/g),
+    dark: themeTokens(/\[data-theme="dark"\] \{([^}]*)\}/g),
+  };
+  const hexToRgb = (hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+  const mix = (top, bottom, share) => top.map((value, i) => value * share + bottom[i] * (1 - share));
+
+  // Resolves the forms the tokens use: hex, var(--x), color-mix(… N%, white), rgba().
+  function color(theme, name, surface) {
+    const value = themes[theme].match(new RegExp(`--${name}: ([^;]+);`))[1];
+    const alias = value.match(/^var\(--([\w-]+)\)$/);
+    if (alias) return color(theme, alias[1], surface);
+    const mixed = value.match(/^color-mix\(in srgb, var\(--([\w-]+)\) (\d+)%, white\)$/);
+    if (mixed) return mix(color(theme, mixed[1], surface), [255, 255, 255], mixed[2] / 100);
+    const rgba = value.match(/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/);
+    if (rgba) return mix(rgba.slice(1, 4).map(Number), surface, Number(rgba[4]));
+    return hexToRgb(value);
+  }
+
+  const luminance = (rgb) => {
+    const [r, g, b] = rgb.map((value) => value / 255)
+      .map((channel) => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
+
+  const cases = ['light', 'dark'].flatMap((theme) => ['bg-primary', 'bg-secondary', 'bg-tertiary']
+    .map((surface) => [theme, surface]));
+
+  it.each(cases)('%s theme on --%s: status text meets AA, also in an alert description', (theme, surface) => {
+    const base = color(theme, surface);
+    for (const status of ['success', 'warning', 'error', 'info']) {
+      const text = color(theme, `${status}-text`, base);
+      const tint = color(theme, `${status}-bg`, base);
+      expect(contrast(text, base), `${status} on surface`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(text, tint), `${status} on tint`).toBeGreaterThanOrEqual(4.5);
+      // isu-alert-description has opacity 0.9.
+      expect(contrast(mix(text, tint, 0.9), tint), `${status} description`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it.each(cases)('%s theme on --%s: --text-muted meets AA', (theme, surface) => {
+    expect(contrast(color(theme, 'text-muted'), color(theme, surface))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('only icons use the plain status colors', () => {
+    const offenders = utilityBlocks()
+      .filter(({ body }) => /(?<![-\w])color: var\(--(?:success|warning|error|info)\)/.test(body))
+      .map(({ name }) => name);
+    // isu-form-error uses --error in dark theme only, where it meets AA.
+    expect(offenders.sort()).toEqual(['isu-form-error', 'isu-icon-button-danger', 'isu-rating', 'isu-rating-star-filled']);
+  });
+});

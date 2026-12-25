@@ -70,7 +70,7 @@ Use these in app CSS instead of hex values; they change with the theme.
 | Surfaces | `--bg-primary` (page), `--bg-secondary`, `--bg-tertiary`, `--bg-hover` |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-disabled` |
 | Borders, focus | `--border-primary`, `--border-secondary`, `--border-focus` |
-| Status | `--success`, `--error`, `--warning`, `--info`, each with `-bg` and `-border`; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text; for error text use `--error`) |
+| Status | `--success`, `--error`, `--warning`, `--info`, each with `-text` (status text, AA on white, on `-bg` and in dark theme), `-bg` and `-border`; the plain color is for icons, borders and dots; `--error-solid`, `--error-solid-hover` (filled destructive buttons, AA with white text; for error text use `--error-text`) |
 | Shadows | `--shadow-sm`, `--shadow-md`, `--shadow-lg` |
 | Fonts | `--font-heading` (Space Grotesk), `--font-body` (Poppins) |
 
@@ -83,8 +83,8 @@ Use these in app CSS instead of hex values; they change with the theme.
 ```
 
 Use `--text-primary` / `--text-secondary` for text users must read.
-`--text-muted` and `--text-disabled` are low-contrast by design (hints,
-disabled states).
+`--text-muted` (hints, captions, placeholders) meets AA on the page, card and
+input surfaces; `--text-disabled` is low-contrast by design.
 
 For primary-colored text use `--isu-primary-text`, not `--isu-primary`: the
 brand blue `#007fff` on white is only 3.83:1. The text color is derived from

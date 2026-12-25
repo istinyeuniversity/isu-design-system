@@ -1058,6 +1058,7 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 - **Primary Text**: `var(--isu-primary-text)` → `#0066cc`, 80% `--isu-primary` + 20% black (dark theme: `--isu-primary`) - Links and other primary-colored text
 - **Primary Solid**: `var(--isu-primary-solid)` → `#006ee6` (dark theme: `#2563eb`) - Primary fill under white text or icons
 - **Primary Solid Hover**: `var(--isu-primary-solid-hover)` → `#0059b8` (dark theme: `#1d4ed8`)
+- **Status Text**: `var(--success-text)`, `var(--warning-text)`, `var(--error-text)`, `var(--info-text)` - Status-colored text; `var(--success)` etc. are for icons, borders and dots
 
 `--isu-primary` (`#007fff`) is the brand color for icons, borders and focus rings; as small text on white it is only 3.83:1, so use `--isu-primary-text` there. In dark theme it is a light blue; use `--isu-primary-solid` for filled surfaces with white text (5.17:1, hover 6.70:1).
 
