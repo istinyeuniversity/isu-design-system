@@ -144,7 +144,7 @@ const ISU = {
   onThemeChange,
   getThemeScript,
   init: initAuto,
-  version: '3.2.1',
+  version: '3.3.0',
 };
 
 if (typeof window !== 'undefined') {
