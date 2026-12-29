@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Bug Fixes
 
+* align timeline and step indicator connectors ([5bf74c4](https://github.com/istinyeuniversity/isu-design-system/commit/5bf74c433caaa81a24b6eee79d2a4d8a8c6d9df2))
 * initialize components in modal and drawer templates ([29b11b5](https://github.com/istinyeuniversity/isu-design-system/commit/29b11b5542404055ed591bff9eb3240bff42ae32))
 
 ## [3.3.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.1...v3.3.0) (2026-12-25)
