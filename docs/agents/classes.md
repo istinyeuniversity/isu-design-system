@@ -323,6 +323,7 @@ Filter bars: `data-isu-filter-select`. Search box: `data-searchable`.
 ```
 The template content is copied into a modal on each click (focus trap,
 Escape, backdrop click). `data-isu-close` on any element inside closes it.
+ISU initializes `data-isu-*` components inside the template each time the modal opens.
 Sizes: `sm`, `md`, `lg`, `xl`, `full`. HTMX inside the template: call
 `htmx.process(modal)` or put the `hx-*` on a form that posts normally.
 
@@ -334,6 +335,7 @@ Sizes: `sm`, `md`, `lg`, `xl`, `full`. HTMX inside the template: call
   <button type="button" class="isu-button isu-button-ghost" data-isu-close>Kapat</button>
 </template>
 ```
+ISU initializes `data-isu-*` components inside the template each time the drawer opens.
 Sides: `left`, `right`, `top`, `bottom`.
 
 ### Tooltip — behavior: `data-isu-tooltip`

@@ -96,6 +96,7 @@ function initDrawers(root) {
         closeOnBackdrop: boolAttr(tpl, 'data-close-on-backdrop', true),
         closeOnEscape: boolAttr(tpl, 'data-close-on-escape', true),
       });
+      initAuto(drawer);
       openDrawer(drawer);
     });
   });
@@ -121,6 +122,7 @@ function initModals(root) {
         closeOnBackdrop: boolAttr(tpl, 'data-close-on-backdrop', true),
         closeOnEscape: boolAttr(tpl, 'data-close-on-escape', true),
       });
+      initAuto(modal);
       openModal(modal);
     });
   });

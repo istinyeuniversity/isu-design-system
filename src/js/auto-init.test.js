@@ -41,6 +41,74 @@ describe('declarative behaviors (data-isu-*)', () => {
     expect(modal.classList.contains('is-open')).toBe(false);
   });
 
+  it('initializes the sidebar once on every drawer template opening', async () => {
+    const host = mount(`
+      <button data-isu-drawer-target="#menu">Menü</button>
+      <template id="menu">
+        <aside class="isu-sidebar" data-isu-sidebar>
+          <div class="isu-sidebar-group" data-open="false">
+            <button class="isu-sidebar-group-trigger">Ayarlar</button>
+            <div class="isu-sidebar-group-items">Profil</div>
+          </div>
+        </aside>
+        <button data-isu-close>Kapat</button>
+      </template>`);
+    const opener = host.querySelector('button');
+    opener.focus();
+    for (let i = 0; i < 2; i++) {
+      click(opener);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const drawer = document.querySelector('.isu-drawer-root.is-open');
+      const trigger = drawer.querySelector('.isu-sidebar-group-trigger');
+      const items = drawer.querySelector('.isu-sidebar-group-items');
+      expect(items.hidden).toBe(true);
+      initAuto(document);
+      click(trigger);
+      expect(items.hidden).toBe(false);
+      click(trigger);
+      expect(items.hidden).toBe(true);
+      click(drawer.querySelector('[data-isu-close]'));
+      await vi.waitFor(() => expect(drawer.isConnected).toBe(false));
+      expect(document.activeElement).toBe(opener);
+    }
+  });
+
+  it('initializes the date picker in a modal template and closes on Escape', async () => {
+    const host = mount(`
+      <button data-isu-modal-target="#dates">Tarih</button>
+      <template id="dates" data-closable="false">
+        <form><input data-isu-date-picker name="date" value="2026-12-01"></form>
+      </template>`);
+    click(host.querySelector('button'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    const form = document.querySelector('.isu-modal form');
+    const picker = form.querySelector('.isu-date-picker');
+    expect(picker).not.toBeNull();
+    expect(form.closest('.isu-modal-dialog').contains(document.activeElement)).toBe(true);
+    initAuto(document);
+    expect(form.querySelectorAll('.isu-date-picker')).toHaveLength(1);
+    picker.setValue(new Date(2026, 11, 24));
+    expect(new FormData(form).get('date')).toBe('2026-12-24');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(document.querySelector('.isu-modal.is-open')).toBeNull();
+  });
+
+  it('opens a modal from a trigger inside a drawer template', async () => {
+    const host = mount(`
+      <button data-isu-drawer-target="#outer">Menü</button>
+      <template id="outer">
+        <button data-isu-modal-target="#inner">Detay</button>
+        <button data-isu-close>Kapat</button>
+      </template>
+      <template id="inner"><button data-isu-close>Tamam</button></template>`);
+    click(host.querySelector('button'));
+    click(document.querySelector('.isu-drawer [data-isu-modal-target]'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(document.querySelectorAll('.isu-modal.is-open')).toHaveLength(1);
+    click(document.querySelector('.isu-modal [data-isu-close]'));
+    click(document.querySelector('.isu-drawer [data-isu-close]'));
+  });
+
   it('data-isu-nav-toggle opens and closes the mobile menu', () => {
     const host = mount(`
       <nav class="isu-nav">
