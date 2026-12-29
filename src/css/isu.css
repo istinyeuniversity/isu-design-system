@@ -2807,66 +2807,21 @@
   font-family: var(--font-body);
 }
 @utility isu-timeline {
-  /* ------ Timeline Component ------ */
-  @apply relative pl-8;
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0.5rem;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background-color: var(--border-primary);
-  }
-  @apply relative pl-8;
-  position: relative;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 0.5rem;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background-color: var(--border-primary);
-  }
-
-  /* Timeline dark theme */
-  [data-theme='dark'] &::before {
-    background-color: var(--border-primary);
-  }
-
-  [data-theme='dark'] &::before {
-    background-color: var(--border-primary);
-  }
+  @apply pl-8;
 }
 @utility isu-timeline-item {
-  @apply relative mb-8 last:mb-0;
-  position: relative;
+  @apply relative pb-6 last:pb-0;
 
-  &.completed .isu-timeline-marker {
-    background-color: var(--success);
-    border-color: var(--success);
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+  /* Connect adjacent marker centers, including when a title wraps. */
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.25rem - 1px);
+    top: 0.75rem;
+    width: 2px;
+    height: 100%;
+    background-color: var(--border-primary);
   }
-
-  &.active .isu-timeline-marker {
-    background-color: var(--isu-primary);
-    border-color: var(--isu-primary);
-    box-shadow:
-      0 0 0 4px rgba(0, 127, 255, 0.2),
-      0 0 12px rgba(0, 127, 255, 0.4);
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-
-  &.pending .isu-timeline-marker {
-    background-color: var(--bg-primary);
-    border-color: var(--border-secondary);
-  }
-  @apply relative mb-8 last:mb-0;
-  position: relative;
 
   &.completed .isu-timeline-marker {
     background-color: var(--success);
@@ -3116,8 +3071,7 @@
   }
 }
 @utility isu-timeline-content {
-  @apply pb-4;
-  @apply pb-4;
+  @apply flow-root;
 }
 @utility isu-timeline-title {
   @apply font-semibold text-base mb-1;
@@ -3152,15 +3106,11 @@
   color: var(--text-tertiary);
 }
 @utility isu-step-indicator {
-  /* ------ Step Indicator Component ------ */
-  @apply flex items-center justify-between w-full relative;
-  position: relative;
+  @apply relative flex items-start justify-between w-full p-4;
 
   @media (max-width: 640px) {
-    @apply flex-col items-start;
+    @apply flex-col;
   }
-  @apply flex items-center justify-between w-full relative;
-  position: relative;
 }
 @utility isu-step {
   @apply flex flex-col items-center relative flex-1;
@@ -3169,7 +3119,7 @@
   &:not(:last-child)::after {
     content: '';
     position: absolute;
-    top: 1rem;
+    top: calc(1rem - 1px);
     left: 50%;
     width: 100%;
     height: 2px;
@@ -3219,87 +3169,34 @@
   &.active .isu-step-label {
     color: var(--text-primary);
     font-weight: 500;
+  }
+
+  [data-theme='dark'] &.pending .isu-step-circle {
+    background-color: var(--bg-tertiary);
+    border-color: var(--border-primary);
   }
 
   @media (max-width: 640px) {
-    @apply flex-row items-center w-full mb-4;
+    @apply flex-row flex-none w-full items-start;
+
+    &:not(:last-child) {
+      @apply pb-4;
+    }
 
     &:not(:last-child)::after {
-      top: 50%;
-      left: 1rem;
+      top: 1rem;
+      left: calc(1rem - 1px);
       width: 2px;
       height: 100%;
     }
-  }
-  @apply flex flex-col items-center relative flex-1;
-  position: relative;
 
-  &:not(:last-child)::after {
-    content: '';
-    position: absolute;
-    top: 1rem;
-    left: 50%;
-    width: 100%;
-    height: 2px;
-    background-color: var(--border-primary);
-    z-index: 0;
-  }
-
-  &.completed:not(:last-child)::after {
-    background-color: var(--success);
-  }
-
-  &.active:not(:last-child)::after {
-    background: linear-gradient(
-      to right,
-      var(--success) 0%,
-      var(--border-primary) 100%
-    );
-  }
-
-  &.completed .isu-step-circle {
-    background-color: var(--success-solid);
-    border-color: var(--success-solid);
-    color: white;
-  }
-
-  &.active .isu-step-circle {
-    background-color: var(--isu-primary-solid);
-    border-color: var(--isu-primary);
-    color: white;
-    box-shadow:
-      0 0 0 4px rgba(0, 127, 255, 0.2),
-      0 0 12px rgba(0, 127, 255, 0.4);
-    animation: pulse-glow 2s ease-in-out infinite;
-  }
-
-  &.pending .isu-step-circle {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-secondary);
-    color: var(--text-tertiary);
-  }
-
-  &.completed .isu-step-label {
-    color: var(--text-primary);
-    font-weight: 500;
-  }
-
-  &.active .isu-step-label {
-    color: var(--text-primary);
-    font-weight: 500;
-  }
-
-  [data-theme='dark'] &.pending .isu-step-circle {
-    background-color: var(--bg-tertiary);
-    border-color: var(--border-primary);
-  }
-
-  [data-theme='dark'] &.pending .isu-step-circle {
-    background-color: var(--bg-tertiary);
-    border-color: var(--border-primary);
+    &.active:not(:last-child)::after {
+      background: linear-gradient(to bottom, var(--success), var(--border-primary));
+    }
   }
 }
 @utility isu-step-circle {
+  @apply shrink-0;
   @apply w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold relative z-10;
   background-color: var(--bg-secondary);
   border: 2px solid var(--border-secondary);
@@ -3384,33 +3281,15 @@
   color: var(--text-secondary);
   max-width: 100px;
 
-  .isu-step.completed & {
-    color: var(--text-primary);
-    font-weight: 500;
-  }
-
+  .isu-step.completed &,
   .isu-step.active & {
     color: var(--text-primary);
     font-weight: 500;
   }
 
   @media (max-width: 640px) {
-    @apply ml-3 mt-0 text-left;
+    @apply ml-3 mt-0 text-left flex items-center min-h-8;
     max-width: none;
-  }
-  @apply mt-2 text-xs text-center;
-  font-family: var(--font-body);
-  color: var(--text-secondary);
-  max-width: 100px;
-
-  .isu-step.completed & {
-    color: var(--text-primary);
-    font-weight: 500;
-  }
-
-  .isu-step.active & {
-    color: var(--text-primary);
-    font-weight: 500;
   }
 }
 @utility step-indicator {
