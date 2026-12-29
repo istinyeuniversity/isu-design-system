@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [3.3.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.3.0...v3.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* initialize components in modal and drawer templates ([29b11b5](https://github.com/istinyeuniversity/isu-design-system/commit/29b11b5542404055ed591bff9eb3240bff42ae32))
+
 ## [3.3.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.2.1...v3.3.0) (2026-12-25)
 
 Small text and filled buttons meet AA contrast (4.5:1) in both themes. No class or variable is removed and `--isu-primary` stays `#007fff`, but the light theme looks slightly darker: links, badges, alerts, muted text and filled buttons change color, so visual snapshots will differ. Apps that set their own `--isu-primary`, `--success`, `--warning`, `--error` or `--info` should also set the matching `-solid` and `-text` variables (`docs/MIGRATION.md`, 4.5).
