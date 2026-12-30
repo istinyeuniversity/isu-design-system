@@ -39,6 +39,19 @@ export function forwardFocus(root, focus) {
 }
 
 const overlayStack = [];
+let scrollLockCount = 0;
+
+export function lockScroll() {
+  scrollLockCount += 1;
+  document.body.classList.add('isu-no-scroll');
+}
+
+export function unlockScroll() {
+  scrollLockCount = Math.max(0, scrollLockCount - 1);
+  if (scrollLockCount === 0) {
+    document.body.classList.remove('isu-no-scroll');
+  }
+}
 
 export function pushOverlay(overlay) {
   removeOverlay(overlay);

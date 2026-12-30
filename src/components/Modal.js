@@ -1,19 +1,5 @@
 import { t } from '../js/config.js';
-import { getFocusable, isTopOverlay, pushOverlay, removeOverlay, trapFocus } from '../js/behaviors/focus.js';
-
-let scrollLockCount = 0;
-
-function lockScroll() {
-  scrollLockCount += 1;
-  document.body.classList.add('isu-no-scroll');
-}
-
-function unlockScroll() {
-  scrollLockCount = Math.max(0, scrollLockCount - 1);
-  if (scrollLockCount === 0) {
-    document.body.classList.remove('isu-no-scroll');
-  }
-}
+import { getFocusable, isTopOverlay, lockScroll, pushOverlay, removeOverlay, trapFocus, unlockScroll } from '../js/behaviors/focus.js';
 
 /**
  * @typedef {object} ModalOptions

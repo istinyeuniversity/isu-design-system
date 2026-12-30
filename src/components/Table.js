@@ -278,19 +278,19 @@ export function createDataTable({
   });
   const idFor = (row) => rowIdMap.get(row);
 
-  function defaultSearchFn(row, query) {
-    const q = query.toLowerCase();
-    return columns.some((col) => {
-      const v = row[col.key];
-      return v != null && String(v).toLowerCase().includes(q);
-    });
-  }
-
   function getFilteredSortedRows() {
     let result = rows.slice();
-    if (currentSearch.trim()) {
-      const filter = searchFn || defaultSearchFn;
-      result = result.filter((row) => filter(row, currentSearch.trim()));
+    const trimmed = currentSearch.trim();
+    if (trimmed) {
+      if (searchFn) {
+        result = result.filter((row) => searchFn(row, trimmed));
+      } else {
+        const q = trimmed.toLowerCase();
+        result = result.filter((row) => columns.some((col) => {
+          const v = row[col.key];
+          return v != null && String(v).toLowerCase().includes(q);
+        }));
+      }
     }
     if (currentSort) {
       const { key, dir } = currentSort;
@@ -351,15 +351,13 @@ export function createDataTable({
       onInput: (val) => {
         currentSearch = val;
         currentPage = 1;
-        renderBody();
-        renderFooter();
+        refreshRows();
         if (typeof onSearch === 'function') onSearch(val);
       },
       onClear: () => {
         currentSearch = '';
         currentPage = 1;
-        renderBody();
-        renderFooter();
+        refreshRows();
         if (typeof onSearch === 'function') onSearch('');
       },
     });
@@ -612,8 +610,7 @@ export function createDataTable({
           const restore = document.activeElement === btn;
           renderHead();
           if (restore) thead.rows[0].cells[index].querySelector('button').focus();
-          renderBody();
-          renderFooter();
+          refreshRows();
           if (typeof onSort === 'function') onSort(currentSort);
         });
         th.appendChild(btn);
@@ -664,7 +661,7 @@ export function createDataTable({
       emptyHost.replaceChildren();
       if (loading) {
         emptyHost.append(createSkeleton({ lines: 3 }));
-        return;
+        return allRows;
       }
       const isFiltered = currentSearch.trim().length > 0;
       const opts = emptyState || {};
@@ -674,7 +671,7 @@ export function createDataTable({
         description: opts.description || (isFiltered ? L.emptyDescription : L.noDataDescription),
         actions: opts.actions,
       }));
-      return;
+      return allRows;
     }
     scrollWrap.style.display = '';
     if (footerEl) footerEl.style.display = '';
@@ -728,14 +725,14 @@ export function createDataTable({
       tbody.appendChild(tr);
     });
     syncSelection(allRows);
+    return allRows;
   }
 
-  function renderFooter() {
+  function renderFooter(allRows = getFilteredSortedRows()) {
     if (!footerEl) return;
     const focused = footerEl.contains(document.activeElement) ? document.activeElement : null;
     const focusedIndex = Array.from(footerEl.querySelectorAll('button')).indexOf(focused);
     footerEl.replaceChildren();
-    const allRows = getFilteredSortedRows();
     const { total, from, to, page, pageCount } = getPagedRows(allRows);
 
     if (pageSizeOptions && pageSizeOptions.length > 1) {
@@ -754,8 +751,7 @@ export function createDataTable({
       select.addEventListener('change', () => {
         currentPageSize = parseInt(select.value, 10);
         currentPage = 1;
-        renderBody();
-        renderFooter();
+        refreshRows();
       });
       sizeWrap.appendChild(sizeLabel);
       sizeWrap.appendChild(select);
@@ -778,8 +774,7 @@ export function createDataTable({
     prevBtn.disabled = page <= 1;
     prevBtn.addEventListener('click', () => {
       currentPage = Math.max(1, page - 1);
-      renderBody();
-      renderFooter();
+      refreshRows();
       if (typeof onPageChange === 'function') onPageChange(currentPage);
     });
     ctrls.appendChild(prevBtn);
@@ -792,8 +787,7 @@ export function createDataTable({
     nextBtn.disabled = page >= pageCount;
     nextBtn.addEventListener('click', () => {
       currentPage = Math.min(pageCount, page + 1);
-      renderBody();
-      renderFooter();
+      refreshRows();
       if (typeof onPageChange === 'function') onPageChange(currentPage);
     });
     ctrls.appendChild(nextBtn);
@@ -805,9 +799,12 @@ export function createDataTable({
     } else if (focused) footerEl.querySelector('select')?.focus();
   }
 
+  function refreshRows() {
+    renderFooter(renderBody());
+  }
+
   renderHead();
-  renderBody();
-  renderFooter();
+  refreshRows();
 
   root.getSelectedRows = getSelectedRows;
   root.clearSelection = () => {
@@ -819,14 +816,12 @@ export function createDataTable({
     currentSort = s ? { ...s } : null;
     currentPage = 1;
     renderHead();
-    renderBody();
-    renderFooter();
+    refreshRows();
   };
   root.getPage = () => currentPage;
   root.setPage = (p) => {
     currentPage = p;
-    renderBody();
-    renderFooter();
+    refreshRows();
   };
   root.getColumnWidths = () => {
     const out = {};
@@ -865,8 +860,7 @@ export function createDataTable({
       if (input) input.value = q;
       searchbarEl.classList.toggle('has-value', !!q);
     }
-    renderBody();
-    renderFooter();
+    refreshRows();
   };
 
   return root;

@@ -57,16 +57,19 @@ describe('Phase 5 accessibility and keyboard audit', () => {
     expect(ms.isOpen).toBe(false);
     expect(drawer.__isuClosing).toBeFalsy();
 
-    // 4. Stacked Modal over Drawer: Escape closes only the top Modal, keeping Drawer open
+    // 4. Stacked Modal over Drawer: Escape closes only the top Modal, keeping Drawer open and body scroll locked
     const confirm = createModal({ title: 'Kaydı sil?' });
     openModal(confirm);
+    expect(document.body.classList.contains('isu-no-scroll')).toBe(true);
     pressEscape(confirm.querySelector('.isu-modal-dialog'));
     expect(confirm.__isuClosing).toBe(true);
     expect(drawer.__isuClosing).toBeFalsy();
+    expect(document.body.classList.contains('isu-no-scroll')).toBe(true);
 
-    // 5. Next Escape closes the Drawer itself
+    // 5. Next Escape closes the Drawer itself and unlocks body scroll
     pressEscape(drawer.querySelector('.isu-drawer'));
     expect(drawer.__isuClosing).toBe(true);
+    expect(document.body.classList.contains('isu-no-scroll')).toBe(false);
   });
 
   it('marks collapsed Accordion panels and inactive ImageSlider slides inert and follows tab indicator focus', () => {

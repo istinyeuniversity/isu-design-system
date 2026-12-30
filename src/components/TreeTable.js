@@ -47,6 +47,7 @@ export function createTreeTable({
   scroll.append(table);
   const body = table.tBodies[0] || table.createTBody();
   const nodes = [];
+  const byId = new Map();
   const initial = new Set(defaultExpanded.map(String));
 
   function insert(row, parent, level, path) {
@@ -55,6 +56,7 @@ export function createTreeTable({
     const tr = body.insertRow();
     const node = { id, tr, parent, open: initial.has(id), branch: !!children.length };
     nodes.push(node);
+    byId.set(id, node);
     columns.forEach((col, index) => {
       const cell = tr.insertCell();
       if (index) return renderCell(cell, col, row);
@@ -87,7 +89,8 @@ export function createTreeTable({
   rows.forEach((row, i) => insert(row, null, 0, String(i)));
 
   function refresh() {
-    const active = nodes.find(node => node.tr.contains(document.activeElement));
+    const focused = document.activeElement;
+    const active = focused && body.contains(focused) ? nodes.find(node => node.tr.contains(focused)) : null;
     for (const node of nodes) {
       node.tr.hidden = !!node.parent && (node.parent.tr.hidden || !node.parent.open);
       node.button?.setAttribute('aria-expanded', String(node.open));
@@ -100,7 +103,7 @@ export function createTreeTable({
   }
 
   function toggle(id) {
-    const node = nodes.find(entry => entry.id === String(id));
+    const node = byId.get(String(id));
     if (!node?.branch) return;
     node.open = !node.open;
     refresh();
