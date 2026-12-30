@@ -253,6 +253,7 @@ function initMultiSelects(root) {
     const options = parseJsonAttribute(el, 'data-options', undefined);
     const selectedValues = parseJsonAttribute(el, 'data-selected-values', undefined);
     const instance = createMultiSelect(el, {
+      size: el.dataset.size,
       options,
       selectedValues,
       searchable: boolAttr(el, 'data-searchable', false),
@@ -316,6 +317,7 @@ function initDatePickers(root) {
     const [start, end] = host.querySelectorAll('input[type="date"]');
     if (!start || !end) return;
     const picker = createDateRangePicker({
+      size: host.dataset.size,
       inputs: [start, end],
       value: start.value && end.value ? { start: start.value, end: end.value } : null,
       min: start.min || undefined,
@@ -334,6 +336,7 @@ function initDatePickers(root) {
     if (isInit(input)) return;
     markInit(input);
     const picker = createDatePicker({
+      size: input.dataset.size,
       value: parseIsoDate(input.value),
       min: parseIsoDate(input.getAttribute('min')) || undefined,
       max: parseIsoDate(input.getAttribute('max')) || undefined,
@@ -363,6 +366,7 @@ function initCopyLinks(root) {
     if (isInit(el)) return;
     markInit(el);
     const built = createCopyLink({
+      size: el.dataset.size,
       url: el.getAttribute('data-url') || el.getAttribute('data-isu-copy-link') || '',
       label: el.getAttribute('data-label') || '',
       description: el.getAttribute('data-description') || '',
@@ -467,7 +471,7 @@ export function initAuto(root) {
   initSwitches(scope);
   scope.querySelectorAll('select[data-isu-combobox]:not([multiple])').forEach(select => {
     if (isInit(select)) return;
-    createCombobox({ select, placeholder: select.dataset.placeholder });
+    createCombobox({ select, size: select.dataset.size, placeholder: select.dataset.placeholder });
     markInit(select);
   });
   initMultiSelects(scope);

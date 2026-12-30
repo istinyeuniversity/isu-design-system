@@ -48,7 +48,7 @@ Every class in this file exists in `dist/isu.css` (checked by `npm test`).
 <button type="button" class="isu-button isu-button-primary isu-button-loading" disabled aria-busy="true">Kaydediliyor</button>
 ```
 Variants: `isu-button-primary`, `-secondary`, `-outline`, `-ghost`, `-success`, `-warning`, `-error`.
-Sizes: `isu-button-sm`, `-md` (default), `-lg`, `-xl`.
+Sizes: `isu-button-xs`, `-sm`, `-md` (default), `-lg`, `-xl`.
 
 ### Button group
 ```html
@@ -65,7 +65,7 @@ Vertical: add `isu-button-group-vertical`.
   <svg aria-hidden="true">…</svg>
 </button>
 ```
-`aria-label` is required. Variants: none (default), `isu-icon-button-primary`, `-outline`, `-ghost`, `-danger`. Sizes `-sm`, `-md`, `-lg`.
+`aria-label` is required. Variants: none (default), `isu-icon-button-primary`, `-outline`, `-ghost`, `-danger`. Sizes `-xs`, `-sm`, `-md` (default), `-lg`, `-xl`.
 
 ### Dropdown menu — behavior: `data-isu-menu`
 ```html
@@ -209,6 +209,13 @@ Skeleton shapes: `isu-skeleton-text` (`-sm`, `-lg`), `-heading`, `-circle`, `-re
 ---
 
 ## Forms
+
+Use the same size for fields and buttons in one row. Add `isu-control-xs`, `isu-control-sm`,
+`isu-control-md` (default), `isu-control-lg` or `isu-control-xl` to the field or compound field
+wrapper for 28, 36, 44, 52 or 60px at a 16px root. For example, pair `isu-input isu-control-sm`
+with `isu-button isu-button-primary isu-button-sm`. The JS factories accept `size` with the same
+suffix. On auto-initialized date pickers, comboboxes, multi-selects and copy links, use
+`data-size="sm"` on the element carrying the behavior attribute. Keep the native select's HTML `size` attribute for the number of visible rows.
 
 ### Field with label, help and error
 ```html

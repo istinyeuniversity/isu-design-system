@@ -2,6 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap') layer(base);
 @import 'tailwindcss';
 @import './generated/tokens.css';
+@import './generated/control-sizes.css';
 
 /* ISU Utilities - harici dosya varsa buradan import */
 @import './utilities.css' layer(utilities);
@@ -44,10 +45,16 @@
 
 @utility isu-button {
   /* ------ Button Components ------ */
-  @apply inline-flex items-center justify-center px-4 py-2 rounded-lg
-           font-medium text-sm transition-all duration-200
+  @apply inline-flex items-center justify-center font-medium transition-all duration-200
            focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2
-           disabled:opacity-50 disabled:cursor-not-allowed;
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
+  border-radius: var(--isu-control-radius);
+  padding-inline: calc(var(--isu-control-padding) - var(--isu-button-border-width, 0px));
+  /* Keep the outer height constant across bordered and filled variants. */
+  min-height: var(--isu-control-height);
+  padding-block: calc((var(--isu-control-height) - var(--isu-control-line)) / 2 - var(--isu-button-border-width, 0px));
   font-family: var(--font-body);
   /* WCAG2 AA: Minimum 3:1 contrast for focus indicators */
   --focus-ring-width: 2px;
@@ -68,53 +75,27 @@
     --tw-ring-offset-color: transparent;
   }
 }
-@utility isu-button-sm {
-  /* Button Sizes */
-  @apply px-3 py-1.5 text-xs;
-
-  & .isu-button-icon-left {
-    margin-left: 0;
-    margin-right: 0.375rem;
-  }
-
-  & .isu-button-icon-right {
-    margin-left: 0;
-    margin-right: 0.375rem;
-  }
-
-  & .isu-button-icon-right {
-    margin-left: 0.375rem;
-    margin-right: 0;
-  }
-}
-@utility isu-button-md {
-  @apply px-4 py-2 text-sm;
-}
-@utility isu-button-lg {
-  @apply px-6 py-3 text-base;
-}
-@utility isu-button-xl {
-  @apply px-8 py-4 text-lg;
-}
 @utility isu-button-primary {
   /* Button Variants */
   @apply isu-button text-white focus-visible:ring-(color:--isu-primary)/20;
   background-color: var(--isu-primary-solid);
   box-shadow: var(--shadow-sm);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--isu-primary-solid-hover);
     box-shadow: var(--shadow-md);
   }
 }
 @utility isu-button-secondary {
-  @apply isu-button border focus-visible:ring-neutral/20;
+  @apply isu-button focus-visible:ring-neutral/20;
+  --isu-button-border-width: 1px;
+  border-width: var(--isu-button-border-width);
   background-color: var(--bg-secondary);
   color: var(--text-primary);
   border-color: var(--border-primary);
   box-shadow: var(--shadow-sm);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--bg-hover);
     box-shadow: var(--shadow-md);
   }
@@ -132,7 +113,7 @@
     border-color: var(--text-disabled);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: var(--isu-neutral);
     border-color: var(--text-muted);
   }
@@ -141,7 +122,7 @@
   @apply isu-button bg-transparent focus-visible:ring-(color:--isu-primary)/20;
   color: var(--isu-primary-text);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: color-mix(in srgb, var(--isu-primary) 5%, transparent);
   }
 
@@ -150,11 +131,13 @@
   }
 }
 @utility isu-button-outline {
-  @apply isu-button bg-transparent border-2 focus-visible:ring-(color:--isu-primary)/20;
+  @apply isu-button bg-transparent focus-visible:ring-(color:--isu-primary)/20;
+  --isu-button-border-width: 2px;
+  border-width: var(--isu-button-border-width);
   color: var(--isu-primary-text);
   border-color: var(--isu-primary);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--isu-primary-solid);
     color: white;
   }
@@ -167,7 +150,7 @@
   @apply isu-button text-white focus-visible:ring-green-500/20;
   background-color: var(--success-solid);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--success-solid-hover);
   }
 }
@@ -175,7 +158,7 @@
   @apply isu-button text-white focus-visible:ring-yellow-500/20;
   background-color: var(--warning-solid);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--warning-solid-hover);
   }
 }
@@ -183,7 +166,7 @@
   @apply isu-button text-white focus-visible:ring-red-500/20;
   background-color: var(--error-solid);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--error-solid-hover);
   }
 }
@@ -195,32 +178,15 @@
   flex-shrink: 0;
 
   & > svg {
-    width: 1em;
-    height: 1em;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 }
 @utility isu-button-icon-left {
-  margin-right: 0.5rem;
-  margin-left: -0.125rem;
-
-  .isu-button-sm & {
-    margin-left: 0;
-    margin-right: 0.375rem;
-  }
+  margin-right: var(--isu-control-gap);
 }
 @utility isu-button-icon-right {
-  margin-left: 0.5rem;
-  margin-right: -0.125rem;
-
-  .isu-button-sm & {
-    margin-left: 0;
-    margin-right: 0.375rem;
-  }
-
-  .isu-button-sm & {
-    margin-left: 0.375rem;
-    margin-right: 0;
-  }
+  margin-left: var(--isu-control-gap);
 }
 @utility isu-fab-icon {
   /* FAB icon wrapper sizing */
@@ -269,10 +235,9 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 1rem;
-    height: 1rem;
-    margin-top: -0.5rem;
-    margin-left: -0.5rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
+    translate: -50% -50%;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
@@ -285,25 +250,12 @@
     color: var(--isu-primary-text);
   }
 
-  & .isu-button-ghost::after {
+  &.isu-button-ghost::after {
     color: var(--isu-primary-text);
   }
 
-  & .isu-button-secondary::after {
+  &.isu-button-secondary::after {
     color: var(--isu-primary-text);
-  }
-
-  &[data-loading-size='sm']::after {
-    width: 0.75rem;
-    height: 0.75rem;
-    margin-top: -0.375rem;
-    margin-left: -0.375rem;
-  }
-  &[data-loading-size='lg']::after {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: -0.625rem;
-    margin-left: -0.625rem;
   }
 }
 @utility isu-button-group {
@@ -618,17 +570,18 @@
 }
 @utility isu-icon-button {
   /* ------ Icon Button ------ */
-  @apply inline-flex items-center justify-center rounded-lg transition-all duration-200
-           focus:outline-hidden disabled:opacity-50 disabled:cursor-not-allowed;
-  width: 2.5rem;
-  height: 2.5rem;
+  @apply inline-flex items-center justify-center transition-all duration-200
+           focus:outline-hidden disabled:opacity-60 disabled:cursor-not-allowed;
+  border-radius: var(--isu-control-radius);
+  width: var(--isu-control-height);
+  height: var(--isu-control-height);
   color: var(--text-secondary);
   background-color: transparent;
   border: none;
   cursor: pointer;
   flex-shrink: 0;
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--bg-tertiary);
     color: var(--text-primary);
   }
@@ -640,8 +593,8 @@
 
   & > svg,
   & > .isu-icon-button-icon > svg:not([width]) {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 
   /* createIconButton wraps the icon. An svg with its own width keeps its size. */
@@ -659,7 +612,7 @@
     color: var(--text-secondary);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: var(--bg-hover);
     color: var(--text-primary);
   }
@@ -669,40 +622,12 @@
     color: var(--isu-primary-light);
   }
 }
-@utility isu-icon-button-sm {
-  /* Icon Button Sizes */
-  width: 2rem;
-  height: 2rem;
-  & > svg,
-  & > .isu-icon-button-icon > svg:not([width]) {
-    width: 1rem;
-    height: 1rem;
-  }
-}
-@utility isu-icon-button-md {
-  width: 2.5rem;
-  height: 2.5rem;
-  & > svg,
-  & > .isu-icon-button-icon > svg:not([width]) {
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-@utility isu-icon-button-lg {
-  width: 3rem;
-  height: 3rem;
-  & > svg,
-  & > .isu-icon-button-icon > svg:not([width]) {
-    width: 1.5rem;
-    height: 1.5rem;
-  }
-}
 @utility isu-icon-button-primary {
   /* Icon Button Variants */
   background-color: var(--isu-primary-solid);
   color: white;
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--isu-primary-solid-hover);
     color: white;
   }
@@ -711,7 +636,7 @@
     color: white;
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: var(--isu-primary-solid-hover);
     color: white;
   }
@@ -720,7 +645,7 @@
   border: 2px solid var(--border-primary);
   color: var(--text-primary);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     border-color: var(--isu-primary);
     color: var(--isu-primary-text);
     background-color: transparent;
@@ -731,7 +656,7 @@
     color: var(--text-primary);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     border-color: var(--isu-primary-light);
     color: var(--isu-primary-light);
   }
@@ -739,7 +664,7 @@
 @utility isu-icon-button-ghost {
   color: var(--isu-primary-text);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: rgba(0, 127, 255, 0.1);
     color: var(--isu-primary-text);
   }
@@ -748,7 +673,7 @@
     color: var(--isu-primary-light);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: rgba(96, 165, 250, 0.15);
     color: var(--isu-primary-light);
   }
@@ -756,7 +681,7 @@
 @utility isu-icon-button-danger {
   color: var(--error);
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--error-bg);
     color: var(--error);
   }
@@ -765,7 +690,7 @@
     color: var(--error);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: var(--error-bg);
     color: var(--error);
   }
@@ -774,56 +699,54 @@
   /* Circular icon button variant */
   border-radius: 9999px;
 }
-@utility isu-input {
-  /* ------ Form Components ------ */
-  @apply w-full px-4 py-3 border-2 rounded-lg
-           focus:outline-hidden focus:ring-2 transition-all duration-200;
+@utility isu-field-surface {
+  border: 2px solid var(--border-primary);
+  border-radius: var(--isu-control-radius);
   background-color: var(--bg-tertiary);
   color: var(--text-primary);
-  border-color: var(--border-primary);
-  --tw-ring-color: rgb(0 127 255 / 0.2);
+  font-family: var(--font-body);
+  transition: border-color 150ms ease, background-color 150ms ease;
 
-  /* WCAG2 AA: Visible focus indicators for inputs */
-  &:focus-visible {
+  :where([data-theme='dark']) & {
+    background-color: var(--bg-secondary);
+  }
+
+  &:hover:where(:not(:disabled, :has(> input:disabled))) {
+    border-color: var(--text-muted);
+  }
+
+  &:focus-within {
+    border-color: var(--isu-primary);
     outline: 2px solid var(--isu-primary);
     outline-offset: 2px;
   }
 
-  &::placeholder {
-    color: var(--text-muted);
-  }
-
-  &:focus {
-    border-color: var(--isu-primary);
-  }
-
-  &:disabled {
-    background-color: var(--bg-secondary);
-    color: var(--text-tertiary);
-    cursor: not-allowed;
+  &:disabled,
+  &:has(> input:disabled) {
     opacity: 0.6;
+    cursor: not-allowed;
   }
 
   &.error,
-  &[aria-invalid='true'] {
+  &[aria-invalid='true'],
+  &:has(> input[aria-invalid='true']) {
     border-color: var(--error);
-    --tw-ring-color: color-mix(in srgb, var(--error) 20%, transparent);
+    outline-color: var(--error);
+  }
+}
+@utility isu-input {
+  @apply isu-field-surface w-full;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
+  padding: var(--isu-control-gap) var(--isu-control-padding);
+
+  /* Textareas and native list boxes retain their row-based sizing. */
+  &:where(input, select:not([multiple], [size]:not([size='0'], [size='1']))) {
+    padding-block: 0;
+    min-height: var(--isu-control-height);
   }
 
-  /* Input dark theme enhancements */
-  [data-theme='dark'] & {
-    background-color: var(--bg-secondary);
-    color: var(--text-primary);
-    border-color: var(--border-primary);
-  }
-
-  [data-theme='dark'] &:focus {
-    background-color: var(--bg-tertiary);
-    border-color: var(--isu-primary);
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
-  }
-
-  [data-theme='dark'] &::placeholder {
+  &::placeholder {
     color: var(--text-muted);
   }
 }
@@ -840,9 +763,9 @@
 @utility isu-select {
   @apply isu-input cursor-pointer appearance-none bg-no-repeat;
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-  background-position: right 0.75rem center;
-  background-size: 1rem;
-  padding-right: 2.5rem;
+  background-position: right var(--isu-control-padding) center;
+  background-size: var(--isu-control-icon);
+  padding-right: calc(var(--isu-control-padding) + var(--isu-control-icon) + var(--isu-control-gap));
   color: var(--text-primary);
 
   /* Select arrow için dark theme */
@@ -869,7 +792,6 @@
   }
 
   &.is-disabled {
-    opacity: 0.6;
     pointer-events: none;
   }
 
@@ -891,15 +813,13 @@
   border: 0;
 }
 @utility isu-multi-select-trigger {
-  @apply w-full justify-between text-left;
-  min-height: 2.75rem;
-  gap: 0.75rem;
-  color: var(--text-primary);
-
-  &:focus-visible {
-    outline: 2px solid var(--isu-primary);
-    outline-offset: 2px;
-  }
+  @apply isu-field-surface inline-flex items-center w-full justify-between text-left;
+  min-height: var(--isu-control-height);
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
+  padding-inline: var(--isu-control-padding);
+  gap: var(--isu-control-gap);
+  cursor: pointer;
 }
 @utility isu-multi-select-summary {
   overflow: hidden;
@@ -914,8 +834,8 @@
 @utility isu-multi-select-chevron {
   display: inline-flex;
   flex: 0 0 auto;
-  width: 1rem;
-  height: 1rem;
+  width: var(--isu-control-icon);
+  height: var(--isu-control-icon);
   transition: transform 160ms ease;
 }
 @utility isu-multi-select-panel {
@@ -2178,8 +2098,11 @@
   @apply flex items-center justify-center space-x-1 mt-8;
 }
 @utility isu-pagination-link {
-  @apply px-3 py-2 text-sm font-medium rounded-md transition-colors
+  @apply isu-control-sm;
+  @apply inline-flex items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors
            hover:text-(--isu-primary-text) hover:bg-(--isu-primary)/5;
+  min-width: var(--isu-control-height);
+  min-height: var(--isu-control-height);
   font-family: var(--font-body);
   color: var(--text-secondary);
 
@@ -2193,16 +2116,23 @@
   }
 }
 @utility isu-pagination-prev {
-  @apply px-2 py-2 hover:text-(--isu-primary-text) transition-colors;
+  @apply isu-control-sm;
+  @apply inline-flex items-center justify-center px-2 py-2 text-sm hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
+  min-width: var(--isu-control-height);
+  min-height: var(--isu-control-height);
   font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply px-2 py-2 hover:text-(--isu-primary-text) transition-colors;
+  @apply isu-control-sm;
+  @apply inline-flex items-center justify-center px-2 py-2 text-sm hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
+  min-width: var(--isu-control-height);
+  min-height: var(--isu-control-height);
   font-family: var(--font-body);
 }
 @utility isu-pagination-item {
+  @apply isu-control-sm;
   @apply px-2 py-2 text-sm;
   font-family: var(--font-body);
   color: var(--text-tertiary);
@@ -4426,23 +4356,12 @@
   margin-top: 0.125rem;
 }
 @utility isu-searchbar {
-  /* ------ Searchbar ------ */
+  @apply isu-field-surface;
+  min-height: var(--isu-control-height);
   position: relative;
   display: inline-flex;
   align-items: center;
   width: 100%;
-  background-color: var(--bg-tertiary);
-  border: 2px solid var(--border-primary);
-  border-radius: 0.5rem;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-  font-family: var(--font-body);
-
-  &:focus-within {
-    border-color: var(--isu-primary);
-    box-shadow: 0 0 0 3px rgba(0, 127, 255, 0.1);
-  }
 
   &.has-value .isu-searchbar-clear {
     opacity: 1;
@@ -4453,48 +4372,32 @@
       color 0.15s ease,
       visibility 0s;
   }
-
-  /* Searchbar dark theme */
-  [data-theme='dark'] & {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-primary);
-  }
-
-  [data-theme='dark'] &:focus-within {
-    background-color: var(--bg-tertiary);
-    border-color: var(--isu-primary);
-    box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
-  }
 }
 @utility isu-searchbar-icon {
   position: absolute;
-  left: 0.75rem;
+  left: var(--isu-control-padding);
   pointer-events: none;
   color: var(--text-tertiary);
   display: inline-flex;
   align-items: center;
 
   & > svg {
-    width: 1rem;
-    height: 1rem;
-  }
-  .isu-searchbar-sm & {
-    left: 0.625rem;
-  }
-  .isu-searchbar-lg & {
-    left: 0.875rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 }
 @utility isu-searchbar-input {
   flex: 1 1 auto;
   width: 100%;
-  padding: 0.625rem 2.25rem 0.625rem 2.25rem;
+  min-width: 0;
+  align-self: stretch;
+  padding-inline: calc(var(--isu-control-padding) + var(--isu-control-icon) + var(--isu-control-gap));
   background: transparent;
   border: none;
   outline: none;
   color: var(--text-primary);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
 
   &::placeholder {
     color: var(--text-muted);
@@ -4503,26 +4406,15 @@
   &::-webkit-search-cancel-button {
     display: none;
   }
-
-  /* Searchbar Sizes */
-  .isu-searchbar-sm & {
-    padding: 0.375rem 2rem 0.375rem 2rem;
-    font-size: 0.8125rem;
-  }
-
-  .isu-searchbar-lg & {
-    padding: 0.875rem 2.5rem 0.875rem 2.5rem;
-    font-size: 1rem;
-  }
 }
 @utility isu-searchbar-clear {
   position: absolute;
-  right: 0.5rem;
+  right: max(0px, calc(var(--isu-control-padding) + (var(--isu-control-icon) - 1.5rem) / 2));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: max(1.5rem, var(--isu-control-icon));
+  height: max(1.5rem, var(--isu-control-icon));
   border: none;
   background: transparent;
   color: var(--text-tertiary);
@@ -4546,7 +4438,7 @@
       visibility 0s;
   }
 
-  &:hover {
+  &:hover:where(:not(:disabled)) {
     background-color: var(--bg-hover);
     color: var(--text-primary);
   }
@@ -4557,16 +4449,11 @@
   }
 
   & > svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-  .isu-searchbar-sm & {
-    right: 0.375rem;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 
-  [data-theme='dark'] &:hover {
+  [data-theme='dark'] &:hover:where(:not(:disabled)) {
     background-color: var(--bg-hover);
   }
 }
@@ -4579,30 +4466,6 @@
       background-color 0.15s ease,
       color 0.15s ease,
       visibility 0s;
-  }
-}
-@utility isu-searchbar-sm {
-  /* Searchbar Sizes */
-  & .isu-searchbar-input {
-    padding: 0.375rem 2rem 0.375rem 2rem;
-    font-size: 0.8125rem;
-  }
-  & .isu-searchbar-icon {
-    left: 0.625rem;
-  }
-  & .isu-searchbar-clear {
-    right: 0.375rem;
-    width: 1.25rem;
-    height: 1.25rem;
-  }
-}
-@utility isu-searchbar-lg {
-  & .isu-searchbar-input {
-    padding: 0.875rem 2.5rem 0.875rem 2.5rem;
-    font-size: 1rem;
-  }
-  & .isu-searchbar-icon {
-    left: 0.875rem;
   }
 }
 @utility isu-slider-group {
@@ -5055,7 +4918,7 @@
   border-radius: 0.5rem;
 }
 @utility isu-skeleton-button {
-  height: 2.25rem;
+  height: var(--isu-control-height);
   width: 6rem;
   border-radius: 0.5rem;
 }
@@ -6957,36 +6820,15 @@
   line-height: 1.4;
 }
 @utility isu-copy-link-field {
+  @apply isu-field-surface;
   display: inline-flex;
-  align-items: stretch;
-  gap: 0.25rem;
-  padding: 0.25rem 0.25rem 0.25rem 0.625rem;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-primary);
-  border-radius: 0.5rem;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-  min-height: 2.5rem;
+  align-items: center;
+  gap: var(--isu-control-gap);
+  padding-left: var(--isu-control-gap);
+  --copy-action-size: max(1.5rem, calc(var(--isu-control-height) - var(--isu-control-gap) - 4px));
+  padding-right: calc((var(--isu-control-height) - 4px - var(--copy-action-size)) / 2);
+  min-height: var(--isu-control-height);
   overflow: hidden;
-
-  &:focus-within {
-    border-color: var(--isu-primary);
-    box-shadow: 0 0 0 3px rgb(var(--isu-primary-rgb, 59 130 246) / 0.15);
-  }
-
-  /* Copy Link size variants */
-  .isu-copy-link-sm & {
-    min-height: 2rem;
-    padding: 0.125rem 0.125rem 0.125rem 0.5rem;
-    border-radius: 0.375rem;
-  }
-
-  .isu-copy-link-lg & {
-    min-height: 3rem;
-    padding: 0.375rem 0.375rem 0.375rem 0.875rem;
-    border-radius: 0.625rem;
-  }
 
   /* Subtle variant: no border, lighter bg */
   .isu-copy-link-subtle & {
@@ -7003,17 +6845,6 @@
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-
-  /* Copy Link dark theme */
-  [data-theme='dark'] & {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-primary);
-  }
-
-  [data-theme='dark'] .isu-copy-link-subtle & {
-    background-color: var(--bg-tertiary);
-    border-color: transparent;
-  }
 }
 @utility isu-copy-link-icon {
   display: inline-flex;
@@ -7023,13 +6854,8 @@
   flex-shrink: 0;
 
   & > svg {
-    width: 1rem;
-    height: 1rem;
-  }
-
-  .isu-copy-link-lg & > svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 
   .isu-copy-link-inverse & {
@@ -7037,6 +6863,7 @@
   }
 }
 @utility isu-copy-link-input {
+  align-self: stretch;
   flex: 1 1 auto;
   min-width: 0;
   padding: 0 0.375rem;
@@ -7052,8 +6879,8 @@
     Consolas,
     monospace
   );
-  font-size: 0.8125rem;
-  line-height: 1.2;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
   outline: none;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7061,14 +6888,6 @@
 
   &::selection {
     background-color: rgb(var(--isu-primary-rgb, 59 130 246) / 0.2);
-  }
-
-  .isu-copy-link-sm & {
-    font-size: 0.75rem;
-  }
-
-  .isu-copy-link-lg & {
-    font-size: 0.9375rem;
   }
 
   .isu-copy-link-inverse & {
@@ -7079,8 +6898,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: var(--copy-action-size);
+  height: var(--copy-action-size);
   border-radius: 0.375rem;
   color: var(--text-secondary);
   background: transparent;
@@ -7101,18 +6920,8 @@
   }
 
   & > svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-
-  .isu-copy-link-sm & {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-
-  .isu-copy-link-lg & {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 
   .isu-copy-link-inverse & {
@@ -7128,10 +6937,11 @@
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
-  padding: 0 0.75rem;
-  height: 2rem;
+  padding: 0 var(--isu-control-gap);
+  height: var(--copy-action-size);
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
   font-weight: 500;
   color: var(--text-primary);
   background-color: var(--bg-tertiary);
@@ -7173,20 +6983,6 @@
   .isu-copy-link[data-state='failed'] & {
     background-color: var(--isu-error, #dc2626);
     color: #ffffff;
-  }
-
-  .isu-copy-link-sm & {
-    height: 1.75rem;
-    padding: 0 0.5rem;
-    font-size: 0.75rem;
-    min-width: 4rem;
-  }
-
-  .isu-copy-link-lg & {
-    height: 2.25rem;
-    padding: 0 1rem;
-    font-size: 0.875rem;
-    min-width: 6rem;
   }
 
   .isu-copy-link-inverse & {
@@ -7234,60 +7030,8 @@
   flex-shrink: 0;
 
   & > svg {
-    width: 0.875rem;
-    height: 0.875rem;
-  }
-}
-@utility isu-copy-link-sm {
-  /* Copy Link size variants */
-  & .isu-copy-link-field {
-    min-height: 2rem;
-    padding: 0.125rem 0.125rem 0.125rem 0.5rem;
-    border-radius: 0.375rem;
-  }
-
-  & .isu-copy-link-input {
-    font-size: 0.75rem;
-  }
-
-  & .isu-copy-link-copy {
-    height: 1.75rem;
-    padding: 0 0.5rem;
-    font-size: 0.75rem;
-    min-width: 4rem;
-  }
-
-  & .isu-copy-link-open {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-}
-@utility isu-copy-link-lg {
-  & .isu-copy-link-field {
-    min-height: 3rem;
-    padding: 0.375rem 0.375rem 0.375rem 0.875rem;
-    border-radius: 0.625rem;
-  }
-
-  & .isu-copy-link-input {
-    font-size: 0.9375rem;
-  }
-
-  & .isu-copy-link-copy {
-    height: 2.25rem;
-    padding: 0 1rem;
-    font-size: 0.875rem;
-    min-width: 6rem;
-  }
-
-  & .isu-copy-link-open {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  & .isu-copy-link-icon > svg {
-    width: 1.125rem;
-    height: 1.125rem;
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
   }
 }
 @utility isu-copy-link-subtle {
@@ -7882,11 +7626,7 @@
 }
 
 @utility isu-toggle-group-item {
-  gap: 0.5rem;
-
-  &.isu-button-sm {
-    gap: 0.375rem;
-  }
+  gap: var(--isu-control-gap);
 
   /* The gap replaces the inner margins of an icon, both those of the button icon
      slots and those an app added before the gap existed, so they do not add up.
@@ -7917,52 +7657,37 @@
 }
 
 @utility isu-date-picker-input {
-  width: 100%;
+  @apply isu-input;
   min-width: 12rem;
-  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  border: 1px solid var(--border-primary, #d4d4d4);
-  border-radius: 0.5rem;
-  background-color: var(--bg-primary, white);
-  color: var(--text-primary, #1a1a1a);
+  padding-right: var(--isu-control-height);
   font-family: inherit;
-
-  &:focus {
-    outline: 2px solid var(--isu-primary, #007fff);
-    outline-offset: 2px;
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
 }
 
 @utility isu-date-picker-trigger {
   position: absolute;
-  right: 0.25rem;
+  right: 2px;
   top: 50%;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: calc(var(--isu-control-height) - 4px);
+  height: calc(var(--isu-control-height) - 4px);
   border: none;
   background: transparent;
   cursor: pointer;
   border-radius: 0.25rem;
-  font-size: 1rem;
+  font-size: var(--isu-control-icon);
   line-height: 1;
   color: var(--text-secondary, #525252);
 
-  &:hover { background-color: var(--bg-secondary, #f5f5f5); }
+  &:hover:where(:not(:disabled)) { background-color: var(--bg-secondary, #f5f5f5); }
   &:focus-visible {
     outline: 2px solid var(--isu-primary, #007fff);
     outline-offset: 2px;
   }
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 }
@@ -8869,18 +8594,11 @@
    ============================================ */
 
 @utility isu-number-input {
+  @apply isu-field-surface;
+  min-height: var(--isu-control-height);
   display: inline-flex;
   align-items: stretch;
-  border: 1px solid var(--border-primary, #d4d4d4);
-  border-radius: 0.5rem;
-  background-color: var(--bg-primary, white);
   overflow: hidden;
-  font-family: var(--font-body);
-
-  &:focus-within {
-    border-color: var(--isu-primary, #007fff);
-    box-shadow: 0 0 0 2px rgba(0, 127, 255, 0.2);
-  }
 }
 
 @utility isu-number-input-field {
@@ -8888,8 +8606,9 @@
   width: 4rem;
   min-width: 3rem;
   border: none;
-  padding: 0.5rem 0.25rem;
-  font-size: 0.875rem;
+  padding: 0 var(--isu-control-gap);
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
   font-family: inherit;
   color: var(--text-primary, #1a1a1a);
   text-align: center;
@@ -8897,7 +8616,6 @@
 
   &:focus { outline: none; }
   &:disabled {
-    opacity: 0.6;
     cursor: not-allowed;
   }
   -moz-appearance: textfield;
@@ -8913,18 +8631,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  width: calc(var(--isu-control-height) - 4px);
   border: none;
   background-color: var(--bg-secondary, #f5f5f5);
   color: var(--text-primary, #1a1a1a);
   cursor: pointer;
-  font-size: 1.125rem;
+  font-size: var(--isu-control-icon);
+  line-height: 1;
   user-select: none;
   font-family: inherit;
   transition: background-color 120ms, color 120ms;
 
   &:hover:not(:disabled) {
-    background-color: #e5e5e5;
+    background-color: var(--bg-hover);
   }
   &:active:not(:disabled) {
     background-color: var(--isu-primary-solid, #007fff);
@@ -8939,29 +8658,7 @@
     background-color: var(--bg-hover, #404040);
   }
   [data-theme="dark"] &:hover:not(:disabled) {
-    background-color: #525252;
-  }
-}
-
-@utility isu-number-input-sm {
-  & .isu-number-input-field {
-    padding: 0.25rem 0.25rem;
-    font-size: 0.8125rem;
-  }
-  & .isu-number-input-btn {
-    width: 1.75rem;
-    font-size: 1rem;
-  }
-}
-
-@utility isu-number-input-lg {
-  & .isu-number-input-field {
-    padding: 0.625rem 0.5rem;
-    font-size: 1rem;
-  }
-  & .isu-number-input-btn {
-    width: 2.5rem;
-    font-size: 1.25rem;
+    background-color: var(--bg-secondary);
   }
 }
 
@@ -8975,51 +8672,20 @@
 
 @utility isu-pin-input {
   display: inline-flex;
-  gap: 0.5rem;
+  gap: var(--isu-control-gap);
   font-family: var(--font-body);
 }
 
 @utility isu-pin-input-box {
-  width: 2.75rem;
-  height: 3rem;
+  @apply isu-field-surface;
+  width: var(--isu-control-height);
+  height: var(--isu-control-height);
   text-align: center;
-  font-size: 1.25rem;
+  font-size: var(--isu-control-font);
+  line-height: var(--isu-control-line);
   font-weight: 600;
   font-family: inherit;
-  border: 1px solid var(--border-primary, #d4d4d4);
-  border-radius: 0.5rem;
-  background-color: var(--bg-primary, white);
-  color: var(--text-primary, #1a1a1a);
-  caret-color: var(--isu-primary, #007fff);
-  transition: border-color 120ms, box-shadow 120ms;
-
-  &:focus {
-    outline: none;
-    border-color: var(--isu-primary, #007fff);
-    box-shadow: 0 0 0 2px rgba(0, 127, 255, 0.2);
-  }
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
-@utility isu-pin-input-sm {
-  gap: 0.375rem;
-  & .isu-pin-input-box {
-    width: 2.25rem;
-    height: 2.5rem;
-    font-size: 1rem;
-  }
-}
-
-@utility isu-pin-input-lg {
-  gap: 0.625rem;
-  & .isu-pin-input-box {
-    width: 3.25rem;
-    height: 3.5rem;
-    font-size: 1.5rem;
-  }
+  caret-color: var(--isu-primary);
 }
 
 /* ============================================

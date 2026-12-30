@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createButton, createButtonGroup, createToggleGroup } from './Button.js';
 
 export default {
@@ -11,7 +12,7 @@ export default {
     },
     size: {
       control: { type: 'select' },
-      options: ['sm', 'md', 'lg', 'xl'],
+      options: controlSizes,
     },
     disabled: { control: 'boolean' },
     loading: { control: 'boolean' },
@@ -121,7 +122,7 @@ const toggleGroupArgTypes = {
   },
   size: {
     control: { type: 'select' },
-    options: ['sm', 'md', 'lg', 'xl'],
+    options: controlSizes,
   },
   mode: {
     control: { type: 'select' },

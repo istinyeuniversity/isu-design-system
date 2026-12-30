@@ -13,6 +13,15 @@
   --color-neutral-dark: #1a1a1a;
 }
 :root {
+  --isu-control-height: 2.75rem;
+  --isu-control-font: 0.875rem;
+  --isu-control-line: 1.25rem;
+  --isu-control-padding: 1rem;
+  --isu-control-gap: 0.5rem;
+  --isu-control-icon: 1.25rem;
+  --isu-control-radius: 0.5rem;
+}
+:root {
   --isu-width-xs: 15rem;
   --isu-width-sm: 20rem;
   --isu-width-md: 24rem;

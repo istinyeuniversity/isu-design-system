@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createCopyLink } from './CopyLink.js';
 
 export default {
@@ -7,7 +8,7 @@ export default {
     url: { control: 'text' },
     label: { control: 'text' },
     description: { control: 'text' },
-    size: { control: { type: 'inline-radio' }, options: ['sm', 'md', 'lg'] },
+    size: { control: { type: 'inline-radio' }, options: controlSizes },
     variant: { control: { type: 'inline-radio' }, options: ['default', 'subtle', 'inverse'] },
     showIcon: { control: 'boolean' },
     showOpen: { control: 'boolean' },

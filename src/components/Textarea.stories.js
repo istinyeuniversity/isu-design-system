@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createTextarea } from './Input.js';
 import { fieldArgTypes } from './story-helpers/fields.js';
 
@@ -5,12 +6,10 @@ export default {
   title: 'Forms/Textarea',
   id: 'components-form-elements',
   parameters: { previewWidth: 'textarea' },
-  argTypes: fieldArgTypes,
+  argTypes: { ...fieldArgTypes, size: { control: 'select', options: controlSizes } },
 };
 
-const TextareaTemplate = ({ placeholder, value, disabled, rows }) => {
-  return createTextarea({ placeholder, value, disabled, rows });
-};
+const TextareaTemplate = (args) => createTextarea(args);
 
 export const Textarea = TextareaTemplate.bind({});
 Textarea.args = {

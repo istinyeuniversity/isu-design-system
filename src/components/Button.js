@@ -1,9 +1,10 @@
+import { controlSize } from '../js/control-size.js';
 import { t } from '../js/config.js';
 /**
  * @typedef {object} ButtonOptions
  * @property {string} [label] Visible text. Omit for icon-only buttons and set `ariaLabel`.
  * @property {'primary' | 'secondary' | 'outline' | 'ghost' | 'success' | 'warning' | 'error'} [variant='primary']
- * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {boolean} [disabled=false]
  * @property {boolean} [loading=false] Shows a spinner, sets `aria-busy` and disables the button.
  * @property {'button' | 'submit' | 'reset'} [type='button']
@@ -43,23 +44,16 @@ export function createButton({
     error: 'isu-button-error',
   };
 
-  const sizeClasses = {
-    sm: 'isu-button-sm',
-    md: 'isu-button-md',
-    lg: 'isu-button-lg',
-    xl: 'isu-button-xl',
-  };
-
   const classes = [
     'isu-button',
     variantClasses[variant] || variantClasses.primary,
-    sizeClasses[size] || sizeClasses.md,
+    controlSize(size, 'isu-button'),
   ];
 
   if (loading) {
     classes.push('isu-button-loading');
     btn.setAttribute('aria-busy', 'true');
-    btn.dataset.loadingSize = size === 'sm' ? 'sm' : size === 'lg' || size === 'xl' ? 'lg' : 'md';
+    btn.dataset.loadingSize = size === 'xs' || size === 'sm' ? 'sm' : size === 'lg' || size === 'xl' ? 'lg' : 'md';
   }
 
   btn.className = classes.join(' ');
@@ -143,7 +137,7 @@ export function createButtonGroup({ buttons = [], vertical = false, ariaLabel = 
  * @property {string | null} [value] Initially pressed value (`single` mode).
  * @property {string[]} [values] Initially pressed values (`multiple` mode).
  * @property {'single' | 'multiple'} [mode='single']
- * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {'primary' | 'secondary' | 'outline' | 'ghost'} [variant='outline']
  * @property {boolean} [vertical=false]
  * @property {boolean} [disabled=false]
@@ -190,12 +184,6 @@ export function createToggleGroup({
     outline: 'isu-button-outline',
     ghost: 'isu-button-ghost',
   };
-  const sizeClasses = {
-    sm: 'isu-button-sm',
-    md: 'isu-button-md',
-    lg: 'isu-button-lg',
-    xl: 'isu-button-xl',
-  };
 
   let single = value;
   const multi = new Set(Array.isArray(values) ? values : []);
@@ -207,7 +195,7 @@ export function createToggleGroup({
     btn.className = [
       'isu-button',
       variantClasses[variant] || variantClasses.outline,
-      sizeClasses[size] || sizeClasses.md,
+      controlSize(size, 'isu-button'),
       'isu-toggle-group-item',
     ].join(' ');
     btn.dataset.value = item.value;

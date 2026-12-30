@@ -83,7 +83,7 @@ describe('solid fills in dark theme', () => {
 describe('variants keep their own color in dark theme', () => {
   const block = (name) => utilityBlocks().find((b) => b.name === name)?.body ?? '';
   const darkRules = (name, state = '') => [...block(name)
-    .matchAll(/\[data-theme='dark'\] &(:hover)? \{([^}]*)\}/g)]
+    .matchAll(/\[data-theme='dark'\] &(:hover)?(?::where\(:not\(:disabled\)\))? \{([^}]*)\}/g)]
     .filter(([, pseudo = '']) => pseudo === state)
     .map(([, , body]) => body)
     .join('');
@@ -136,13 +136,13 @@ describe('component gaps', () => {
   });
 
   it('isu-toggle-group-item separates an icon from its text', () => {
-    expect(block('isu-toggle-group-item')).toContain('gap: 0.5rem;');
+    expect(block('isu-toggle-group-item')).toContain('gap: var(--isu-control-gap);');
   });
 
   it('isu-icon-button sizes the icon that createIconButton wraps', () => {
-    for (const name of ['isu-icon-button', 'isu-icon-button-sm', 'isu-icon-button-md', 'isu-icon-button-lg']) {
-      expect(block(name)).toMatch(/\.isu-icon-button-icon > svg:not\(\[width\]\) \{\s*width:/);
-    }
+    expect(block('isu-icon-button')).toMatch(
+      /\.isu-icon-button-icon > svg:not\(\[width\]\) \{\s*width: var\(--isu-control-icon\);/,
+    );
   });
 
   it('native checkbox and radio use the brand color', () => {

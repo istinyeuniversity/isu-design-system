@@ -1,3 +1,4 @@
+import { controlSize } from '../js/control-size.js';
 import { t } from '../js/config.js';
 const SEARCH_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
 
@@ -7,7 +8,7 @@ const CLEAR_ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" 
  * @typedef {object} SearchbarOptions
  * @property {string} [placeholder='Search…']
  * @property {string} [value='']
- * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {boolean} [disabled=false]
  * @property {string} [name='']
  * @property {string} [id]
@@ -38,11 +39,7 @@ export function createSearchbar({
   onClear,
   onSubmit,
 } = {}) {
-  const sizeClass = {
-    sm: 'isu-searchbar-sm',
-    md: '',
-    lg: 'isu-searchbar-lg',
-  }[size] || '';
+  const sizeClass = controlSize(size, 'isu-searchbar');
 
   const form = document.createElement('form');
   form.className = ['isu-searchbar', sizeClass].filter(Boolean).join(' ');
@@ -72,6 +69,7 @@ export function createSearchbar({
 
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';
+  clearBtn.disabled = disabled;
   clearBtn.className = 'isu-searchbar-clear';
   clearBtn.setAttribute('aria-label', t('searchbar.clear', 'Clear search'));
   clearBtn.innerHTML = CLEAR_ICON;

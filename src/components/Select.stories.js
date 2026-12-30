@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createSelect } from './Input.js';
 import { fieldArgTypes } from './story-helpers/fields.js';
 
@@ -5,12 +6,10 @@ export default {
   title: 'Forms/Select',
   id: 'components-form-elements',
   parameters: { previewWidth: 'field' },
-  argTypes: fieldArgTypes,
+  argTypes: { ...fieldArgTypes, size: { control: 'select', options: controlSizes } },
 };
 
-const SelectTemplate = ({ disabled, value }) => {
-  return createSelect({ disabled, value });
-};
+const SelectTemplate = (args) => createSelect(args);
 
 export const Select = SelectTemplate.bind({});
 Select.args = {

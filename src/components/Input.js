@@ -1,6 +1,8 @@
+import { controlSize } from '../js/control-size.js';
 import { t } from '../js/config.js';
 /**
  * @typedef {object} InputOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {string} [type='text'] Any native input type (`text`, `email`, `password`, …).
  * @property {string} [placeholder='']
  * @property {string} [value='']
@@ -14,7 +16,7 @@ import { t } from '../js/config.js';
  * @param {InputOptions} [options]
  * @returns {HTMLInputElement}
  */
-export function createInput({ type = 'text', placeholder = '', value = '', disabled = false, error = false, required = false } = {}) {
+export function createInput({ size, type = 'text', placeholder = '', value = '', disabled = false, error = false, required = false } = {}) {
   const input = document.createElement('input');
   input.type = type;
   input.placeholder = placeholder;
@@ -22,7 +24,7 @@ export function createInput({ type = 'text', placeholder = '', value = '', disab
   input.disabled = disabled;
   input.required = required;
 
-  const classes = ['isu-input'];
+  const classes = ['isu-input', controlSize(size)];
   if (error) classes.push('error');
 
   input.className = classes.join(' ');
@@ -32,6 +34,7 @@ export function createInput({ type = 'text', placeholder = '', value = '', disab
 
 /**
  * @typedef {object} TextareaOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {string} [placeholder='']
  * @property {string} [value='']
  * @property {boolean} [disabled=false]
@@ -44,7 +47,7 @@ export function createInput({ type = 'text', placeholder = '', value = '', disab
  * @param {TextareaOptions} [options]
  * @returns {HTMLTextAreaElement}
  */
-export function createTextarea({ placeholder = '', value = '', disabled = false, required = false, rows = 3 } = {}) {
+export function createTextarea({ size, placeholder = '', value = '', disabled = false, required = false, rows = 3 } = {}) {
   const textarea = document.createElement('textarea');
   textarea.placeholder = placeholder;
   textarea.value = value;
@@ -52,7 +55,7 @@ export function createTextarea({ placeholder = '', value = '', disabled = false,
   textarea.required = required;
   textarea.rows = rows;
 
-  textarea.className = 'isu-textarea';
+  textarea.className = 'isu-textarea ' + controlSize(size);
 
   return textarea;
 }
@@ -65,6 +68,7 @@ export function createTextarea({ placeholder = '', value = '', disabled = false,
 
 /**
  * @typedef {object} SelectOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {SelectOption[]} [options=[]]
  * @property {string} [value=''] Selected option value.
  * @property {boolean} [disabled=false]
@@ -76,13 +80,13 @@ export function createTextarea({ placeholder = '', value = '', disabled = false,
  * @param {SelectOptions} [options]
  * @returns {HTMLSelectElement}
  */
-export function createSelect({ options = [], value = '', disabled = false, required = false } = {}) {
+export function createSelect({ size, options = [], value = '', disabled = false, required = false } = {}) {
   const select = document.createElement('select');
   select.disabled = disabled;
   select.required = required;
   select.value = value;
 
-  select.className = 'isu-select';
+  select.className = 'isu-select ' + controlSize(size);
 
     // Add default option
   if (options.length === 0) {
@@ -227,7 +231,7 @@ export function createFormGroup({ label = '', help = '', error = '', children = 
  * @property {number} [max]
  * @property {number} [step=1] Used by the +/- buttons and Arrow keys.
  * @property {number} [precision] Decimal places to round to.
- * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {number | string} [width] Number = pixels, string = any CSS width.
  * @property {boolean} [disabled=false]
  * @property {boolean} [required=false]
@@ -266,11 +270,7 @@ export function createNumberInput({
   placeholder = '',
   onChange,
 } = {}) {
-  const sizeClass = size === 'sm'
-    ? 'isu-number-input-sm'
-    : size === 'lg'
-      ? 'isu-number-input-lg'
-      : '';
+  const sizeClass = controlSize(size, 'isu-number-input');
   const root = document.createElement('div');
   root.className = ['isu-number-input', sizeClass].filter(Boolean).join(' ');
   if (disabled) root.classList.add('isu-number-input-disabled');
@@ -387,7 +387,7 @@ export function createNumberInput({
  * @property {string} [value='']
  * @property {'numeric' | 'alphanumeric'} [type='numeric']
  * @property {boolean} [mask=false] Hides characters like a password.
- * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {boolean} [disabled=false]
  * @property {boolean} [autoFocus=false]
  * @property {string} [name=''] Each box is named `<name>-1`, `<name>-2`, …
@@ -422,11 +422,7 @@ export function createPinInput({
   onChange,
   onComplete,
 } = {}) {
-  const sizeClass = size === 'sm'
-    ? 'isu-pin-input-sm'
-    : size === 'lg'
-      ? 'isu-pin-input-lg'
-      : '';
+  const sizeClass = controlSize(size, 'isu-pin-input');
   const root = document.createElement('div');
   root.className = ['isu-pin-input', sizeClass].filter(Boolean).join(' ');
   root.setAttribute('role', 'group');

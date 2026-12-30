@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createCombobox } from './Combobox.js';
 
 export default {
@@ -23,7 +24,8 @@ function example(config) {
   return form;
 }
 
-export const Local = () => example({ options: departments });
+export const Local = ({ size }) => example({ options: departments, size });
+Local.argTypes = { size: { control: 'select', options: controlSizes } };
 export const Selected = () => example({ options: departments, value: 'cs' });
 export const Disabled = () => example({ options: departments, value: 'med', disabled: true });
 export const Remote = () => example({

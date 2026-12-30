@@ -1,3 +1,4 @@
+import { controlSize } from '../js/control-size.js';
 import { addDays, addMonths, calendarDay, formatDate, isSameDay, parseDate, startOfDay, toIsoDate } from '../js/dates.js';
 import { currentLocale, getConfig, getMessages } from '../js/config.js';
 
@@ -53,6 +54,7 @@ const uid = () => `isu-date-picker-${++uidCounter}`;
 
 /**
  * @typedef {object} DatePickerOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {Date | string | number | null} [value=null] Initial date.
  * @property {Date | string | number} [min] Earliest selectable date.
  * @property {Date | string | number} [max] Latest selectable date.
@@ -120,6 +122,7 @@ export function createDateRangePicker(options = {}) {
 }
 
 function createPicker({
+  size,
   startName, endName, inputs, showPresets = true,
   value = null,
   min,
@@ -164,7 +167,7 @@ function createPicker({
   const monthLabelId = `${rootId}-label`;
 
   const inputWrap = document.createElement('div');
-  inputWrap.className = 'isu-date-picker-input-wrap';
+  inputWrap.className = 'isu-date-picker-input-wrap ' + controlSize(size);
 
   const input = document.createElement('input');
   input.type = 'text';
@@ -197,7 +200,11 @@ function createPicker({
   trigger.className = 'isu-date-picker-trigger';
   trigger.setAttribute('aria-label', L.openCalendarLabel);
   trigger.tabIndex = -1;
-  trigger.innerHTML = '<span aria-hidden="true">📅</span>';
+  trigger.innerHTML = `<svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <rect x="3" y="5" width="18" height="16" rx="2"/>
+    <path d="M7 3v4m10-4v4M3 11h18"/>
+  </svg>`;
   if (disabled) trigger.disabled = true;
 
   inputWrap.appendChild(input);

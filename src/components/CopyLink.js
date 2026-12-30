@@ -1,3 +1,4 @@
+import { controlSize } from '../js/control-size.js';
 import { t } from '../js/config.js';
 const LINK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
 
@@ -45,7 +46,7 @@ async function copyToClipboard(text) {
  * @property {string} [url=''] Value shown in the read-only field and copied.
  * @property {string} [label=''] Visible label above the field.
  * @property {string} [description=''] Help text under the field.
- * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {'default' | 'subtle' | 'inverse'} [variant='default']
  * @property {boolean} [showIcon=true] Leading link icon.
  * @property {boolean} [showOpen=false] Adds an "open link" button.
@@ -91,11 +92,7 @@ export function createCopyLink({
   onOpen,
   resetDelay = 2000,
 } = {}) {
-  const sizeClass = {
-    sm: 'isu-copy-link-sm',
-    md: '',
-    lg: 'isu-copy-link-lg',
-  }[size] || '';
+  const sizeClass = controlSize(size, 'isu-copy-link');
 
   const variantClass = {
     default: '',

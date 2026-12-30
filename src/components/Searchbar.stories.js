@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createSearchbar } from './Searchbar.js';
 
 export default {
@@ -8,7 +9,7 @@ export default {
     value: { control: 'text' },
     size: {
       control: { type: 'inline-radio' },
-      options: ['sm', 'md', 'lg'],
+      options: controlSizes,
     },
     disabled: { control: 'boolean' },
     debounce: { control: { type: 'number', min: 0, step: 50 } },

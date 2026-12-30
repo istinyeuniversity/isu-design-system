@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createPinInput } from './Input.js';
 import { fieldArgTypes, wrapField } from './story-helpers/fields.js';
 
@@ -14,7 +15,7 @@ const pinInputArgTypes = {
   value: { control: 'text' },
   type: { control: { type: 'select' }, options: ['numeric', 'alphanumeric'] },
   mask: { control: 'boolean' },
-  size: { control: { type: 'select' }, options: ['sm', 'md', 'lg'] },
+  size: { control: { type: 'select' }, options: controlSizes },
   disabled: { control: 'boolean' },
   autoFocus: { control: 'boolean' },
   ariaLabel: { control: 'text' },

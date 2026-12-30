@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createInput } from './Input.js';
 import { fieldArgTypes } from './story-helpers/fields.js';
 
@@ -5,12 +6,10 @@ export default {
   title: 'Forms/Input',
   id: 'components-form-elements',
   parameters: { previewWidth: 'field' },
-  argTypes: fieldArgTypes,
+  argTypes: { ...fieldArgTypes, size: { control: 'select', options: controlSizes } },
 };
 
-const InputTemplate = ({ type, placeholder, value, disabled, error }) => {
-  return createInput({ type, placeholder, value, disabled, error });
-};
+const InputTemplate = (args) => createInput(args);
 
 export const TextInput = InputTemplate.bind({});
 TextInput.args = {

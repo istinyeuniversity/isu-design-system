@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createNumberInput } from './Input.js';
 import { fieldArgTypes, wrapField } from './story-helpers/fields.js';
 
@@ -15,7 +16,7 @@ const numberInputArgTypes = {
   max: { control: 'number' },
   step: { control: 'number' },
   precision: { control: 'number' },
-  size: { control: { type: 'select' }, options: ['sm', 'md', 'lg'] },
+  size: { control: { type: 'select' }, options: controlSizes },
   width: { control: 'text' },
   placeholder: { control: 'text' },
   ariaLabel: { control: 'text' },
@@ -91,9 +92,9 @@ NumberInput_Decimal.argTypes = numberInputArgTypes;
 export const NumberInput_Sizes = () => {
   const box = document.createElement('div');
   box.style.cssText = 'display: flex; flex-direction: column; gap: 0.75rem;';
-  box.appendChild(wrapField('sm', createNumberInput({ value: 1, min: 0, max: 10, size: 'sm' })));
-  box.appendChild(wrapField('md', createNumberInput({ value: 1, min: 0, max: 10, size: 'md' })));
-  box.appendChild(wrapField('lg', createNumberInput({ value: 1, min: 0, max: 10, size: 'lg' })));
+  for (const size of controlSizes) {
+    box.appendChild(wrapField(size, createNumberInput({ value: 1, min: 0, max: 10, size })));
+  }
   return box;
 };
 NumberInput_Sizes.storyName = 'NumberInput — sizes';

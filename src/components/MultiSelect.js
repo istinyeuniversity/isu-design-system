@@ -1,3 +1,4 @@
+import { controlSize } from '../js/control-size.js';
 import { message, t } from '../js/config.js';
 
 let multiSelectId = 0;
@@ -95,6 +96,7 @@ function createIcon() {
 
 /**
  * @typedef {object} MultiSelectConfig
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {MultiSelectOption[]} [options] Defaults to the native select's options or `data-options` JSON.
  * @property {Array<string | number>} [selectedValues] Initial selection.
  * @property {Array<string | number>} [defaultSelectedValues] Alias of `selectedValues`.
@@ -244,7 +246,7 @@ export class ISUMultiSelect {
   createTrigger() {
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'isu-multi-select-trigger isu-button-secondary';
+    trigger.className = 'isu-multi-select-trigger ' + controlSize(this.config.size);
     trigger.setAttribute('aria-haspopup', 'listbox');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', this.popoverId);

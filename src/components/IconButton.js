@@ -1,3 +1,4 @@
+import { controlSize } from '../js/control-size.js';
 import { t, warnDeprecated } from '../js/config.js';
 
 /**
@@ -5,7 +6,7 @@ import { t, warnDeprecated } from '../js/config.js';
  * @property {string | Element} icon SVG markup or Element. String values are inserted as HTML: pass only trusted markup.
  * @property {string} ariaLabel Required: the button has no visible text.
  * @property {'default' | 'primary' | 'outline' | 'ghost' | 'error' | 'danger'} [variant='default'] `danger` is a deprecated alias of `error`.
- * @property {'sm' | 'md' | 'lg'} [size='md']
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {'square' | 'circle'} [shape='square']
  * @property {boolean} [disabled=false]
  * @property {boolean} [active=false] Visual active state.
@@ -44,12 +45,6 @@ export function createIconButton({
     danger: 'isu-icon-button-danger',
   };
 
-  const sizeClasses = {
-    sm: 'isu-icon-button-sm',
-    md: 'isu-icon-button-md',
-    lg: 'isu-icon-button-lg',
-  };
-
   if (variant === 'danger') {
     warnDeprecated('createIconButton.danger', "createIconButton({ variant: 'danger' }) — use variant: 'error'.");
   }
@@ -59,7 +54,7 @@ export function createIconButton({
 
   const classes = [
     'isu-icon-button',
-    sizeClasses[size] || sizeClasses.md,
+    controlSize(size, 'isu-icon-button'),
     variantClasses[variant] || '',
     shape === 'circle' ? 'isu-icon-button-circle' : '',
     isActive ? 'active' : '',

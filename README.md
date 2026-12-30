@@ -1053,6 +1053,29 @@ npm run build-storybook
 
 Design tokens are managed via [Style Dictionary](https://styledictionary.com/) and stored in `tokens/` directory.
 
+### Control sizes
+
+Use the same `size` on controls in a row. Input, Select, Combobox, MultiSelect, Searchbar, DatePicker, DateRangePicker, NumberInput, PinInput, CopyLink, Button, ToggleGroup and IconButton share the scale in `tokens/layout.json`. Sizes below assume a 16px root font.
+
+| Size | Height | Font / line | Inline padding | Icon | Gap | Radius |
+| --- | --- | --- | --- | --- | --- | --- |
+| xs | 28 | 12 / 16 | 8 | 14 | 4 | 6 |
+| sm | 36 | 14 / 20 | 12 | 16 | 6 | 6 |
+| md (default) | 44 | 14 / 20 | 16 | 20 | 8 | 8 |
+| lg | 52 | 16 / 24 | 20 | 24 | 8 | 8 |
+| xl | 60 | 18 / 28 | 24 | 28 | 12 | 10 |
+
+```js
+const size = 'sm';
+toolbar.append(ISU.createSearchbar({ size }), ISU.createButton({ label: 'Ara', size }));
+```
+
+In HTML, add `isu-control-sm` to an input or a control wrapper. Existing component modifiers such as `isu-button-sm` use the same tokens. Textareas and native list boxes retain their row count. Labels can wrap. Pagination uses compact controls, while the default button skeleton follows `md`. Badges, avatars, switches and floating actions retain their own scales.
+
+**Migration:** The default button height increases from 36px to 44px. Use `sm` to keep 36px or `xs` for the previous 28px small button. The default text input decreases from 52px to 44px. Use `lg` for 52px. Load matching JS and CSS bundles.
+
+Run `npm run test:sizes` to build the bundles and measure controls in light and dark themes with headless Chrome. Set `CHROME_BIN` to use a different Chrome or Chromium executable.
+
 ### Token Sources
 - `tokens/colors.json` - Color palette definitions
 - `tokens/theme-light.json` and `tokens/theme-dark.json` - App and standalone page values. Run `npm run tokens` to regenerate CSS and Tailwind preset colors.

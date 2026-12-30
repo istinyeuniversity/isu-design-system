@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createDatePicker } from './DatePicker.js';
 
 export default {
@@ -28,6 +29,7 @@ const wrap = (el) => {
 const Template = (args) => wrap(createDatePicker(args));
 
 const argTypes = {
+  size: { control: 'select', options: controlSizes },
   locale: {
     control: { type: 'select' },
     options: ['tr', 'en'],

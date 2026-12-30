@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [3.4.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.3.1...v3.4.0) (2026-12-30)
+
+### Features
+
+* **controls:** share height, spacing, typography and icon tokens across form fields and buttons. Sizes from `xs` to `xl` measure 28, 36, 44, 52 and 60 px at the default root font size.
+* **forms:** support `data-size` on enhanced controls and use a theme-aware calendar icon.
+
+### Upgrade notes
+
+Load matching CSS and JavaScript bundles. Default buttons grow from 36 to 44 px and text inputs shrink from 52 to 44 px. Use `sm` for 36 px buttons, `xs` for 28 px buttons and `lg` for 52 px inputs.
+
 ### [3.3.1](https://github.com/istinyeuniversity/isu-design-system/compare/v3.3.0...v3.3.1) (2026-12-29)
 
 

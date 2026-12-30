@@ -6,7 +6,7 @@ const dictionary = new StyleDictionary({
   // Resolve aliases without converting CSS colors or rounding alpha values.
   platforms: { css: { transforms: [] } },
 });
-const { tokens: { color, scale, light, dark, width } } = await dictionary.getPlatformTokens('css');
+const { tokens: { color, scale, light, dark, control, width } } = await dictionary.getPlatformTokens('css');
 const output = 'src/css/generated';
 mkdirSync(output, { recursive: true });
 
@@ -23,6 +23,7 @@ emit('tokens.css', [
   rule('@theme', color, 'color-'),
   '@layer base {',
   rule(':root', color, 'color-'),
+  rule(':root', control.md, 'isu-control-'),
   rule(':root', width, 'isu-width-'),
   rule(':root', light.theme),
   rule('[data-theme="dark"]', dark.theme),
@@ -32,6 +33,13 @@ emit('tokens.css', [
     `  .isu-width-${size} { width: 100%; max-width: var(--isu-width-${size}); }`),
   '}',
 ].join('\n'));
+
+// Size modifiers set the same inherited metrics for a control and its parts.
+const sizedControls = ['button', 'icon-button', 'searchbar', 'number-input', 'pin-input', 'copy-link'];
+emit('control-sizes.css', Object.entries(control).flatMap(([size, metrics]) => [
+  rule(`@utility isu-control-${size}`, metrics, 'isu-control-'),
+  ...sizedControls.map(name => `@utility isu-${name}-${size} { @apply isu-control-${size}; }`),
+]).join('\n'));
 
 // Standalone pages need plain CSS, including an OS fallback without JavaScript.
 emit('pages.css', [
@@ -57,7 +65,7 @@ emit('preset-colors.js', `export default ${JSON.stringify(colors, null, 2)};`);
 // classes built at runtime (e.g. `isu-heading-${level}`) would be dropped.
 // Every isu-* utility defined in the CSS is public, so ship all of them.
 const utilityNames = new Set();
-for (const file of ['src/css/isu.css', 'src/css/custom-utilities.css']) {
+for (const file of ['src/css/isu.css', 'src/css/custom-utilities.css', `${output}/control-sizes.css`]) {
   for (const [, name] of readFileSync(file, 'utf8').matchAll(/@utility\s+(isu-[\w-]+)/g)) {
     utilityNames.add(name);
   }

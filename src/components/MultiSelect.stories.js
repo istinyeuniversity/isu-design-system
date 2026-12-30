@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { createMultiSelect, ISUMultiSelect } from './MultiSelect.js';
 
 export default {
@@ -24,7 +25,8 @@ function mount(config, theme) {
   return wrap;
 }
 
-export const Filter = () => mount({ selectedValues: ['a', 'b'] });
+export const Filter = ({ size }) => mount({ selectedValues: ['a', 'b'], size });
+Filter.argTypes = { size: { control: 'select', options: controlSizes } };
 
 export const Empty = () => mount();
 

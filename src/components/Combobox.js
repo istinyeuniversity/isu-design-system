@@ -7,6 +7,7 @@ let uid = 0;
 /**
  * @typedef {{value: string, label: string, disabled?: boolean}} ComboboxOption
  * @typedef {object} ComboboxOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='md']
  * @property {HTMLSelectElement} [select] Enhance an existing single select in place.
  * @property {ComboboxOption[]} [options] Local choices or the initial remote selection.
  * @property {string} [value]
@@ -58,6 +59,7 @@ export function createCombobox(config = {}) {
 
   const id = 'isu-combobox-' + ++uid;
   const input = createInput({
+    size: config.size,
     placeholder: config.placeholder || t('common.search', 'Ara'),
     disabled: select.disabled,
     required: select.required,

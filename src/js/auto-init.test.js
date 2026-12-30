@@ -16,6 +16,20 @@ afterEach(() => {
 });
 
 describe('declarative behaviors (data-isu-*)', () => {
+  it('keeps the requested control size when enhancing native fields', () => {
+    const host = mount(`
+      <input data-isu-date-picker data-size="sm">
+      <div data-isu-date-range-picker data-size="lg"><input type="date"><input type="date"></div>
+      <select data-isu-combobox data-size="xs"></select>
+      <select multiple data-isu-multi-select data-size="xl"></select>
+      <div data-isu-copy-link data-size="unknown"></div>`);
+    expect(host.querySelector('.isu-date-picker-input-wrap.isu-control-sm')).toBeTruthy();
+    expect(host.querySelector('.isu-date-range-picker .isu-control-lg')).toBeTruthy();
+    expect(host.querySelector('.isu-combobox input.isu-control-xs')).toBeTruthy();
+    expect(host.querySelector('.isu-multi-select-trigger.isu-control-xl')).toBeTruthy();
+    expect(host.querySelector('.isu-copy-link-md')).toBeTruthy();
+  });
+
   it('data-isu-dismiss removes the closest alert, banner or toast', () => {
     const host = mount(`
       <div class="isu-alert isu-alert-info"><div class="isu-alert-body">
