@@ -54,6 +54,8 @@ types, with defaults and descriptions:
 | `createMultiSelect` | MultiSelect | `ISUMultiSelect` (`.element`) | Checkbox multi-select; enhances a `<select multiple>` or host element |
 | `createFilterSelect` | MultiSelect | `ISUFilterSelect` | Compact multi-select for filter bars |
 | `ISUMultiSelect`, `ISUFilterSelect` | MultiSelect | class | Classes behind the two factories above |
+| `createDualListbox` | DualListbox | `<div>` · getValue, setValue | Search and transfer enabled items between two lists. Transfer all respects search. |
+| `createFilterToolbar` | FilterToolbar | `<div>` · getValues, setValues, clear | Custom fields, advanced filters and chips. The application owns queries and persistence. |
 | `createRequirementCheck` | RequirementCheck | `<div>` | One met/unmet rule line (e.g. password rules) |
 
 ### Feedback
@@ -82,6 +84,7 @@ types, with defaults and descriptions:
 | `openDrawer`, `closeDrawer` | Drawer | — | Open / close a drawer |
 | `attachTooltip`, `removeTooltip` | Tooltip | the element | Add / remove a tooltip on an existing element |
 | `createTooltipWrapper` | Tooltip | `<span>` | Wrap an element with a tooltip |
+| `createNotificationMenu` | NotificationMenu | `<div>` · open, close, toggle, isOpen, setItems, setLoading, getUnreadCount, markAllRead | Notification popover with read actions and optional item and view-all callbacks. |
 
 ### Navigation and layout
 
@@ -111,9 +114,6 @@ types, with defaults and descriptions:
 | `createDescriptionList` | DescriptionList | `<dl>` | Label/value pairs (detail pages) |
 | `createTreeTable` | TreeTable | `<div>` · expandAll, collapseAll, toggle, getExpanded | Hierarchical table. Supply columns and rows with unique IDs and children. |
 | `createEditableTable` | EditableTable | `<div>` · addRow, removeRow, getRows, save, cancel | Native cell editors with validation and a local draft. Omit editor for computed or read-only cells. |
-| `createDualListbox` | DualListbox | `<div>` · getValue, setValue | Search and transfer enabled items between two lists. Transfer all respects search. |
-| `createFilterToolbar` | FilterToolbar | `<div>` · getValues, setValues, clear | Custom fields, advanced filters and chips. The application owns queries and persistence. |
-| `createNotificationMenu` | NotificationMenu | `<div>` · open, close, toggle, isOpen, setItems, setLoading, getUnreadCount, markAllRead | Notification popover with read actions and optional item and view-all callbacks. |
 | `createTree` | Tree | `<ul>` · expand, collapse, select, … | Hierarchical tree with optional checkboxes and cascade. setSearch, expandAll, collapseAll and getSelectedIds |
 | `createTimeline` | Timeline | `<div>` | Process / status history |
 | `createStat` | Stat | `<div>` | Key figure with trend |
@@ -182,8 +182,10 @@ mention suggestions and guided tour targets in the application.
 ## Declarative API (`data-isu-*`)
 
 Server-rendered markup gets its behavior from attributes instead of factory
-calls: modals, drawers, menus, popovers, tabs, accordions, date picker, multi-select,
-dismiss, navbar toggle, sidebar groups. Markup and the full attribute list:
+calls: modals, drawers, menus, popovers, notification menus, tabs, accordions,
+date picker, date range picker, combobox, multi-select, tree-table,
+editable-table, dual-listbox, filter-toolbar, chips, theme switches, dismiss,
+navbar toggle and sidebar groups. Markup and the full attribute list:
 [classes.md](classes.md).
 
 ## Classes first

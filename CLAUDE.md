@@ -78,7 +78,7 @@ export function createX({ ...options }) {
 
 ### Declarative `data-isu-*` API
 
-`src/js/auto-init.js` is the bridge between server-rendered HTML and the JS factories. It currently handles **Drawer, Modal, Accordion, Tabs, Tooltip, Switch, MultiSelect, Menu, Sidebar, DatePicker, CopyLink**, plus document-level click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-nav-toggle`). The pattern: find elements by `data-isu-<component>`, read configuration from `data-*` attributes (often from a `<template>` for overlay content), call the factory, replace the placeholder. Initialization is **idempotent** — guarded by `data-isu-initialized`. For HTMX / partial-render flows, consumers call `ISU.init(newRoot)` after DOM swaps.
+`src/js/auto-init.js` is the bridge between server-rendered HTML and the JS factories. It currently handles **Drawer, Modal, Accordion, Tabs, Tooltip, Popover, Switch, Combobox, MultiSelect, Menu, NotificationMenu, Sidebar, DatePicker, DateRangePicker, CopyLink, TreeTable, EditableTable, DualListbox, FilterToolbar**, plus document-level click actions (`data-isu-dismiss`, `data-isu-close`, `data-isu-chip`, `data-isu-nav-toggle`, `data-isu-theme-toggle`, `data-isu-theme-set`). The pattern: find elements by `data-isu-<component>`, read configuration from `data-*` attributes (often from a `<template>` for overlay content), call the factory, replace or populate the host. Initialization is **idempotent** — guarded by `data-isu-initialized`. For HTMX / partial-render flows, consumers call `ISU.init(newRoot)` after DOM swaps.
 
 If you add a new component with a declarative API, register an `initXxx(root)` function in `auto-init.js` and call it from `initAuto`.
 

@@ -3,6 +3,17 @@ import { createFilterToolbar } from './FilterToolbar.js';
 export default {
   title: 'Forms/FilterToolbar',
   id: 'components-filtertoolbar',
+  argTypes: {
+    onChange: { action: 'change' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Application-configured search, quick filters, collapsible advanced criteria, removable filter chips and custom action slots. Applications own queries and persistence.',
+      },
+    },
+  },
   render: args => createFilterToolbar(args),
 };
 
@@ -16,13 +27,25 @@ const filters = [
 ];
 
 export const Default = { args: { filters, search: { placeholder: 'Talep ara' }, values: { state: 'open' } } };
+export const ActiveCriteria = {
+  args: {
+    filters,
+    search: { placeholder: 'Belge veya talep ara' },
+    values: {
+      query: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi',
+      state: 'open',
+      unit: 'Mühendislik ve Doğa Bilimleri Fakültesi',
+      from: '2026-09-01',
+    },
+  },
+};
 export const CustomControls = {
   render() {
     const control = document.createElement('input');
     control.type = 'checkbox';
     control.className = 'isu-checkbox';
     const link = document.createElement('a');
-    link.className = 'isu-button isu-button-outline';
+    link.className = 'isu-button isu-button-outline isu-button-md';
     link.href = '#reports';
     link.textContent = 'Raporlar';
     return createFilterToolbar({ filters: [{ key: 'mine', label: 'Sadece benim', control }], actions: [link] });

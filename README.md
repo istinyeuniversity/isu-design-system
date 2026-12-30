@@ -199,10 +199,13 @@ All data attributes go on the elements shown. If new markup is inserted after pa
           data-side="right"                <!-- left | right | top | bottom -->
           data-size="md"                   <!-- sm | md | lg | xl -->
           data-title="My Drawer"
+          data-form-actions="true"         <!-- optional: wires single <form> submit/cancel footer -->
+          data-submit-label="Kaydet"
+          data-cancel-label="Vazgeç"
           data-close-on-backdrop="true"
           data-close-on-escape="true"
           data-closable="true">
-  <p>Any HTML...</p>
+  <form>...</form>
 </template>
 ```
 
@@ -379,11 +382,23 @@ For server-rendered content see the [popover markup](docs/agents/classes.md#popo
 ```
 The items stay your own elements (links, form buttons, `hx-*`); isu.js adds the menu roles, keyboard navigation and open/close.
 
-#### Date picker
+#### Date picker, date range picker & combobox
 ```html
 <input name="birth_date" data-isu-date-picker value="2001-05-14" min="1950-01-01" required>
+<div data-isu-date-range-picker><input name="starts_on" type="date"><input name="ends_on" type="date"></div>
+<select name="unit" data-isu-combobox><option value="it">Bilgi İşlem</option></select>
 ```
-Shows the ISU calendar; the form still submits `birth_date=2001-05-14` (YYYY-MM-DD) and the input fires `change`.
+`data-isu-date-picker` and `data-isu-date-range-picker` show the ISU calendar and submit `YYYY-MM-DD`; `data-isu-combobox` upgrades a single `<select>` into a searchable combobox.
+
+#### Data tables, dual listbox, filter toolbar & notification menu
+```html
+<div data-isu-tree-table data-options='{"columns":[{"key":"name","label":"Birim"}],"rows":[{"id":1,"name":"Fakülte","children":[{"id":2,"name":"Bölüm"}]}]}'></div>
+<div data-isu-editable-table data-options='{"columns":[{"key":"qty","label":"Adet","editor":"number","min":1,"required":true}]}'></div>
+<div data-isu-dual-listbox data-options='{"items":[{"id":1,"label":"Ada"}],"name":"members"}'></div>
+<div data-isu-filter-toolbar data-options='{"filters":[{"key":"unit","label":"Birim","advanced":true}]}'></div>
+<div data-isu-notification-menu data-options='{"items":[{"id":"a","title":"Yeni talep"}]}'></div>
+```
+Each host emits bubbling `isu:*` custom events (`isu:change`, `isu:toggle`, `isu:save`, `isu:cancel`, `isu:item`, `isu:read`, `isu:read-all`, `isu:view-all`); see [docs/agents/classes.md](docs/agents/classes.md#hierarchical-data-editing-and-filters).
 
 #### Sidebar groups, navbar mobile menu, close and dismiss
 ```html
@@ -1444,18 +1459,19 @@ isu-design-system/
 │   ├── pages/                   # Maintenance + error page sources
 │   ├── assets/fonts/            # Embedded standalone page fonts (OFL)
 │   └── assets/logos/            # University logos (EN/TR variants)
+├── bin/                        # CLI (`npx isu-design-system agents`)
 ├── docs/agents/                # Guide for AI coding agents (shipped in the package)
 ├── scripts/build-pages.mjs     # Builds dist/{503,404,403,500}.html
 ├── scripts/build-types.mjs     # JSDoc → dist/types (.d.ts for the vanilla API)
+├── scripts/check-control-sizes.mjs # Headless Chrome control & layout checks
 ├── dist/isu.css                # Built CSS for distribution
 ├── dist/*.html                 # Self-contained maintenance / error pages
 ├── dist/types/                 # Generated TypeScript declarations
-├── tailwind-preset.js          # Tailwind CSS preset
-├── tokens/colors.json          # Color token definitions
+├── tailwind-preset.js          # Tailwind CSS preset for downstream projects
+├── tokens/*.json               # Design token definitions
 ├── build-tokens.js             # Style Dictionary build script
 ├── .storybook/                 # Storybook configuration
 ├── .github/workflows/          # GitHub Actions CI/CD
-├── tailwind.config.js          # Tailwind configuration
 └── package.json                # Project configuration
 ```
 

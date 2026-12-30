@@ -3,6 +3,24 @@ import { createTreeTable } from './TreeTable.js';
 export default {
   title: 'Data Display/TreeTable',
   id: 'components-treetable',
+  argTypes: {
+    density: {
+      control: { type: 'inline-radio' },
+      options: ['comfortable', 'compact'],
+    },
+    bordered: { control: 'boolean' },
+    showFolderIcons: { control: 'boolean' },
+    ariaLabel: { control: 'text' },
+    onToggle: { action: 'toggle' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Hierarchical data table with keyboard disclosure controls (Arrow keys, Home/End, Enter/Space), bulk expand/collapse and custom cell renderers.',
+      },
+    },
+  },
   render: args => createTreeTable(args),
 };
 
@@ -25,8 +43,39 @@ const rows = [
   ] },
 ];
 
-export const Default = { args: { columns, rows, defaultExpanded: ['it'], ariaLabel: 'Yıllık bütçe' } };
-export const BudgetDetails = { args: {
-  ...Default.args, defaultExpanded: ['it', 'infra', 'library'], density: 'compact', bordered: true, showFolderIcons: true,
-} };
+export const Default = {
+  args: { columns, rows, defaultExpanded: ['it'], density: 'comfortable', bordered: false, showFolderIcons: false, ariaLabel: 'Yıllık bütçe' },
+};
+export const BudgetDetails = {
+  args: {
+    ...Default.args, defaultExpanded: ['it', 'infra', 'library'], density: 'compact', bordered: true, showFolderIcons: true,
+  },
+};
+export const LongContent = {
+  args: {
+    columns,
+    defaultExpanded: ['fac', 'dept'],
+    showFolderIcons: true,
+    ariaLabel: 'Akademik birim bütçeleri',
+    rows: [
+      {
+        id: 'fac',
+        name: 'Mühendislik ve Doğa Bilimleri Fakültesi — Araştırma Altyapısı',
+        budget: 1450000,
+        spent: 980000,
+        children: [
+          {
+            id: 'dept',
+            name: 'Bilgisayar Mühendisliği Bölümü (BAP_2026_Laboratuvar_Altyapi_Grubu)',
+            budget: 950000,
+            spent: 640000,
+            children: [
+              { id: 'lab', name: 'Yapay Zekâ ve Yüksek Başarımlı Hesaplama Araştırma Laboratuvarı', budget: 950000, spent: 640000 },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+};
 export const Empty = { args: { columns } };

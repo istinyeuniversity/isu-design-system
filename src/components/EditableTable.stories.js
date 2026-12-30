@@ -3,6 +3,21 @@ import { createEditableTable } from './EditableTable.js';
 export default {
   title: 'Data Display/EditableTable',
   id: 'components-editabletable',
+  argTypes: {
+    disabled: { control: 'boolean' },
+    ariaLabel: { control: 'text' },
+    onChange: { action: 'change' },
+    onSave: { action: 'save' },
+    onCancel: { action: 'cancel' },
+  },
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Inline row and cell editor with local draft state, native and custom validation, Enter/Escape cell keyboard support and computed read-only columns.',
+      },
+    },
+  },
   render: args => createEditableTable(args),
 };
 
@@ -24,7 +39,7 @@ const rows = [
   { name: 'Pipet', unit: 'piece', count: 3, price: 250, date: '2027-02-07' },
 ];
 
-export const Default = { args: { columns, rows, ariaLabel: 'Malzeme talebi', newRow: () => ({ count: 1, unit: 'piece' }) } };
+export const Default = { args: { columns, rows, disabled: false, ariaLabel: 'Malzeme talebi', newRow: () => ({ count: 1, unit: 'piece' }) } };
 export const Disabled = { args: { ...Default.args, disabled: true } };
 export const Validation = { args: { columns, rows: [{ ...rows[0], count: -2 }] } };
 export const Empty = { args: { columns } };
