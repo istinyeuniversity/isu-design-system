@@ -422,7 +422,7 @@ The bundle also exposes every factory on `window.ISU` for ad-hoc use:
 </script>
 ```
 
-Full list: `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createChip`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
+Full list: `createTreeTable`, `createEditableTable`, `createDualListbox`, `createFilterToolbar`, `createNotificationMenu`, `createDrawer`, `openDrawer`, `closeDrawer`, `createModal`, `openModal`, `closeModal`, `confirmModal`, `createAccordion`, `createTabs`, `createPopover`, `attachTooltip`, `removeTooltip`, `createSwitch`, `createButton`, `createButtonGroup`, `createToggleGroup`, `createImageSlider`, `createDatePicker`, `createDateRangePicker`, `createTree`, `createDescriptionList`, `createInlineEdit`, `createSplitter`, `createDataTable`, `createNumberInput`, `createPinInput`, `createBanner`, `createCard`, `createAvatar`, `createSlider`, `createRating`, `createFileUpload`, `createCombobox`, `createSearchbar`, `createChip`, `createCopyLink`, `createSkeleton`, `createKbd`, `createStat`, `createStatCard`, `createStepIndicator`, `createTimeline`, `createTable`, `createBreadcrumb`, `createPagination`, `createNavBar`, `createSidebar`, `createSidebarShell`, `createFooter`, `createEmptyState`, `createFab`, `createLogo`, `ISUMultiSelect`, `createMultiSelect`, `ISUFilterSelect`, `createFilterSelect`, and `init` (rescan DOM).
 
 ### Storybook Examples / Snippets
 
@@ -840,6 +840,146 @@ dismiss function while visible or waiting. Clearing the queue leaves standalone
   - `.isu-step-label` - Step label text
 - `.isu-form-step` - Form step component with active/completed states
 
+### Hierarchical and editable tables
+
+```js
+const budget = ISU.createTreeTable({
+  columns: [{ key: 'name', label: 'Birim' }, { key: 'total', label: 'Bütçe', align: 'right' }],
+  rows: [{ id: 'it', name: 'Bilgi İşlem', total: 500, children: [{ id: 'net', name: 'Ağ', total: 500 }] }],
+  defaultExpanded: ['it'], showFolderIcons: true,
+});
+const lines = ISU.createEditableTable({
+  columns: [
+    { key: 'name', label: 'Ürün', editor: 'text', required: true },
+    { key: 'qty', label: 'Adet', editor: 'number', min: 1, required: true },
+    { key: 'date', label: 'Tarih', editor: 'date' },
+    { key: 'unit', label: 'Birim', editor: 'select', options: [{ value: 'box', label: 'Kutu' }] },
+    { key: 'cost', label: 'Tutar', render: row => Number(row.qty || 0) * 25 },
+  ],
+  rows: [], newRow: () => ({ qty: 1 }), onSave: rows => storeDraft(rows),
+});
+```
+
+TreeTable uses unique row IDs and nested children (override `rowKey` and
+`childrenKey`). Use `toggle(id)`, `expandAll()`, `collapseAll()` and
+`getExpanded()`. Arrow keys, Home and End navigate visible rows from a
+disclosure button. Enter or Space toggles it. Cell renderers return text,
+numbers or live Elements. Keep totals and formatting in application code.
+
+EditableTable edits flat rows locally. Use `addRow(row)`, `removeRow(index)`,
+`getRows()`, `save()` and `cancel()`. Tab follows native controls. Enter advances
+from input fields and Escape restores the value on focus. Columns without
+an editor are read-only. Use native constraints and optional
+`validate(value, row)` returning true or an error message. `onChange(rows)`
+reports drafts. Save validates and updates the local snapshot unless
+`onSave(rows)` returns false synchronously. Cancel restores that snapshot
+and calls `onCancel()`. The application manages server requests.
+
+### Transferring records with DualListbox
+
+```js
+const team = ISU.createDualListbox({
+  items: [{ id: 1, label: 'Ada', description: 'Bilgi İşlem' }],
+  value: [], name: 'members', onChange: ids => updateTeam(ids),
+});
+```
+
+Use stable IDs with `getValue()` and `setValue(value)`. Named fields submit
+one value per selected ID.
+DualListbox transfers checked records or all enabled results in the current
+search. The two searches are independent. Disabled records stay on their side.
+
+### FilterToolbar and NotificationMenu
+
+```js
+const toolbar = ISU.createFilterToolbar({
+  search: { placeholder: 'Talep ara' },
+  filters: [
+    { key: 'state', label: 'Durum', type: 'select', options: statuses },
+    { key: 'from', label: 'Başlangıç', type: 'date', advanced: true },
+  ],
+  actions: [exportButton],
+  onChange: values => queryRequests(values),
+});
+const notifications = ISU.createNotificationMenu({
+  items: [{ id: 'a', title: 'Yeni talep', time: '10:00', read: false }],
+  onReadChange: (item, read) => updateRead(item.id, read),
+  onMarkAllRead: () => markAllRead(), onViewAll: () => showInbox(),
+  onItemClick: item => showDetails(item.id),
+});
+```
+
+FilterToolbar accepts existing native input/select elements through
+`control`. Read `getValues()`, replace criteria with `setValues(values)`, or call
+`clear()`. Search uses
+`query` unless configured with another key. Keep table view options separate.
+NotificationMenu exposes `getUnreadCount()`, `setItems(items)`,
+`setLoading(busy)`, `markAllRead()` and the Popover methods. Fetching,
+navigation and persistence belong to the application. See the
+[declarative hosts and events](docs/agents/classes.md#hierarchical-data-editing-and-filters).
+
+### Tables, selection and row actions
+
+`createTable` still returns a native table. Wrap it in `isu-table-scroll` for
+horizontal scrolling. It accepts `density: 'compact'`, `striped`, `bordered`,
+`stickyHeader`, an `align` array, zero-based `selectedRows`, `emptyText` and
+`loading`. DataTable keeps its existing scroll wrapper. Give the container a
+bounded height for a sticky header.
+
+```js
+const table = ISU.createDataTable({
+  columns: [
+    { key: 'name', label: 'Birim', sortable: true },
+    { key: 'total', label: 'Toplam', align: 'right' },
+    { key: 'actions', label: 'İşlemler', render: row => ISU.createMenu({
+      trigger: 'İşlemler', items: [{ label: 'İncele', onClick: () => inspect(row) }],
+    }) },
+  ],
+  rows, rowKey: 'id', selectable: 'multiple', searchable: true,
+  density: 'compact', striped: true, bordered: true, stickyHeader: true,
+});
+table.setColumnVisibility('total', false);
+table.setLoading(false);
+```
+
+Use `hidden: true` on a column to hide it initially and `getVisibleColumns()`
+to read visible keys. Visibility keeps the last column, sorting, widths,
+selection and page intact. Search still covers hidden columns. Select all
+affects all filtered pages and keeps unrelated selections. Use stable row IDs.
+Set `loading: true` or call `setLoading(true)` to show a skeleton.
+
+Menu options with `selected: true` or `selected: false` form a radio group.
+Ordinary actions omit the property. Menu and Popover manage clipping, scrolling
+and viewport edges. Closed menus need no extra hiding class.
+
+### Bulk actions and activity history
+
+- **Table → DataTable — bulk actions** shows how to use `onSelectionChange`
+  for a live count and `getSelectedRows()` for an action across pages. Use a
+  stable `rowKey`. After a successful action, call `clearSelection()`, refresh
+  the toolbar explicitly and return focus to the selection checkbox. The
+  example updates local rows. Applications own authorization and persistence.
+- **Timeline → Activity feed** combines a Card, a toggle Chip and a Timeline.
+  Filter the events in the application and replace only the timeline to keep
+  keyboard focus on the chip. Pass a local display date and an ISO `dateTime`.
+  The screen reader prefix for `person` uses the `timeline.actor` label.
+
+### Drawer forms
+
+```js
+const drawer = ISU.createDrawer({
+  title: 'Personel kaydı', content: () => buildForm(),
+  formActions: { submitLabel: 'Kaydet', cancelLabel: 'Vazgeç' },
+});
+ISU.openDrawer(drawer);
+```
+
+The content callback returns an Element once per factory call. With exactly
+one form, `formActions: true` moves its single submit control into the footer
+or creates one if absent. Multiple submit controls stay in the form. An explicit
+footer takes precedence. Handle the native submit event and close on success.
+Side drawers fill the viewport below 40rem.
+
 ### Data Display Components
 - `.isu-table` - Styled data table with hover effects (simple, used by `createTable`)
   - `.isu-table thead`, `.isu-table tbody` - Table sections
@@ -868,6 +1008,26 @@ dismiss function while visible or waiting. Clearing the queue leaves standalone
   - `.isu-requirement-text` - Requirement text
 
 ### File Upload Component
+
+```js
+const upload = ISU.createFileUpload({
+  name: 'files', multiple: true, accept: '.pdf,image/*',
+  maxSize: 5 * 1024 * 1024, maxFiles: 3, hint: 'PDF veya resim, en fazla 5 MB',
+  onFilesChange(files) { updateAttachments(files); },
+  onError({ file, message }) { showError(file.name, message); },
+});
+```
+
+Selection and drop use the same checks. The optional limits are per file in
+bytes and per list in count. The default hint is informational. The application
+uploads files and validates them on the server. Use the same File reference
+from `getFiles()` with `setProgress(file, percent)`, `setError(file, message)`
+and `removeFile(file)`. Use `clear()` for the list. `onRemove(file)` reports
+individual removals. The original `onFileSelect` receives the first accepted
+file per selection. Set `disabled` to disable the picker and removal controls.
+Native submission of dropped or accumulated files requires DataTransfer support.
+
+
 - `.isu-file-upload` - File upload container
   - `.isu-file-upload-area` - Drag & drop upload area
   - `.isu-file-upload.dragover` - Drag over state
@@ -876,6 +1036,26 @@ dismiss function while visible or waiting. Clearing the queue leaves standalone
   - `.isu-file-upload-hint` - Helper text
 
 ### Organization Tree Component
+
+```js
+const tree = ISU.createTree({
+  items, checkboxes: true, cascade: true, defaultSelected: ['eng'],
+  onSelectionChange(ids) { updateUnits(ids); },
+});
+const search = ISU.createSearchbar({
+  onInput: tree.setSearch, onClear: () => tree.setSearch(''),
+});
+```
+
+Mount search and tree as siblings. `setSearch('')` restores the previous
+expansion. Use `expandAll()` and `collapseAll()` for bulk actions. Single
+selection keeps `getSelected()`. Use `selectionMode: 'multiple'` for independent
+choices or `checkboxes: true` for multiple selection with visible checks.
+`cascade` includes descendants even when filtered and displays partially
+selected parents. `getSelectedIds()` returns fully selected IDs in tree order.
+Use arrows to navigate and Space to toggle selection.
+
+
 - `.isu-tree` - Tree root (`<ul role="tree">`, recursive nesting via `.isu-tree-children`)
 - `.isu-tree-item` - Tree item container (`<li role="treeitem">`)
 - `.isu-tree-row` - Clickable row containing toggle, icon, label, badge
@@ -1179,12 +1359,12 @@ Edit `tokens/layout.json` and run `npm run build` to update widths in both place
 |---|---|
 | Foundations | Typography, Logo, Keyboard Shortcuts, Chart Colors |
 | Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter, Hero |
-| Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload |
+| Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload, DualListbox, FilterToolbar |
 | Actions | Button, Icon Button, FAB, Copy Link, Chip |
 | Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
-| Data Display | Card, Badge, Tag, Code Block, Table, Tree, Timeline, Stat |
+| Data Display | Card, Badge, Tag, Code Block, Table, Tree, TreeTable, EditableTable, Timeline, Stat |
 | Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
-| Overlays | Modal, Drawer, Tooltip, Popover |
+| Overlays | Modal, Drawer, Tooltip, Popover, NotificationMenu |
 | Pages | Status Pages (403, 404, 500, 503) |
 
 Use `Category/Component` for a story file's title. Keep existing meta IDs and

@@ -1,6 +1,8 @@
+import { createButton } from './Button.js';
 import { t } from '../js/config.js';
-import { getFocusable, trapFocus } from '../js/behaviors/focus.js';
+import { getFocusable, isTopOverlay, pushOverlay, removeOverlay, trapFocus } from '../js/behaviors/focus.js';
 
+let formSequence = 0;
 let scrollLockCount = 0;
 
 function lockScroll() {
@@ -18,7 +20,8 @@ function unlockScroll() {
 /**
  * @typedef {object} DrawerOptions
  * @property {string} [title='']
- * @property {string | Element} [content=''] Body. String values are inserted as HTML: pass only trusted markup.
+ * @property {boolean | { submitLabel?: string, cancelLabel?: string }} [formActions] Footer for a single form unless footer is supplied.
+ * @property {string | Element | (() => Element)} [content=''] Body. String values are inserted as HTML: pass only trusted markup.
  * @property {string | Element | Element[] | null} [footer=null] Footer actions. String values are inserted as HTML: pass only trusted markup.
  * @property {'left' | 'right' | 'top' | 'bottom'} [side='right']
  * @property {'sm' | 'md' | 'lg' | 'xl'} [size='md']
@@ -38,6 +41,7 @@ export function createDrawer({
   title = '',
   content = '',
   footer = null,
+  formActions = false,
   side = 'right',
   size = 'md',
   closable = true,
@@ -106,12 +110,35 @@ export function createDrawer({
 
   const body = document.createElement('div');
   body.className = 'isu-drawer-body';
-  if (content instanceof Element) {
+  if (typeof content === 'function') body.appendChild(content());
+  else if (content instanceof Element) {
     body.appendChild(content);
   } else if (typeof content === 'string') {
     body.innerHTML = content;
   }
   drawer.appendChild(body);
+
+  if (formActions && !footer && body.querySelectorAll('form').length === 1) {
+    const form = body.querySelector('form');
+    if (!form.id) {
+      do { form.id = 'isu-drawer-form-' + ++formSequence; } while (document.getElementById(form.id));
+    }
+    const labels = typeof formActions === 'object' ? formActions : {};
+    const cancel = createButton({
+      label: labels.cancelLabel || t('confirm.cancel', 'Vazgeç'),
+      variant: 'outline',
+      onClick: () => closeDrawer(root),
+    });
+    const existing = Array.from(form.querySelectorAll('button, input')).filter(el => el.type === 'submit' && el.form === form);
+    footer = [cancel];
+    if (existing.length <= 1) {
+      const submit = existing[0] || createButton({
+        type: 'submit', label: labels.submitLabel || t('drawer.save', 'Kaydet'),
+      });
+      submit.setAttribute('form', form.id);
+      footer.push(submit);
+    }
+  }
 
   if (footer) {
     const footerEl = document.createElement('div');
@@ -142,14 +169,16 @@ export function createDrawer({
  */
 export function openDrawer(root) {
   if (!root || !(root instanceof Element)) return;
+  if (root.__isuKeyHandler || root.__isuClosing) return root;
   if (!root.isConnected) document.body.appendChild(root);
 
   const cfg = root.__isuDrawer || {};
   root.__isuPrevFocus = document.activeElement;
 
+  root.inert = false;
+  root.setAttribute('aria-hidden', 'false');
   requestAnimationFrame(() => {
-    root.classList.add('is-open');
-    root.setAttribute('aria-hidden', 'false');
+    if (root.__isuKeyHandler) root.classList.add('is-open');
   });
 
   lockScroll();
@@ -159,7 +188,9 @@ export function openDrawer(root) {
   (focusables[0] || drawer).focus({ preventScroll: true });
 
   const keyHandler = (e) => {
+    if (e.defaultPrevented || !isTopOverlay(root)) return;
     if (e.key === 'Escape' && cfg.closeOnEscape !== false) {
+      e.preventDefault();
       e.stopPropagation();
       closeDrawer(root);
     } else if (e.key === 'Tab') {
@@ -168,6 +199,7 @@ export function openDrawer(root) {
   };
   root.__isuKeyHandler = keyHandler;
   document.addEventListener('keydown', keyHandler);
+  pushOverlay(root);
 
   return root;
 }
@@ -185,6 +217,7 @@ export function closeDrawer(root) {
   const cfg = root.__isuDrawer || {};
 
   root.classList.remove('is-open');
+  root.inert = true;
   root.setAttribute('aria-hidden', 'true');
 
   if (root.__isuKeyHandler) {
@@ -193,10 +226,12 @@ export function closeDrawer(root) {
   }
 
   unlockScroll();
+  removeOverlay(root);
 
   const prev = root.__isuPrevFocus;
   const transitionMs = 260;
   setTimeout(() => {
+    root.__isuClosing = false;
     if (root.parentNode) root.parentNode.removeChild(root);
     if (prev && typeof prev.focus === 'function') {
       prev.focus({ preventScroll: true });

@@ -159,7 +159,9 @@ export function createImageSlider({
       dot.tabIndex = sel ? 0 : -1;
     });
     slideEls.forEach((el, i) => {
-      el.setAttribute('aria-hidden', String(i !== current));
+      const hidden = i !== current;
+      el.setAttribute('aria-hidden', String(hidden));
+      el.inert = hidden;
     });
     if (!loop) {
       if (prevBtn) prevBtn.disabled = current === 0;
@@ -195,10 +197,13 @@ export function createImageSlider({
     if (!root.contains(e.relatedTarget) && !userPaused) play();
   });
   root.addEventListener('keydown', (e) => {
+    const inTabs = indicators.includes(document.activeElement);
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
     else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
     else if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+    else return;
+    if (inTabs) indicators[current]?.focus();
   });
 
   render();

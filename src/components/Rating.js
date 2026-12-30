@@ -156,7 +156,7 @@ export function createRating({
       btn.setAttribute('data-fill', fill);
     });
     wrap.setAttribute('aria-valuenow', String(currentValue));
-    wrap.setAttribute('aria-valuetext', `${currentValue} of ${max}`);
+    wrap.setAttribute('aria-valuetext', t('rating.valueText', (val, total) => `${val} of ${total}`, currentValue, max));
     if (labelEl) {
       labelEl.textContent = typeof formatValue === 'function'
         ? formatValue(currentValue, max)

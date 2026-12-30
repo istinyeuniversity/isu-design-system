@@ -1,3 +1,7 @@
+import { currentLocale } from '../js/config.js';
+import { createSelect } from './Input.js';
+import { createButton } from './Button.js';
+import { createMenu } from './Menu.js';
 import { createTable, createDataTable } from './Table.js';
 
 export default {
@@ -300,3 +304,100 @@ DataTable_Resizable.parameters = {
   },
 };
 
+
+export const CompactLedger = () => {
+  const wrap = document.createElement('div');
+  wrap.className = 'isu-table-scroll';
+  wrap.append(createTable({
+    headers: ['Birim', 'Adet', 'Bütçe'], rows: [['Bilgi İşlem', 4, '12.500 ₺'], ['Kütüphane', 2, '5.000 ₺']],
+    align: ['left', 'right', 'right'], density: 'compact', striped: true, bordered: true,
+  }));
+  return wrap;
+};
+
+export const RequestActions = () => {
+  const host = document.createElement('div');
+  const table = createDataTable({
+    ariaLabel: 'Talepler', selectable: 'multiple', stickyHeader: true, searchable: true, striped: true,
+    columns: [
+      { key: 'name', label: 'Talep', sortable: true },
+      { key: 'amount', label: 'Tutar', align: 'right' },
+      { key: 'actions', label: 'İşlemler', render: () => createMenu({
+        trigger: 'İşlemler', placement: 'bottom-end', items: [{ label: 'İncele' }, { label: 'Arşivle' }],
+      }) },
+    ],
+    rows: [{ id: 1, name: 'Laboratuvar sarf malzemesi', amount: '1.250 ₺' }, { id: 2, name: 'Yazılım lisansı', amount: '500 ₺' }],
+  });
+  host.append(createButton({
+    label: 'Tutar sütununu göster/gizle', variant: 'outline',
+    onClick: () => table.setColumnVisibility('amount', !table.getVisibleColumns().includes('amount')),
+  }), table);
+  return host;
+};
+
+export const LoadingRows = () => createDataTable({ loading: true, ariaLabel: 'Talepler' });
+
+export const BulkActions = () => {
+  const en = currentLocale('tr') === 'en';
+  const units = en ? ['IT', 'Purchasing', 'Library'] : ['Bilgi İşlem', 'Satın Alma', 'Kütüphane'];
+  const requests = en
+    ? ['Lab equipment', 'Journal subscription', 'Network access', 'Projector', 'Software licence', 'Course books']
+    : ['Laboratuvar malzemesi', 'Dergi aboneliği', 'Ağ erişimi', 'Projeksiyon cihazı', 'Yazılım lisansı', 'Ders kitapları'];
+  const rows = requests.map((title, i) => ({ id: i + 1, title, unit: units[(i + 1) % units.length] }));
+  const bar = document.createElement('div');
+  bar.className = 'isu-filter-toolbar-bar';
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', en ? 'Bulk assignment' : 'Toplu atama');
+  const summary = document.createElement('span');
+  summary.className = 'isu-body-sm';
+  summary.setAttribute('role', 'status');
+  const destination = createSelect({
+    options: [
+      { value: '', label: en ? 'Select a destination' : 'Hedef birim seçin' },
+      ...units.map(label => ({ value: label, label })),
+    ],
+  });
+  destination.setAttribute('aria-label', en ? 'Destination unit' : 'Hedef birim');
+  const clear = createButton({
+    label: en ? 'Clear selection' : 'Seçimi temizle', variant: 'outline',
+    onClick: () => reset(),
+  });
+  const assign = createButton({
+    label: en ? 'Assign' : 'Ata',
+    onClick() {
+      const selected = table.getSelectedRows();
+      const unit = destination.value;
+      selected.forEach(row => { row.unit = unit; });
+      table.setPage(1);
+      reset();
+      summary.textContent = en ? `${selected.length} assigned to ${unit}.` : `${selected.length} talep atandı · ${unit}`;
+    },
+  });
+  function update(selected) {
+    const count = selected.length;
+    summary.textContent = en ? `${count} selected across all pages` : `Tüm sayfalarda ${count} talep seçili`;
+    clear.disabled = !count;
+    assign.disabled = !count || !destination.value;
+  }
+  function reset() {
+    table.clearSelection();
+    destination.value = '';
+    update([]);
+    table.querySelector('thead input').focus();
+  }
+  const table = createDataTable({
+    ariaLabel: en ? 'Service requests' : 'Hizmet talepleri',
+    columns: [
+      { key: 'title', label: en ? 'Request' : 'Talep', sortable: true },
+      { key: 'unit', label: en ? 'Unit' : 'Birim', sortable: true },
+    ],
+    rows, rowKey: 'id', selectable: 'multiple', pageSize: 3, pageSizeOptions: [3],
+    onSelectionChange: update,
+  });
+  destination.addEventListener('change', () => update(table.getSelectedRows()));
+  bar.append(summary, destination, clear, assign);
+  table.prepend(bar);
+  update([]);
+  return table;
+};
+BulkActions.storyName = 'DataTable — bulk actions';

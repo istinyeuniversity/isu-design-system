@@ -154,8 +154,9 @@ export class ISUMultiSelect {
       if (!this.element.contains(event.target)) this.close(false);
     };
     this.handleDocumentKeyDown = (event) => {
-      if (event.key === 'Escape') {
+      if (this.isOpen && event.key === 'Escape') {
         event.preventDefault();
+        event.stopPropagation();
         this.close(true);
       }
     };
@@ -497,7 +498,7 @@ export class ISUMultiSelect {
     this.element.classList.add('is-open');
     this.trigger.setAttribute('aria-expanded', 'true');
     document.addEventListener('pointerdown', this.handleDocumentPointerDown);
-    document.addEventListener('keydown', this.handleDocumentKeyDown);
+    document.addEventListener('keydown', this.handleDocumentKeyDown, true);
     const selected = this.optionRows.find(({ option }) => this.selectedValues.has(option.value));
     const firstEnabled = this.optionRows.find(({ option }) => !option.disabled);
     const focusTarget = this.searchInput || selected?.checkbox || firstEnabled?.checkbox || this.selectAllCheckbox;
@@ -515,7 +516,7 @@ export class ISUMultiSelect {
     this.element.classList.remove('is-open');
     this.trigger.setAttribute('aria-expanded', 'false');
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
-    document.removeEventListener('keydown', this.handleDocumentKeyDown);
+    document.removeEventListener('keydown', this.handleDocumentKeyDown, true);
     if (returnFocus) this.trigger.focus();
   }
 
@@ -587,7 +588,7 @@ export class ISUMultiSelect {
   destroy() {
     this.close(false);
     document.removeEventListener('pointerdown', this.handleDocumentPointerDown);
-    document.removeEventListener('keydown', this.handleDocumentKeyDown);
+    document.removeEventListener('keydown', this.handleDocumentKeyDown, true);
   }
 }
 

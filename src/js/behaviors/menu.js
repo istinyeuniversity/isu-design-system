@@ -7,7 +7,7 @@ import { wirePopup } from './popup.js';
 // Markup: root > trigger (`aria-controls` → menu) + `.isu-menu` with
 // `[role="menuitem"]` items (buttons or links).
 
-const ITEM_SELECTOR = '[role="menuitem"]';
+const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
 
 /**
  * @param {HTMLElement} root
@@ -18,7 +18,7 @@ export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChan
   let activeIndex = -1;
 
   const items = () => Array.from(menu.querySelectorAll(ITEM_SELECTOR));
-  const isDisabled = (el) => el.disabled || el.getAttribute('aria-disabled') === 'true';
+  const isDisabled = (el) => el.closest('[hidden], [aria-hidden=true]') || el.disabled || el.getAttribute('aria-disabled') === 'true';
 
   items().forEach((el) => el.setAttribute('tabindex', '-1'));
 
@@ -74,11 +74,17 @@ export function wireMenu(root, { trigger, menu, closeOnSelect = true, onOpenChan
   menu.addEventListener('click', (e) => {
     const item = e.target.closest(ITEM_SELECTOR);
     if (!item || !menu.contains(item) || isDisabled(item)) return;
+    if (!e.defaultPrevented && item.matches('[role="menuitemradio"]')) {
+      const group = item.closest('[role="group"]') || menu;
+      group.querySelectorAll('[role="menuitemradio"]').forEach(option => {
+        option.setAttribute('aria-checked', String(option === item));
+      });
+    }
     if (closeOnSelect && !e.defaultPrevented) close({ returnFocus: true });
   });
   menu.addEventListener('mouseover', (e) => {
     const item = e.target.closest(ITEM_SELECTOR);
-    if (item) setActive(items().indexOf(item));
+    if (item && !isDisabled(item)) setActive(items().indexOf(item));
   });
 
   trigger.addEventListener('keydown', (e) => {

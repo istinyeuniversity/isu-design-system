@@ -1,7 +1,6 @@
 import { t } from '../js/config.js';
-import { getFocusable, trapFocus } from '../js/behaviors/focus.js';
+import { getFocusable, isTopOverlay, pushOverlay, removeOverlay, trapFocus } from '../js/behaviors/focus.js';
 
-let openModalsStack = [];
 let scrollLockCount = 0;
 
 function lockScroll() {
@@ -170,7 +169,9 @@ export function openModal(modal) {
   (focusables[0] || dialog).focus({ preventScroll: true });
 
   const keyHandler = (e) => {
+    if (e.defaultPrevented || !isTopOverlay(modal)) return;
     if (e.key === 'Escape' && cfg.closeOnEscape !== false) {
+      e.preventDefault();
       e.stopPropagation();
       closeModal(modal);
     } else if (e.key === 'Tab') {
@@ -180,7 +181,7 @@ export function openModal(modal) {
   modal.__isuKeyHandler = keyHandler;
   document.addEventListener('keydown', keyHandler);
 
-  openModalsStack.push(modal);
+  pushOverlay(modal);
   return modal;
 }
 
@@ -204,7 +205,7 @@ export function closeModal(modal) {
   }
 
   unlockScroll();
-  openModalsStack = openModalsStack.filter((m) => m !== modal);
+  removeOverlay(modal);
 
   const prev = modal.__isuPrevFocus;
   const transitionMs = 220;

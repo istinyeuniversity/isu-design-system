@@ -1,3 +1,4 @@
+import { editKey } from '../js/behaviors/edit.js';
 /**
  * @typedef {object} InlineEditOptions
  * @property {string} [value='']
@@ -118,16 +119,11 @@ export function createInlineEdit({
     }
 
     editor.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && type !== 'textarea') {
-        e.preventDefault();
-        commit();
-      } else if (e.key === 'Enter' && type === 'textarea' && (e.ctrlKey || e.metaKey)) {
-        e.preventDefault();
-        commit();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        cancel();
-      }
+      const action = editKey(e, type === 'textarea');
+      if (!action) return;
+      e.preventDefault();
+      if (action === 'commit') commit();
+      else cancel();
     });
     editor.addEventListener('blur', () => {
       if (!editing) return;

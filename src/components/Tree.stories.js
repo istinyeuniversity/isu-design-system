@@ -1,3 +1,5 @@
+import { createButton } from './Button.js';
+import { createSearchbar } from './Searchbar.js';
 import { createTree } from './Tree.js';
 
 export default {
@@ -110,3 +112,18 @@ export const SingleLevel = () =>
     ],
   });
 SingleLevel.storyName = 'Flat list (no nesting)';
+
+export const SearchableUnits = () => {
+  const host = document.createElement('div');
+  const tree = createTree({
+    items: orgTree, checkboxes: true, cascade: true, defaultSelected: ['p1'],
+    defaultExpanded: ['isu', 'eng', 'cse'], ariaLabel: 'Birimler',
+  });
+  host.append(
+    createSearchbar({ ariaLabel: 'Birim ara', placeholder: 'Birim ara', onInput: tree.setSearch, onClear: () => tree.setSearch('') }),
+    createButton({ label: 'Tümünü aç', variant: 'ghost', onClick: tree.expandAll }),
+    createButton({ label: 'Tümünü kapat', variant: 'ghost', onClick: tree.collapseAll }),
+    tree,
+  );
+  return host;
+};

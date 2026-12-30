@@ -145,6 +145,7 @@ export function createAccordion({
       const isOpen = openValues.has(value);
       trigger.setAttribute('aria-expanded', String(isOpen));
       content.setAttribute('data-state', isOpen ? 'open' : 'closed');
+      content.inert = !isOpen;
     });
   }
 

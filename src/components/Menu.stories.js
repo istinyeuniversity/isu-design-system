@@ -69,3 +69,19 @@ export const WithDisabled = () => {
   return wrap;
 };
 WithDisabled.parameters = { controls: { disable: true }, actions: { disable: true } };
+
+export const SelectedAndScrollable = () => createMenu({
+  trigger: 'Dönem seç',
+  items: Array.from({ length: 30 }, (_, index) => ({
+    label: (2026 - index) + ' güz dönemi', selected: index === 1, disabled: index === 2,
+  })),
+});
+
+export const DocumentActions = () => createMenu({
+  trigger: 'Belge işlemleri',
+  items: [
+    { type: 'label', label: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi_14785236.pdf' },
+    { label: 'Düzenle', icon: ICON_EDIT },
+    { label: 'Kopyala', icon: ICON_COPY },
+  ],
+});

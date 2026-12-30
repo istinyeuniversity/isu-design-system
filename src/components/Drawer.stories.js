@@ -1,3 +1,4 @@
+import { createButton } from './Button.js';
 import { createDrawer, openDrawer, closeDrawer } from './Drawer.js';
 
 export default {
@@ -133,3 +134,41 @@ Bottom.args = {
   closeOnBackdrop: true,
   closeOnEscape: true,
 };
+
+export const DocumentDetails = Template.bind({});
+DocumentDetails.args = {
+  ...Right.args,
+  triggerLabel: 'Belge ayrıntıları',
+  title: 'Teslim tutanağı',
+  content: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi_14785236.pdf',
+  size: 'sm',
+};
+
+export const NativeForm = () => createButton({
+  label: 'Personel kaydı oluştur',
+  onClick() {
+    const drawer = createDrawer({
+      title: 'Personel kaydı', formActions: true,
+      content() {
+        const form = document.createElement('form');
+        for (const name of ['Ad', 'Soyad', 'Birim', 'Görev', 'Telefon', 'Şehir', 'Kampüs', 'Bina', 'Kat', 'Oda']) {
+          const label = document.createElement('label');
+          label.className = 'isu-form-label';
+          label.textContent = name;
+          const field = document.createElement('input');
+          field.className = 'isu-input';
+          field.required = true;
+          field.name = name;
+          label.append(field);
+          form.append(label);
+        }
+        form.onsubmit = event => {
+          event.preventDefault();
+          closeDrawer(drawer);
+        };
+        return form;
+      },
+    });
+    openDrawer(drawer);
+  },
+});

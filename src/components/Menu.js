@@ -10,6 +10,7 @@ import { placements } from '../js/behaviors/popup.js';
  * @property {string | Element} [icon] String values are inserted as HTML: pass only trusted markup.
  * @property {string} [shortcut] Shortcut hint shown on the right.
  * @property {boolean} [danger] Destructive styling.
+ * @property {boolean} [selected] Radio option within the menu.
  * @property {boolean} [disabled]
  * @property {(event: Event) => void} [onClick]
  */
@@ -68,7 +69,8 @@ export function createMenu({
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = ['isu-menu-item', item.danger ? 'isu-menu-item-danger' : ''].filter(Boolean).join(' ');
-    btn.setAttribute('role', 'menuitem');
+    btn.setAttribute('role', item.selected == null ? 'menuitem' : 'menuitemradio');
+    if (item.selected != null) btn.setAttribute('aria-checked', String(item.selected));
     if (item.disabled) btn.disabled = true;
 
     if (item.icon) {

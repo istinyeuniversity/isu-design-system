@@ -1,3 +1,4 @@
+import { forwardFocus } from '../js/behaviors/focus.js';
 import { controlSize } from '../js/control-size.js';
 import { t } from '../js/config.js';
 /**
@@ -376,7 +377,7 @@ export function createNumberInput({
 
   root.getValue = () => current;
   root.setValue = (v) => setValue(v);
-  root.focus = () => input.focus();
+  forwardFocus(root, options => input.focus(options));
 
   return root;
 }
@@ -519,10 +520,10 @@ export function createPinInput({
     inputs[0].focus();
     fire();
   };
-  root.focus = () => {
+  forwardFocus(root, options => {
     const empty = inputs.find((i) => !i.value) || inputs[0];
-    empty.focus();
-  };
+    empty.focus(options);
+  });
 
   return root;
 }

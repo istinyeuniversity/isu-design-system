@@ -66,8 +66,10 @@ export function createTimeline({ items = [], ariaLabel = t('timeline.label', 'Ti
     if (item.person) {
       const person = document.createElement('div');
       person.className = 'isu-timeline-person';
-      person.textContent = item.person;
-      person.setAttribute('aria-label', `İşlemi yapan: ${item.person}`);
+      const prefix = document.createElement('span');
+      prefix.className = 'isu-sr-only';
+      prefix.textContent = t('timeline.actor', 'İşlemi yapan') + ' ';
+      person.append(prefix, String(item.person));
       content.appendChild(person);
     }
 

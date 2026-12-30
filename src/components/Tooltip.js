@@ -39,6 +39,21 @@ export function attachTooltip(el, text, placement = 'top') {
     el.dataset.isuTooltipLabelled = '1';
   }
 
+  if (!el.__isuTooltipWired) {
+    const clear = () => el.removeAttribute('data-tooltip-dismissed');
+    el.addEventListener('blur', clear);
+    el.addEventListener('mouseleave', clear);
+    el.addEventListener('focus', clear);
+    el.addEventListener('mouseenter', clear);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && el.hasAttribute('data-tooltip') && !el.hasAttribute('data-tooltip-dismissed')) {
+        el.setAttribute('data-tooltip-dismissed', '');
+        e.stopPropagation();
+      }
+    });
+    el.__isuTooltipWired = true;
+  }
+
   return el;
 }
 
@@ -52,6 +67,7 @@ export function removeTooltip(el) {
   if (!(el instanceof Element)) return el;
   el.removeAttribute('data-tooltip');
   el.removeAttribute('data-tooltip-placement');
+  el.removeAttribute('data-tooltip-dismissed');
   if (el.dataset.isuTooltipLabelled === '1') {
     el.removeAttribute('aria-label');
     delete el.dataset.isuTooltipLabelled;

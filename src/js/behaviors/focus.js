@@ -10,7 +10,8 @@ const FOCUSABLE_SELECTOR = [
 
 export function getFocusable(container) {
   return Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR))
-    .filter((el) => el.offsetParent !== null || el === document.activeElement);
+    .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') &&
+      (el.offsetParent !== null || el === document.activeElement));
 }
 
 export function trapFocus(e, dialog) {
@@ -30,4 +31,25 @@ export function trapFocus(e, dialog) {
     e.preventDefault();
     first.focus();
   }
+}
+
+// Define an own method even when a host (e.g. Storybook) wraps focus with a prototype setter.
+export function forwardFocus(root, focus) {
+  Object.defineProperty(root, 'focus', { value: focus, configurable: true, writable: true });
+}
+
+const overlayStack = [];
+
+export function pushOverlay(overlay) {
+  removeOverlay(overlay);
+  overlayStack.push(overlay);
+}
+
+export function removeOverlay(overlay) {
+  const idx = overlayStack.lastIndexOf(overlay);
+  if (idx >= 0) overlayStack.splice(idx, 1);
+}
+
+export function isTopOverlay(overlay) {
+  return overlayStack.length > 0 && overlayStack[overlayStack.length - 1] === overlay;
 }

@@ -1,4 +1,5 @@
-import { currentLocale, t } from '../config.js';
+import { labelMatches } from './search.js';
+import { t } from '../config.js';
 
 /** Keep keyboard focus on the text field and commit only explicit selections. */
 export function wireCombobox({ select, input, panel, list, status }, { loadOptions, debounce = 250, onChange }) {
@@ -67,10 +68,9 @@ export function wireCombobox({ select, input, panel, list, status }, { loadOptio
   function search(query) {
     cancel();
     if (!loadOptions) {
-      const lower = text => text.toLocaleLowerCase(currentLocale('tr'));
-      const term = lower(query.trim());
+      const matches = labelMatches(query);
       render(Array.from(select.options).filter(option =>
-        !option.matches(':disabled') && !option.parentElement.disabled && lower(option.label).includes(term)));
+        !option.matches(':disabled') && !option.parentElement.disabled && matches(option.label)));
       return;
     }
     render([], t('common.loading', 'Yükleniyor'));
@@ -122,6 +122,7 @@ export function wireCombobox({ select, input, panel, list, status }, { loadOptio
       rows[active].scrollIntoView?.({ block: 'nearest' });
     } else if (!panel.hidden && (key === 'Escape' || key === 'Enter')) {
       event.preventDefault();
+      if (key === 'Escape') event.stopPropagation();
       if (key === 'Enter' && active >= 0) list.children[active].click();
       else close();
     }

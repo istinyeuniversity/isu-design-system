@@ -1,9 +1,19 @@
+import { renderCell } from '../js/behaviors/table.js';
+import { createSkeleton } from './Skeleton.js';
 import { createSearchbar } from './Searchbar.js';
 import { createEmptyState } from './EmptyState.js';
 import { message, t } from '../js/config.js';
 
 /**
  * @typedef {object} TableOptions
+ * @property {'comfortable' | 'compact'} [density]
+ * @property {boolean} [striped]
+ * @property {boolean} [bordered]
+ * @property {boolean} [stickyHeader]
+ * @property {Array<'left'|'center'|'right'>} [align]
+ * @property {number[]} [selectedRows] Zero-based row indexes.
+ * @property {boolean} [loading]
+ * @property {string} [emptyText]
  * @property {string[]} [headers=[]]
  * @property {Array<Array<string | number> | Record<string, string | number>>} [rows=[]] Arrays (by position) or objects keyed by header text. Cells are inserted as text.
  * @property {string} [caption='']
@@ -15,9 +25,22 @@ import { message, t } from '../js/config.js';
  * @param {TableOptions} [options]
  * @returns {HTMLTableElement}
  */
-export function createTable({ headers = [], rows = [], caption = '', ariaLabel = '' } = {}) {
+export function createTable({
+  headers = [], rows = [], caption = '', ariaLabel = '', density = 'comfortable',
+  striped = false, bordered = false, stickyHeader = false, align = [], selectedRows = [],
+  loading = false, emptyText = '',
+} = {}) {
   const table = document.createElement('table');
   table.className = 'isu-table';
+  table.classList.toggle('isu-table-compact', density === 'compact');
+  table.classList.toggle('isu-table-striped', striped);
+  table.classList.toggle('isu-table-bordered', bordered);
+  table.classList.toggle('isu-data-table-sticky', stickyHeader);
+  const selected = new Set(selectedRows);
+  function alignCell(cell, index) {
+    if (align[index] === 'right') cell.classList.add('isu-data-table-align-right');
+    if (align[index] === 'center') cell.classList.add('isu-data-table-align-center');
+  }
   
   if (ariaLabel) {
     table.setAttribute('aria-label', ariaLabel);
@@ -39,9 +62,7 @@ export function createTable({ headers = [], rows = [], caption = '', ariaLabel =
       const th = document.createElement('th');
       th.textContent = header;
       th.setAttribute('scope', 'col');
-      if (index === 0) {
-        th.setAttribute('id', `header-${index}`);
-      }
+      alignCell(th, index);
       headerRow.appendChild(th);
     });
 
@@ -50,28 +71,32 @@ export function createTable({ headers = [], rows = [], caption = '', ariaLabel =
   }
 
   // Create body
-  if (rows.length > 0) {
+  if (loading || (!rows.length && emptyText)) {
+    const cell = table.createTBody().insertRow().insertCell();
+    cell.colSpan = Math.max(headers.length, 1);
+    if (loading) {
+      table.setAttribute('aria-busy', 'true');
+      cell.append(createSkeleton({ lines: 3 }));
+    } else cell.textContent = emptyText;
+  } else if (rows.length > 0) {
     const tbody = document.createElement('tbody');
 
     rows.forEach((row, rowIndex) => {
       const tr = document.createElement('tr');
+      if (selected.has(rowIndex)) tr.classList.add('isu-data-table-row-selected');
       
       if (Array.isArray(row)) {
         row.forEach((cell, cellIndex) => {
           const td = document.createElement('td');
           td.textContent = cell;
-          if (cellIndex === 0 && headers.length > 0) {
-            td.setAttribute('headers', `header-0`);
-          }
+          alignCell(td, cellIndex);
           tr.appendChild(td);
         });
       } else if (typeof row === 'object') {
         headers.forEach((header, headerIndex) => {
           const td = document.createElement('td');
-          td.textContent = row[header] || '';
-          if (headerIndex === 0 && headers.length > 0) {
-            td.setAttribute('headers', `header-0`);
-          }
+          td.textContent = row[header] ?? '';
+          alignCell(td, headerIndex);
           tr.appendChild(td);
         });
       }
@@ -104,6 +129,7 @@ let dataTableUid = 0;
 /**
  * @template {object} [Row=Record<string, unknown>]
  * @typedef {object} DataTableColumn
+ * @property {boolean} [hidden] Initially hidden.
  * @property {string} key Row property shown in the column.
  * @property {string} label Header text.
  * @property {boolean} [sortable] Defaults to the table's `sortable`.
@@ -150,6 +176,9 @@ let dataTableUid = 0;
  * @property {boolean | 'single' | 'multiple'} [selectable=false] `multiple` adds a select-all checkbox, `single` uses radios.
  * @property {boolean} [stickyHeader=false]
  * @property {'comfortable' | 'compact'} [density='comfortable']
+ * @property {boolean} [striped]
+ * @property {boolean} [bordered]
+ * @property {boolean} [loading]
  * @property {boolean} [resizable=false] Draggable column widths.
  * @property {string} [caption='']
  * @property {string} [ariaLabel='']
@@ -177,6 +206,9 @@ let dataTableUid = 0;
  * @property {() => number} getPage
  * @property {(page: number) => void} setPage
  * @property {() => Record<string, number>} getColumnWidths
+ * @property {(key: string, visible: boolean) => void} setColumnVisibility
+ * @property {() => string[]} getVisibleColumns
+ * @property {(busy: boolean) => void} setLoading
  * @property {(key: string, width: number) => void} setColumnWidth
  * @property {() => string} getSearch
  * @property {(query: string) => void} setSearch
@@ -200,6 +232,9 @@ export function createDataTable({
   selectable = false,
   stickyHeader = false,
   density = 'comfortable',
+  striped = false,
+  bordered = false,
+  loading = false,
   resizable = false,
   caption = '',
   ariaLabel = '',
@@ -338,6 +373,8 @@ export function createDataTable({
   const table = document.createElement('table');
   table.className = [
     'isu-data-table-table',
+    striped ? 'isu-table-striped' : '',
+    bordered ? 'isu-table-bordered' : '',
     stickyHeader ? 'isu-data-table-sticky' : '',
     resizable ? 'isu-data-table-resizable' : '',
   ].filter(Boolean).join(' ');
@@ -355,8 +392,13 @@ export function createDataTable({
     }
   });
 
+  const hidden = new Set(columns.filter(col => col.hidden).map(col => col.key));
+  if (columns.length && columns.every(col => hidden.has(col.key))) hidden.delete(columns[0].key);
+  let visibleColumns = columns.filter(col => !hidden.has(col.key));
   let colgroupEl = null;
-  if (resizable) {
+  function renderColgroup() {
+    if (!resizable) return;
+    colgroupEl?.remove();
     colgroupEl = document.createElement('colgroup');
     if (selectable) {
       const cSel = document.createElement('col');
@@ -364,7 +406,7 @@ export function createDataTable({
       cSel.style.width = '2.25rem';
       colgroupEl.appendChild(cSel);
     }
-    columns.forEach((col) => {
+    visibleColumns.forEach((col) => {
       const cEl = document.createElement('col');
       cEl.dataset.colKey = col.key;
       if (columnWidths.has(col.key)) {
@@ -374,8 +416,9 @@ export function createDataTable({
       }
       colgroupEl.appendChild(cEl);
     });
-    table.appendChild(colgroupEl);
+    table.insertBefore(colgroupEl, table.tHead);
   }
+  renderColgroup();
 
   const thead = document.createElement('thead');
   const tbody = document.createElement('tbody');
@@ -421,7 +464,7 @@ export function createDataTable({
       const newWidth = Math.max(minW, startWidth + (clientX - startX));
       columnWidths.set(col.key, newWidth);
       if (colgroupEl) {
-        const cEl = colgroupEl.querySelector(`col[data-col-key="${col.key}"]`);
+        const cEl = Array.from(colgroupEl.children).find(el => el.dataset.colKey === col.key);
         if (cEl) cEl.style.width = `${newWidth}px`;
       }
     }
@@ -500,17 +543,11 @@ export function createDataTable({
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.setAttribute('aria-label', L.selectAll);
-      const visibleRows = getFilteredSortedRows();
-      const visibleIds = visibleRows.map(idFor);
-      const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id));
-      const someSelected = visibleIds.some((id) => selected.has(id));
-      cb.checked = allSelected;
-      cb.indeterminate = !allSelected && someSelected;
       cb.addEventListener('change', () => {
+        const visibleIds = getFilteredSortedRows().map(idFor);
         if (cb.checked) visibleIds.forEach((id) => selected.add(id));
         else visibleIds.forEach((id) => selected.delete(id));
-        renderHead();
-        renderBody();
+        syncSelection();
         if (typeof onSelectionChange === 'function') {
           onSelectionChange(getSelectedRows());
         }
@@ -525,7 +562,7 @@ export function createDataTable({
       tr.appendChild(th);
     }
 
-    columns.forEach((col) => {
+    visibleColumns.forEach((col) => {
       const th = document.createElement('th');
       th.scope = 'col';
       if (col.align) th.classList.add(`isu-data-table-align-${col.align}`);
@@ -571,7 +608,10 @@ export function createDataTable({
             currentSort = null;
           }
           currentPage = 1;
+          const index = th.cellIndex;
+          const restore = document.activeElement === btn;
           renderHead();
+          if (restore) thead.rows[0].cells[index].querySelector('button').focus();
           renderBody();
           renderFooter();
           if (typeof onSort === 'function') onSort(currentSort);
@@ -597,16 +637,35 @@ export function createDataTable({
     thead.appendChild(tr);
   }
 
+  function syncSelection(filtered = getFilteredSortedRows()) {
+    if (!selectable) return;
+    const all = thead.querySelector('.isu-data-table-checkbox-col input');
+    if (all) {
+      all.checked = filtered.length > 0 && filtered.every(row => selected.has(idFor(row)));
+      all.indeterminate = !all.checked && filtered.some(row => selected.has(idFor(row)));
+    }
+    for (const tr of tbody.rows) {
+      const checked = selected.has(tr.dataset.rowId);
+      tr.classList.toggle('isu-data-table-row-selected', checked);
+      tr.cells[0].firstElementChild.checked = checked;
+    }
+  }
+
   function renderBody() {
     tbody.innerHTML = '';
     const allRows = getFilteredSortedRows();
     const { rows: pageRows, total } = getPagedRows(allRows);
 
-    if (total === 0) {
+    root.setAttribute('aria-busy', String(loading));
+    if (loading || total === 0) {
       scrollWrap.style.display = 'none';
       if (footerEl) footerEl.style.display = 'none';
       emptyHost.hidden = false;
-      emptyHost.innerHTML = '';
+      emptyHost.replaceChildren();
+      if (loading) {
+        emptyHost.append(createSkeleton({ lines: 3 }));
+        return;
+      }
       const isFiltered = currentSearch.trim().length > 0;
       const opts = emptyState || {};
       emptyHost.appendChild(createEmptyState({
@@ -624,7 +683,7 @@ export function createDataTable({
     pageRows.forEach((row) => {
       const rowId = idFor(row);
       const tr = document.createElement('tr');
-      if (selected.has(rowId)) tr.classList.add('isu-data-table-row-selected');
+      tr.dataset.rowId = rowId;
 
       if (selectable) {
         const td = document.createElement('td');
@@ -632,7 +691,6 @@ export function createDataTable({
         const cb = document.createElement('input');
         cb.type = selectable === 'single' ? 'radio' : 'checkbox';
         if (selectable === 'single') cb.name = `isu-data-table-radio-${uid}`;
-        cb.checked = selected.has(rowId);
         cb.setAttribute('aria-label', L.selectRow);
         cb.addEventListener('change', (e) => {
           e.stopPropagation();
@@ -644,8 +702,7 @@ export function createDataTable({
           } else {
             selected.delete(rowId);
           }
-          renderHead();
-          renderBody();
+          syncSelection();
           if (typeof onSelectionChange === 'function') {
             onSelectionChange(getSelectedRows());
           }
@@ -654,35 +711,30 @@ export function createDataTable({
         tr.appendChild(td);
       }
 
-      columns.forEach((col) => {
+      visibleColumns.forEach((col) => {
         const td = document.createElement('td');
-        if (col.align) td.classList.add(`isu-data-table-align-${col.align}`);
-        if (typeof col.render === 'function') {
-          const content = col.render(row);
-          if (content instanceof Element) td.appendChild(content);
-          else if (content != null) td.textContent = String(content);
-        } else {
-          const v = row[col.key];
-          td.textContent = v == null ? '' : String(v);
-        }
+        renderCell(td, col, row);
         tr.appendChild(td);
       });
 
       if (typeof onRowClick === 'function') {
         tr.style.cursor = 'pointer';
         tr.addEventListener('click', (e) => {
-          if (e.target.closest('input, button, a, .isu-data-table-sort')) return;
+          if (e.target.closest('input, button, a, select, textarea, label, .isu-menu-root, .isu-data-table-sort')) return;
           onRowClick(row, rowId);
         });
       }
 
       tbody.appendChild(tr);
     });
+    syncSelection(allRows);
   }
 
   function renderFooter() {
     if (!footerEl) return;
-    footerEl.innerHTML = '';
+    const focused = footerEl.contains(document.activeElement) ? document.activeElement : null;
+    const focusedIndex = Array.from(footerEl.querySelectorAll('button')).indexOf(focused);
+    footerEl.replaceChildren();
     const allRows = getFilteredSortedRows();
     const { total, from, to, page, pageCount } = getPagedRows(allRows);
 
@@ -747,6 +799,10 @@ export function createDataTable({
     ctrls.appendChild(nextBtn);
 
     footerEl.appendChild(ctrls);
+    if (focusedIndex >= 0) {
+      const target = ctrls.children[focusedIndex];
+      (target.disabled ? ctrls.querySelector('button:enabled') : target)?.focus();
+    } else if (focused) footerEl.querySelector('select')?.focus();
   }
 
   renderHead();
@@ -756,8 +812,7 @@ export function createDataTable({
   root.getSelectedRows = getSelectedRows;
   root.clearSelection = () => {
     selected.clear();
-    renderHead();
-    renderBody();
+    syncSelection();
   };
   root.getSort = () => (currentSort ? { ...currentSort } : null);
   root.setSort = (s) => {
@@ -783,8 +838,23 @@ export function createDataTable({
     lockAllColumnWidths();
     const w = Math.max(20, Number(width) || 0);
     columnWidths.set(key, w);
-    const cEl = colgroupEl.querySelector(`col[data-col-key="${key}"]`);
+    const cEl = Array.from(colgroupEl.children).find(el => el.dataset.colKey === key);
     if (cEl) cEl.style.width = `${w}px`;
+  };
+  root.getVisibleColumns = () => visibleColumns.map(col => col.key);
+  root.setColumnVisibility = (key, visible) => {
+    if (!columns.some(col => col.key === key) || visible === !hidden.has(key)) return;
+    if (!visible && visibleColumns.length === 1) return;
+    if (visible) hidden.delete(key);
+    else hidden.add(key);
+    visibleColumns = columns.filter(col => !hidden.has(col.key));
+    renderColgroup();
+    renderHead();
+    renderBody();
+  };
+  root.setLoading = (busy) => {
+    loading = busy;
+    renderBody();
   };
   root.getSearch = () => currentSearch;
   root.setSearch = (q) => {

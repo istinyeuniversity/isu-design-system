@@ -164,6 +164,7 @@ function buildSidebarItem(item) {
       if (child.disabled) {
         childLink.classList.add('is-disabled');
         childLink.setAttribute('aria-disabled', 'true');
+        childLink.tabIndex = -1;
         childLink.addEventListener('click', (e) => e.preventDefault());
       }
 
@@ -187,6 +188,7 @@ function buildSidebarItem(item) {
   if (item.disabled) {
     link.classList.add('is-disabled');
     link.setAttribute('aria-disabled', 'true');
+    link.tabIndex = -1;
     link.addEventListener('click', (e) => e.preventDefault());
   }
 

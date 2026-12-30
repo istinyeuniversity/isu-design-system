@@ -30,6 +30,8 @@ export default {
 
 const Template = ({
   triggerLabel = 'Open Modal',
+  cancelLabel = 'Cancel',
+  saveLabel = 'Save',
   title,
   description,
   content,
@@ -46,11 +48,11 @@ const Template = ({
   trigger.addEventListener('click', () => {
     const cancel = document.createElement('button');
     cancel.className = 'isu-button isu-button-secondary isu-button-md';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = cancelLabel;
 
     const save = document.createElement('button');
     save.className = 'isu-button isu-button-primary isu-button-md';
-    save.textContent = 'Save';
+    save.textContent = saveLabel;
 
     const modal = createModal({
       title,
@@ -92,6 +94,17 @@ Default.args = {
   closable: true,
   closeOnBackdrop: true,
   closeOnEscape: true,
+};
+
+export const DocumentReview = Template.bind({});
+DocumentReview.args = {
+  triggerLabel: 'Belgeyi incele',
+  title: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi_14785236.pdf',
+  description: 'Satın Alma · Teslim tutanağı',
+  content: 'Belge sorumlusu: laboratuvar.malzemeleri@istinye.edu.tr',
+  cancelLabel: 'Vazgeç',
+  saveLabel: 'Değişiklikleri kaydet',
+  size: 'sm',
 };
 
 export const Small = Template.bind({});

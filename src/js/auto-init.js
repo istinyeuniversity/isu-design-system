@@ -1,3 +1,8 @@
+import { createTreeTable } from '../components/TreeTable.js';
+import { createEditableTable } from '../components/EditableTable.js';
+import { createDualListbox } from '../components/DualListbox.js';
+import { createFilterToolbar } from '../components/FilterToolbar.js';
+import { createNotificationMenu } from '../components/NotificationMenu.js';
 import { createCombobox } from '../components/Combobox.js';
 import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
@@ -90,6 +95,10 @@ function initDrawers(root) {
       const drawer = createDrawer({
         title: tpl.getAttribute('data-title') || trigger.getAttribute('data-title') || '',
         content: readTemplateContent(tpl),
+        formActions: boolAttr(tpl, 'data-form-actions', false) && {
+          submitLabel: tpl.getAttribute('data-submit-label'),
+          cancelLabel: tpl.getAttribute('data-cancel-label'),
+        },
         side: tpl.getAttribute('data-side') || trigger.getAttribute('data-side') || 'right',
         size: tpl.getAttribute('data-size') || trigger.getAttribute('data-size') || 'md',
         closable: boolAttr(tpl, 'data-closable', true),
@@ -449,6 +458,43 @@ function syncThemeControls(root) {
   });
 }
 
+// JSON hosts keep their identity and any application-owned siblings. Function
+// options always come from this module, never from serialized configuration.
+const dataComponents = [
+  ['data-isu-tree-table', createTreeTable, { onToggle: 'toggle' }],
+  ['data-isu-editable-table', createEditableTable, { onChange: 'change', onSave: 'save', onCancel: 'cancel' }],
+  ['data-isu-dual-listbox', createDualListbox, { onChange: 'change' }],
+  ['data-isu-filter-toolbar', createFilterToolbar, { onChange: 'change' }],
+  ['data-isu-notification-menu', createNotificationMenu, {
+    onItemClick: 'item', onReadChange: 'read', onMarkAllRead: 'read-all', onViewAll: 'view-all',
+  }],
+];
+
+function initDataComponents(scope) {
+  for (const [attr, create, events] of dataComponents) {
+    for (const host of scope.querySelectorAll('[' + attr + ']')) {
+      if (isInit(host)) continue;
+      const options = parseJsonAttribute(host, 'data-options', {});
+      if (!options || typeof options !== 'object' || Array.isArray(options)) continue;
+      if (create === createFilterToolbar) {
+        options.actions = Array.from(host.querySelectorAll(':scope > [data-action]'));
+        for (const field of options.filters || []) {
+          field.control = Array.from(host.children).find(el => el.matches('input,select') && el.name === field.key);
+        }
+      }
+      function emit(event, detail) {
+        return host.dispatchEvent(new CustomEvent('isu:' + event, { bubbles: true, cancelable: true, detail }));
+      }
+      for (const [key, event] of Object.entries(events)) {
+        options[key] = (...args) => emit(event, args.length > 1 ? args : args[0]);
+      }
+      const element = create(options);
+      markInit(host);
+      host.append(element);
+    }
+  }
+}
+
 let delegatedInstalled = false;
 
 function installDelegatedActions() {
@@ -466,6 +512,7 @@ function installDelegatedActions() {
 export function initAuto(root) {
   const scope = root || (typeof document !== 'undefined' ? document : null);
   if (!scope) return;
+  initDataComponents(scope);
   initAccordions(scope);
   initTabs(scope);
   initSwitches(scope);

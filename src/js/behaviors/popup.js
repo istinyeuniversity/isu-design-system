@@ -40,7 +40,7 @@ export function wirePopup(root, { trigger, panel, role, onOpen, onClose, onKey, 
     onOpen();
     // After onOpen: a popover picks its placement there, and the panel must be shown to be measured.
     anchor.start();
-    onOpenChange?.(true);
+    if (isOpen()) onOpenChange?.(true);
   }
 
   function close({ returnFocus = dialog } = {}) {

@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## Unreleased
+
+- Prevent Escape in nested Combobox, MultiSelect, DatePicker, Tooltip and stacked Modal/Drawer overlays from closing outer dialogs. Mark collapsed Accordion panels and inactive ImageSlider slides inert, enforce 24×24 px WCAG 2.2 target sizes and visible focus indicators on Slider, Alert/Toast/Banner dismiss buttons and ImageSlider dots, add reduced-motion rules for Modal and Drawer, link Sidebar group triggers with `aria-controls`, block disabled Sidebar link navigation and localize Rating `aria-valuetext`.
+- Standardize dark-theme surfaces and contrast across NotificationMenu unread rows, FilterToolbar advanced panels, DatePicker popovers, MultiSelect/Combobox dropdowns, DataTable pagination/selection and Tree selection. Align FilterToolbar clear action height with filter chips, show Combobox selected option indicators, add TreeTable toggle focus rings, fix compact mobile table padding and drawer size selectors, and wrap long identifiers in Modal, Drawer, Menu, EmptyState, InlineEdit and DescriptionList on narrow screens.
+
+- Add Storybook examples for bulk assignment and activity history. Localize the screen reader label for Timeline actors.
+- Add TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu with JS factories, declarative hosts, localized defaults, type declarations and Storybook examples.
+- Keep closed menus out of scroll bounds. Fit menus and popovers to viewport edges and support selected menu options.
+- Add table presentation options, loading and DataTable column visibility. Keep selection in sync with search and preserve keyboard focus.
+- Support native form actions, dynamic content and full-width mobile side drawers.
+- Extend FileUpload with multiple files, validation, removal and application-controlled progress and errors.
+- Add Tree search, bulk expansion, multiple selection and optional cascading checkboxes.
+- Keep focus forwarding local to Searchbar, CopyLink, NumberInput and PinInput in hosts that wrap native focus.
+
 ## [3.4.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.3.1...v3.4.0) (2026-12-30)
 
 ### Features

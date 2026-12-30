@@ -1,3 +1,4 @@
+import { labelMatches } from '../js/behaviors/search.js';
 import { t } from '../js/config.js';
 let uidCounter = 0;
 const uid = () => `isu-tree-node-${++uidCounter}`;
@@ -17,6 +18,11 @@ const uid = () => `isu-tree-node-${++uidCounter}`;
  * @property {TreeItem[]} [items=[]]
  * @property {Array<string | number>} [defaultExpanded=[]] Ids of initially expanded nodes.
  * @property {boolean} [selectable=true]
+ * @property {'single' | 'multiple'} [selectionMode] Checkboxes default to multiple.
+ * @property {boolean} [checkboxes]
+ * @property {boolean} [cascade] Select descendants and reflect partial selection.
+ * @property {Array<string | number>} [defaultSelected]
+ * @property {(ids: string[]) => void} [onSelectionChange]
  * @property {string | number | null} [selected=null] Initially selected id.
  * @property {string} [ariaLabel='Tree']
  * @property {(id: string, item: TreeItem | null) => void} [onSelect]
@@ -31,6 +37,10 @@ const uid = () => `isu-tree-node-${++uidCounter}`;
  * @property {(id: string | number) => void} select
  * @property {() => string | null} getSelected
  * @property {() => string[]} getExpanded
+ * @property {() => string[]} getSelectedIds
+ * @property {() => void} expandAll
+ * @property {() => void} collapseAll
+ * @property {(query: string) => void} setSearch
  */
 
 /**
@@ -42,6 +52,11 @@ export function createTree({
   items = [],
   defaultExpanded = [],
   selectable = true,
+  checkboxes = false,
+  selectionMode = checkboxes ? 'multiple' : 'single',
+  cascade = false,
+  defaultSelected = [],
+  onSelectionChange,
   selected = null,
   ariaLabel = t('tree.label', 'Tree'),
   onSelect,
@@ -54,7 +69,12 @@ export function createTree({
 
   const expanded = new Set(defaultExpanded.map(String));
   let selectedId = selected != null ? String(selected) : null;
+  const multiple = selectable && selectionMode === 'multiple';
+  const checked = new Set(defaultSelected.map(String));
+  if (selectedId != null) checked.add(selectedId);
+  if (multiple) root.setAttribute('aria-multiselectable', 'true');
   let focusedId = null;
+  let beforeSearch = null;
 
   const nodes = new Map();
   const order = [];
@@ -63,10 +83,10 @@ export function createTree({
     return !Array.isArray(item.children) || item.children.length === 0;
   }
 
+  const ids = new WeakMap();
   function ensureId(item) {
-    const raw = item.id != null ? String(item.id) : uid();
-    item.__treeId = raw;
-    return raw;
+    if (!ids.has(item)) ids.set(item, item.id != null ? String(item.id) : uid());
+    return ids.get(item);
   }
 
   function buildItem(item, depth, parent) {
@@ -75,6 +95,9 @@ export function createTree({
     li.className = 'isu-tree-item';
     li.setAttribute('role', 'treeitem');
     li.dataset.treeId = id;
+    li.tabIndex = -1;
+    li.setAttribute('aria-label', item.label);
+    li.addEventListener('focus', () => setRovingFocus(id));
 
     const leaf = isLeaf(item);
     if (!leaf) li.setAttribute('aria-expanded', String(expanded.has(id)));
@@ -100,8 +123,19 @@ export function createTree({
       toggle.addEventListener('click', (e) => {
         e.stopPropagation();
         toggleExpand(id);
+        li.focus();
       });
       row.appendChild(toggle);
+    }
+
+    let checkbox;
+    if (multiple && checkboxes) {
+      checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'isu-checkbox';
+      checkbox.tabIndex = -1;
+      checkbox.setAttribute('aria-label', item.label);
+      row.append(checkbox);
     }
 
     if (item.icon != null) {
@@ -132,7 +166,7 @@ export function createTree({
     });
 
     li.appendChild(row);
-    nodes.set(id, { item, parent, depth, element: li, leaf });
+    nodes.set(id, { item, parent, depth, element: li, leaf, row, checkbox });
     order.push(id);
 
     if (!leaf) {
@@ -154,7 +188,7 @@ export function createTree({
   function isAncestorCollapsed(id) {
     let node = nodes.get(id);
     while (node && node.parent) {
-      const parentId = node.parent.__treeId;
+      const parentId = ids.get(node.parent);
       if (!expanded.has(parentId)) return true;
       node = nodes.get(parentId);
     }
@@ -162,15 +196,13 @@ export function createTree({
   }
 
   function getVisibleItems() {
-    return order.filter((id) => !isAncestorCollapsed(id));
+    return order.filter((id) => !nodes.get(id).element.hidden && !isAncestorCollapsed(id));
   }
 
   function setRovingFocus(id) {
-    if (!id) return;
-    getVisibleItems().forEach((vid) => {
-      const node = nodes.get(vid);
-      if (node && node.element) node.element.tabIndex = vid === id ? 0 : -1;
-    });
+    if (focusedId === id) return;
+    if (nodes.has(focusedId)) nodes.get(focusedId).element.tabIndex = -1;
+    if (nodes.has(id)) nodes.get(id).element.tabIndex = 0;
     focusedId = id;
   }
 
@@ -180,7 +212,7 @@ export function createTree({
     if (node && node.element) node.element.focus();
   }
 
-  function toggleExpand(id) {
+  function toggleExpand(id, batch = false) {
     const node = nodes.get(id);
     if (!node || node.leaf) return;
     const willOpen = !expanded.has(id);
@@ -197,12 +229,57 @@ export function createTree({
     const childList = li.querySelector(':scope > .isu-tree-children');
     if (childList) childList.classList.toggle('isu-tree-children-show', willOpen);
 
-    setRovingFocus(focusedId || id);
+    if (!batch && !willOpen && focusedId != null && isAncestorCollapsed(focusedId)) {
+      if (root.contains(document.activeElement)) focusItem(id);
+      else setRovingFocus(id);
+    }
     if (typeof onToggle === 'function') onToggle(id, willOpen, node.item);
+  }
+
+  function checkBranch(id, value) {
+    if (value) checked.add(id);
+    else checked.delete(id);
+    if (cascade) nodes.get(id)?.item.children?.forEach(child => checkBranch(ids.get(child), value));
+  }
+
+  function syncChecks() {
+    const mixed = new Set();
+    for (let i = order.length - 1; i >= 0; i--) {
+      const id = order[i];
+      const { item, leaf, element, row, checkbox } = nodes.get(id);
+      if (cascade && !leaf) {
+        const children = item.children.map(child => ids.get(child));
+        if (children.every(child => checked.has(child))) checked.add(id);
+        else {
+          checked.delete(id);
+          if (children.some(child => checked.has(child) || mixed.has(child))) mixed.add(id);
+        }
+      }
+      const value = checked.has(id);
+      row.classList.toggle('isu-tree-row-selected', value);
+      if (checkbox) {
+        element.removeAttribute('aria-selected');
+        checkbox.checked = value;
+        checkbox.indeterminate = mixed.has(id);
+        element.setAttribute('aria-checked', mixed.has(id) ? 'mixed' : String(value));
+      } else element.setAttribute('aria-selected', String(value));
+    }
+  }
+
+  if (multiple) {
+    if (cascade) for (const id of [...checked]) checkBranch(id, true);
+    syncChecks();
   }
 
   function select(id) {
     if (!selectable) return;
+    if (multiple) {
+      if (!nodes.has(id)) return;
+      checkBranch(id, !checked.has(id));
+      syncChecks();
+      onSelectionChange?.(root.getSelectedIds());
+      return;
+    }
     const prev = selectedId;
     if (prev === id) return;
     selectedId = id;
@@ -220,6 +297,7 @@ export function createTree({
       const row = node.element.querySelector(':scope > .isu-tree-row');
       if (row) row.classList.add('isu-tree-row-selected');
     }
+    onSelectionChange?.([id]);
     if (typeof onSelect === 'function') onSelect(id, node ? node.item : null);
   }
 
@@ -243,7 +321,8 @@ export function createTree({
       if (!node.leaf) {
         if (!expanded.has(currentId)) toggleExpand(currentId);
         else if (node.item.children.length > 0) {
-          focusItem(node.item.children[0].__treeId);
+          const child = node.item.children.find(item => !nodes.get(ids.get(item)).element.hidden);
+          if (child) focusItem(ids.get(child));
         }
       }
     } else if (e.key === 'ArrowLeft') {
@@ -251,7 +330,7 @@ export function createTree({
       if (!node.leaf && expanded.has(currentId)) {
         toggleExpand(currentId);
       } else if (node.parent) {
-        focusItem(node.parent.__treeId);
+        focusItem(ids.get(node.parent));
       }
     } else if (e.key === 'Home') {
       e.preventDefault();
@@ -262,12 +341,45 @@ export function createTree({
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (selectable) select(currentId);
-      if (!node.leaf) toggleExpand(currentId);
+      if (!node.leaf && !multiple) toggleExpand(currentId);
       if (typeof node.item.onClick === 'function') node.item.onClick(node.item);
     }
   });
 
-  setRovingFocus(selectedId || getVisibleItems()[0]);
+  function ensureFocus() {
+    const visible = getVisibleItems();
+    const next = visible.includes(focusedId) ? focusedId : visible[0];
+    if (next && root.contains(document.activeElement)) focusItem(next);
+    else setRovingFocus(next);
+  }
+
+  function applyExpansion(target) {
+    for (const [id, node] of nodes) {
+      if (!node.leaf && expanded.has(id) !== target.has(id)) toggleExpand(id, true);
+    }
+    ensureFocus();
+  }
+
+  root.expandAll = () => applyExpansion(new Set(order));
+  root.collapseAll = () => applyExpansion(new Set());
+  root.getSelectedIds = () => multiple ? order.filter(id => checked.has(id)) : selectedId == null ? [] : [selectedId];
+  root.setSearch = query => {
+    const term = query.trim();
+    const matches = labelMatches(term);
+    if (term && !beforeSearch) beforeSearch = new Set(expanded);
+    const ancestors = new Set();
+    for (let i = order.length - 1; i >= 0; i--) {
+      const id = order[i];
+      const { item, element, parent } = nodes.get(id);
+      element.hidden = !!term && !ancestors.has(id) && !matches(item.label);
+      if (!element.hidden && parent) ancestors.add(ids.get(parent));
+    }
+    applyExpansion(term ? ancestors : beforeSearch || expanded);
+    if (!term) beforeSearch = null;
+  };
+
+  const visible = getVisibleItems();
+  setRovingFocus(visible.includes(selectedId) ? selectedId : visible[0]);
 
   root.expand = (id) => { const s = String(id); if (!expanded.has(s)) toggleExpand(s); };
   root.collapse = (id) => { const s = String(id); if (expanded.has(s)) toggleExpand(s); };

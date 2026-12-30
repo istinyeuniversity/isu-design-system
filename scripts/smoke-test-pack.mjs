@@ -64,6 +64,15 @@ const table = createDataTable<{ id: number; name: string }>({
   onSelectionChange: (rows) => rows.map((r) => r.name.toUpperCase()),
 });
 table.setPage(2);
+ISU.createTreeTable<{ id: number }>({
+  columns: [{ key: 'id', label: 'ID', render: row => row.id.toFixed() }],
+}).expandAll();
+ISU.createEditableTable({ columns: [{ key: 'n', label: 'N', editor: 'number' }] }).addRow({ n: 2 });
+// @ts-expect-error arbitrary editor types are unsupported
+ISU.createEditableTable({ columns: [{ key: 'n', label: 'N', editor: 'file' }] });
+const ids: string[] = ISU.createDualListbox({ value: [1] }).getValue();
+ISU.createFilterToolbar({ onChange: values => Object.keys(values) }).setValues({ unit: ids });
+const unread: number = ISU.createNotificationMenu({ items: [{ id: 1, title: 'One' }] }).getUnreadCount();
 const page: number = createPagination({ total: 5 }).getPage();
 configure({ locale: 'en', labels: { 'common.close': 'Close' } });
 const modal: HTMLDivElement = createModal({ title: 'Hi' });

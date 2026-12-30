@@ -55,3 +55,13 @@ export const Declarative = {
     return host;
   },
 };
+
+export const LongContentInScrollArea = () => {
+  const host = document.createElement('div');
+  host.className = 'isu-table-scroll';
+  host.append(createPopover({
+    trigger: 'Açıklamalar',
+    content: 'Ders kaydınızı tamamlamadan önce seçtiğiniz dersleri kontrol edin. '.repeat(30),
+  }));
+  return host;
+};

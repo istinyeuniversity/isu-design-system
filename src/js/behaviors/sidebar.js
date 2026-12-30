@@ -2,11 +2,15 @@
 // (`.isu-sidebar-group` > `.isu-sidebar-group-trigger` + `.isu-sidebar-group-items`)
 // and navigation callbacks. Shared by createSidebar() and `data-isu-sidebar`.
 
+let sidebarGroupUid = 0;
+
 function setGroupOpenState(group, open) {
   const trigger = group.querySelector('.isu-sidebar-group-trigger');
   const body = group.querySelector('.isu-sidebar-group-items');
   if (!trigger || !body) return;
 
+  if (!body.id) body.id = `isu-sidebar-group-${++sidebarGroupUid}`;
+  trigger.setAttribute('aria-controls', body.id);
   group.classList.toggle('is-open', open);
   trigger.setAttribute('aria-expanded', String(open));
   if (open) body.removeAttribute('hidden');
@@ -48,7 +52,15 @@ export function enhanceSidebarInteractions(sidebarRoot, onNavigate) {
 
   const links = sidebarRoot.querySelectorAll('.isu-sidebar-link[href], .isu-sidebar-child-link[href]');
   links.forEach((link) => {
+    if (link.classList.contains('is-disabled') || link.getAttribute('aria-disabled') === 'true') {
+      link.setAttribute('aria-disabled', 'true');
+      link.tabIndex = -1;
+    }
     link.addEventListener('click', (e) => {
+      if (link.classList.contains('is-disabled') || link.getAttribute('aria-disabled') === 'true') {
+        e.preventDefault();
+        return;
+      }
       if (typeof onNavigate === 'function') {
         onNavigate(
           {

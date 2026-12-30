@@ -88,6 +88,10 @@ Inside a container that scrolls or clips (a table scroll area, a modal body,
 `position: fixed`, so it is not cut off; it flips up when there is no room
 below and closes when its trigger scrolls out of the container. Popovers do the same.
 
+For a single choice, use buttons with `role="menuitemradio"` and
+`aria-checked="true"` or `"false"` in the same menu. Closed panels take no
+scroll space. Long menus scroll within the available viewport height.
+
 ### Popover
 
 ```html
@@ -343,6 +347,9 @@ Sizes: `sm`, `md`, `lg`, `xl`, `full`. HTMX inside the template: call
 </template>
 ```
 ISU initializes `data-isu-*` components inside the template each time the drawer opens.
+For a single form add `data-form-actions` to the template and optionally
+`data-submit-label` and `data-cancel-label`. A single submit button moves into
+the footer, keeping native validation. Handle submit in the application.
 Sides: `left`, `right`, `top`, `bottom`.
 
 ### Tooltip — behavior: `data-isu-tooltip`
@@ -557,7 +564,36 @@ Trend: `isu-stat-trend-up`, `-down`, `-neutral`. Accent border: `isu-stat-card-a
   <tbody><tr><td>Ada Yılmaz</td><td>Bilgisayar Mühendisliği</td></tr></tbody>
 </table>
 ```
+Wrap wide tables in `isu-table-scroll`. Add `isu-table-compact`,
+`isu-table-striped`, `isu-table-bordered` or `isu-data-table-sticky` to the
+table. Apply `isu-data-table-align-right` to numeric headers and cells.
 Sorting, search, paging and selection need `createDataTable` (JS).
+
+### Hierarchical data, editing and filters
+
+These hosts receive one factory instance as a child. Put JSON in `data-options`,
+escaped for its HTML attribute by the server template engine. Use the same
+data options as the JS factory. Use JS for functions such as cell renderers
+and validators. Each host is initialized once by `ISU.init(container)`.
+
+```html
+<div data-isu-tree-table data-options='{"columns":[{"key":"name","label":"Birim"}],"rows":[{"id":1,"name":"Fakülte","children":[{"id":2,"name":"Bölüm"}]}]}'></div>
+<div data-isu-editable-table data-options='{"columns":[{"key":"qty","label":"Adet","editor":"number","min":1,"required":true}]}'></div>
+<div data-isu-dual-listbox data-options='{"items":[{"id":1,"label":"Ada"}],"name":"members"}'></div>
+<div data-isu-filter-toolbar data-options='{"filters":[{"key":"unit","label":"Birim","advanced":true}]}'>
+  <input name="unit" class="isu-input">
+  <a href="/reports" class="isu-button isu-button-outline" data-action>Raporlar</a>
+</div>
+<div data-isu-notification-menu data-options='{"items":[{"id":"a","title":"Yeni talep"}]}'></div>
+```
+
+Listen on the host for bubbling `isu:change` events. The detail is the
+selection, draft rows or criteria. TreeTable emits `isu:toggle` with
+`[id, expanded]`. EditableTable emits `isu:save` with rows (prevent default
+to reject the local save) and `isu:cancel`. FilterToolbar reuses direct
+input/select children matching a filter key by name and moves `data-action`
+elements without cloning. NotificationMenu emits `isu:item`, `isu:read`
+(detail `[item, read]`), `isu:read-all` and `isu:view-all`.
 
 ### Description list
 ```html
@@ -663,6 +699,11 @@ Click actions (`data-isu-dismiss`, `data-isu-chip`, `data-isu-close`, `data-isu-
 | `data-isu-theme-toggle` | button | Switches the app between light and dark; `aria-pressed` = dark |
 | `data-isu-theme-set="light\|dark\|system"` | button | Switches to that theme (`system` follows the OS); `aria-pressed` = current choice |
 | `data-isu-popover` | Wrapper around button and panel | Non-modal dialog |
+| `data-isu-tree-table` | div | Hierarchical rows with disclosure buttons |
+| `data-isu-editable-table` | div | Validated editable rows |
+| `data-isu-dual-listbox` | div | Transfer between two lists |
+| `data-isu-filter-toolbar` | div | Search and configured filters |
+| `data-isu-notification-menu` | div | Notification panel |
 | `data-isu-menu` | `.isu-menu-root` | Dropdown menu behavior |
 | `data-isu-sidebar` | `.isu-sidebar` | Collapsible groups |
 | `data-isu-tabs` | container | Tabs from `data-isu-tab` children |

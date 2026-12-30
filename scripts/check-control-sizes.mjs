@@ -123,8 +123,120 @@ function measure() {
   for (const field of [list, textarea]) {
     if (field.offsetHeight <= 44) errors.push(field.tagName + ' collapsed to one row');
   }
+  // jsdom cannot measure scroll overflow or clipping below the last row.
+  const reference = 'BAP_2026_LABORATUVAR_MALZEMELERI_TESLIM_TUTANAGI_14785236.pdf';
+  const modal = ISU.createModal({
+    title: reference, description: reference, content: reference,
+    footer: ['Vazgeç', 'Değişiklikleri kaydet'].map(label => ISU.createButton({ label })),
+  });
+  const drawer = ISU.createDrawer({ title: reference, content: reference });
+  // Match a 320px viewport with the modal's 1rem outer margins.
+  for (const overlay of [modal, drawer]) {
+    overlay.querySelector('[role="dialog"]').style.width = '18rem';
+    document.body.append(overlay);
+  }
+  const menu = ISU.createMenu({
+    trigger: 'İşlemler',
+    items: [{ type: 'label', label: reference }, ...Array.from({ length: 24 }, (_, i) => ({ label: String(i) }))],
+  });
+  const table = ISU.createDataTable({
+    rows: [{ id: 1 }],
+    columns: [{ key: 'actions', label: 'İşlemler', render: () => menu }],
+    selectable: 'multiple',
+    defaultSelected: [1],
+  });
+  document.body.prepend(table);
+  table.scrollIntoView({ block: 'start', behavior: 'instant' });
+  const scroll = table.querySelector('.isu-data-table-scroll');
+  const panel = menu.querySelector('.isu-menu');
+  const notif = ISU.createNotificationMenu({
+    items: [{ id: 1, title: 'Yeni talep', read: false }, { id: 2, title: 'Okundu', read: true }],
+  });
+  const toolbar = ISU.createFilterToolbar({
+    filters: [
+      { key: 'state', label: 'Durum', type: 'select', options: [{ value: 'open', label: 'Açık' }] },
+      { key: 'from', label: 'Başlangıç', type: 'date', advanced: true },
+    ],
+    values: { state: 'open' },
+  });
+  toolbar.querySelector('[aria-expanded]').click();
+  const combo = ISU.createCombobox({
+    options: [{ value: '1', label: 'Bilgisayar Mühendisliği' }],
+    value: '1',
+  });
+  const treeTable = ISU.createTreeTable({
+    columns: [{ key: 'name', label: 'Birim' }],
+    rows: [{ id: 'it', name: 'Bilgi İşlem', children: [{ id: 'net', name: 'Ağ' }] }],
+  });
+  const narrowWrap = document.createElement('div');
+  narrowWrap.style.width = '18rem';
+  const inlineEdit = ISU.createInlineEdit({ value: reference });
+  const descList = ISU.createDescriptionList({ items: [{ label: 'Belge', value: reference }] });
+  const emptyState = ISU.createEmptyState({ title: 'Kayıt yok', description: reference });
+  const slider = ISU.createSlider({ label: 'Oran' });
+  const alertEl = ISU.createAlert({ title: 'Bilgi', dismissible: true });
+  const bannerEl = ISU.createBanner({ title: 'Duyuru', dismissible: true });
+  const carousel = ISU.createImageSlider({ slides: [{ src: 'a.jpg', alt: 'A' }, { src: 'b.jpg', alt: 'B' }] });
+  const accordion = ISU.createAccordion({ items: [{ title: 'Bölüm', content: '<a href="#x">Link</a>' }] });
+  narrowWrap.append(inlineEdit, descList, emptyState, slider, alertEl, bannerEl, carousel, accordion);
+  document.body.append(notif, toolbar, combo, treeTable, narrowWrap);
+  combo.input.click();
+  notif.open();
+  table.scrollIntoView({ block: 'start', behavior: 'instant' });
+  document.documentElement.dataset.isuThemeSwitching = '';
   for (const theme of ['light', 'dark']) {
     document.documentElement.dataset.theme = theme;
+    document.body.offsetHeight;
+    if (scroll.scrollHeight !== scroll.clientHeight) errors.push(theme + ' closed menu adds scroll height');
+    for (const region of [modal.querySelector('.isu-modal-header'), modal.querySelector('.isu-modal-body'),
+      drawer.querySelector('.isu-drawer-body'), inlineEdit, descList, emptyState]) {
+      if (!region.clientWidth || region.scrollWidth > region.clientWidth + 1) errors.push(theme + ' overflow in ' + region.className);
+    }
+    const [cancel, save] = modal.querySelectorAll('.isu-modal-footer button');
+    if (cancel.offsetTop === save.offsetTop || save.offsetHeight !== 44) errors.push(theme + ' cramped modal actions');
+    const notifPanelBg = getComputedStyle(notif.querySelector('.isu-notification-menu-panel')).backgroundColor;
+    const notifUnreadBg = getComputedStyle(notif.querySelector('li[data-read="false"]')).backgroundColor;
+    if (notifPanelBg === notifUnreadBg) errors.push(theme + ' unread notification lacks surface contrast');
+    const chipH = toolbar.querySelector('.isu-chip').getBoundingClientRect().height;
+    const clearH = toolbar.querySelector('.isu-filter-toolbar-tags .isu-button').getBoundingClientRect().height;
+    if (chipH !== clearH) errors.push(theme + ' filter tag clear button height mismatch: ' + chipH + ' vs ' + clearH);
+    const advBg = getComputedStyle(toolbar.querySelector('.isu-filter-toolbar-advanced')).backgroundColor;
+    const advInBg = getComputedStyle(toolbar.querySelector('.isu-filter-toolbar-advanced input')).backgroundColor;
+    if (advBg === advInBg) errors.push(theme + ' filter advanced panel matches input background');
+    if (getComputedStyle(combo.querySelector('[role="option"][aria-selected="true"]'), '::before').visibility !== 'visible') {
+      errors.push(theme + ' combobox selected option indicator hidden');
+    }
+    if (getComputedStyle(combo.querySelector('[role="status"]')).cursor !== 'default') {
+      errors.push(theme + ' combobox status cursor should be default');
+    }
+    const treeToggle = treeTable.querySelector('button.isu-tree-table-toggle');
+    treeToggle.focus({ preventScroll: true });
+    if (getComputedStyle(treeToggle).outlineWidth !== '2px') errors.push(theme + ' treeTable toggle focus outline');
+    treeToggle.blur();
+    const sliderInput = slider.querySelector('.isu-slider');
+    sliderInput.focus({ preventScroll: true });
+    if (sliderInput.offsetHeight < 24 || getComputedStyle(sliderInput).outlineWidth !== '2px') {
+      errors.push(theme + ' slider height or focus outline');
+    }
+    sliderInput.blur();
+    for (const target of [alertEl.querySelector('.isu-alert-dismiss'), bannerEl.querySelector('.isu-banner-close'),
+      carousel.querySelector('.isu-image-slider-dot')]) {
+      const box = target.getBoundingClientRect();
+      if (box.width < 24 || box.height < 24) errors.push(theme + ' target < 24px: ' + target.className);
+    }
+    accordion.querySelector('a').focus({ preventScroll: true });
+    if (document.activeElement === accordion.querySelector('a')) errors.push(theme + ' closed accordion link focusable');
+    table.scrollIntoView({ block: 'start', behavior: 'instant' });
+    menu.open();
+    if (panel.scrollWidth > panel.clientWidth) errors.push(theme + ' menu heading overflow');
+    const bounds = panel.getBoundingClientRect();
+    const hit = document.elementFromPoint(bounds.left + 16, bounds.bottom - 16);
+    if (bounds.bottom > innerHeight || bounds.top < 0 ||
+        bounds.bottom <= scroll.getBoundingClientRect().bottom || !panel.contains(hit)) {
+      errors.push(theme + ' open menu clipped at ' + JSON.stringify(bounds));
+    }
+    menu.close();
+    if (scroll.scrollHeight !== scroll.clientHeight) errors.push(theme + ' closing menu leaves overflow');
     for (const { name, element, height, square } of checks) {
       const rect = element.getBoundingClientRect();
       if (rect.height !== height || (square && rect.width !== height)) {

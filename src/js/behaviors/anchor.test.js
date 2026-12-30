@@ -65,3 +65,56 @@ describe('anchored menu panel', () => {
     expect(menu.isOpen()).toBe(false);
   });
 });
+
+it('constrains a tall menu outside scroll containers and resets it on close', () => {
+  const { menu, panel } = mountMenu({ clip: false, size: [160, 900] });
+  menu.open();
+  expect(panel.style.maxHeight).toBe('614px');
+  menu.close();
+  expect(panel.style.maxHeight).toBe('');
+});
+
+it('skips hidden choices and updates radio selection with focus restoration', () => {
+  const menu = createMenu({ items: [{ label: 'A', selected: true }, { label: 'B' }, { label: 'C', selected: false }] });
+  document.body.append(menu);
+  const [first, hidden, last] = menu.querySelectorAll('.isu-menu-item');
+  hidden.hidden = true;
+  menu.open();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+  expect(document.activeElement).toBe(last);
+  last.click();
+  expect(first.getAttribute('aria-checked')).toBe('false');
+  expect(last.getAttribute('aria-checked')).toBe('true');
+  expect(document.activeElement).toBe(menu.firstChild);
+});
+
+it('closes on page scroll even when the trigger stays inside its table', () => {
+  const { menu, container } = mountMenu();
+  menu.open();
+  vi.spyOn(menu, 'getBoundingClientRect').mockReturnValue(rect(-100, 30, 40, 40));
+  vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(rect(-150, 0, 1000, 200));
+  window.dispatchEvent(new Event('scroll'));
+  expect(menu.isOpen()).toBe(false);
+});
+
+it('repositions dynamic panels and disconnects observation on close', () => {
+  let resize;
+  const disconnect = vi.fn();
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback) { resize = callback; }
+    observe() {}
+    disconnect() { disconnect(); }
+  });
+  try {
+    const { menu, panel } = mountMenu({ triggerRect: rect(500, 100, 40, 40) });
+    menu.open();
+    expect(panel.style.top).toBe('546px');
+    Object.defineProperty(panel, 'offsetHeight', { value: 350 });
+    resize();
+    expect(panel.style.top).toBe('144px');
+    menu.close();
+    expect(disconnect).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

@@ -28,7 +28,7 @@ types, with defaults and descriptions:
 | `createChip` | Chip | `<button>` / `<span>` · isSelected, setSelected | Small pill: selectable (`aria-pressed`), or `removable` with a remove button |
 | `createCopyLink` | CopyLink | `<div>` · getValue, setValue, copy | URL with copy / open buttons |
 | `createPopover` | Popover | `<div>` · open, close, toggle, isOpen | Non-modal dialog. Pass a button or label as `trigger`, plain text or a live element as `content`, optional `placement`, `ariaLabel` and `onOpenChange` |
-| `createMenu` | Menu | `<div>` · open, close, toggle, isOpen | Dropdown action menu (WAI-ARIA menu) |
+| `createMenu` | Menu | `<div>` · open, close, toggle, isOpen | Dropdown action menu with optional selected radio items |
 
 ### Forms
 
@@ -49,7 +49,7 @@ types, with defaults and descriptions:
 | `createDatePicker` | DatePicker | `<div>` · getValue, setValue, open, close, destroy | Calendar date picker, ISO `YYYY-MM-DD` values |
 | `createCombobox` | Combobox | `<div>` with `.input` and `.select` | [Searchable single choice](#combobox) |
 | `createSearchbar` | Searchbar | `<form>` | Search field with debounce, clear and submit |
-| `createFileUpload` | FileUpload | `<div>` | Drag-and-drop file area |
+| `createFileUpload` | FileUpload | `<div>` | Picker and drop area. Optional multiple, accept, maxFiles and maxSize (bytes). getFiles, removeFile, clear, setProgress and setError use File objects |
 | `createInlineEdit` | InlineEdit | `<span>` · getValue, setValue, startEdit, disable, enable | Click-to-edit text |
 | `createMultiSelect` | MultiSelect | `ISUMultiSelect` (`.element`) | Checkbox multi-select; enhances a `<select multiple>` or host element |
 | `createFilterSelect` | MultiSelect | `ISUFilterSelect` | Compact multi-select for filter bars |
@@ -78,7 +78,7 @@ types, with defaults and descriptions:
 | `createModal` | Modal | `<div>` | Dialog; open with `openModal(el)`, close with `closeModal(el)` |
 | `openModal`, `closeModal` | Modal | — | Open (appends to `body` if needed, traps focus) / close |
 | `confirmModal` | Modal | `Promise<boolean>` | Yes/no confirmation |
-| `createDrawer` | Drawer | `<div>` | Side panel; `openDrawer(el)` / `closeDrawer(el)` |
+| `createDrawer` | Drawer | `<div>` | Side panel with optional formActions and Element factory content. `openDrawer(el)` / `closeDrawer(el)` |
 | `openDrawer`, `closeDrawer` | Drawer | — | Open / close a drawer |
 | `attachTooltip`, `removeTooltip` | Tooltip | the element | Add / remove a tooltip on an existing element |
 | `createTooltipWrapper` | Tooltip | `<span>` | Wrap an element with a tooltip |
@@ -106,10 +106,15 @@ types, with defaults and descriptions:
 
 | Export | Module | Returns / instance | Use for |
 |---|---|---|---|
-| `createTable` | Table | `<table>` | Simple static table |
-| `createDataTable` | Table | `<div>` · getSelectedRows, setSort, setPage, setSearch, … | Sorting, search, paging, selection, resizable columns |
+| `createTable` | Table | `<table>` | Static table with density, striped, bordered, align, loading and emptyText |
+| `createDataTable` | Table | `<div>` · getSelectedRows, setSort, setPage, setSearch, … | Sorting, search, paging, filtered selection, resizable columns, setColumnVisibility, getVisibleColumns and setLoading |
 | `createDescriptionList` | DescriptionList | `<dl>` | Label/value pairs (detail pages) |
-| `createTree` | Tree | `<ul>` · expand, collapse, select, … | Hierarchical tree (e.g. organization units) |
+| `createTreeTable` | TreeTable | `<div>` · expandAll, collapseAll, toggle, getExpanded | Hierarchical table. Supply columns and rows with unique IDs and children. |
+| `createEditableTable` | EditableTable | `<div>` · addRow, removeRow, getRows, save, cancel | Native cell editors with validation and a local draft. Omit editor for computed or read-only cells. |
+| `createDualListbox` | DualListbox | `<div>` · getValue, setValue | Search and transfer enabled items between two lists. Transfer all respects search. |
+| `createFilterToolbar` | FilterToolbar | `<div>` · getValues, setValues, clear | Custom fields, advanced filters and chips. The application owns queries and persistence. |
+| `createNotificationMenu` | NotificationMenu | `<div>` · open, close, toggle, isOpen, setItems, setLoading, getUnreadCount, markAllRead | Notification popover with read actions and optional item and view-all callbacks. |
+| `createTree` | Tree | `<ul>` · expand, collapse, select, … | Hierarchical tree with optional checkboxes and cascade. setSearch, expandAll, collapseAll and getSelectedIds |
 | `createTimeline` | Timeline | `<div>` | Process / status history |
 | `createStat` | Stat | `<div>` | Key figure with trend |
 | `createStatCard` | Stat | `<div>` | `createStat` inside a card |
@@ -168,6 +173,11 @@ Not supported: a `DOMContentLoaded` listener, after another `await`, or an
 `async` script. The markup may already be upgraded, and existing components do
 not change. To use the upgraded components at once in the same script, call
 `init()` after `configure()`.
+
+For bulk actions, compose DataTable selection with Select and Button as in
+`Table.stories.js` (BulkActions). For activity history, combine Timeline, Card
+and Chip as in `Timeline.stories.js` (ActivityFeed). Keep assignment rules,
+mention suggestions and guided tour targets in the application.
 
 ## Declarative API (`data-isu-*`)
 

@@ -566,6 +566,7 @@ function createPicker({
       return;
     } else if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       close();
       return;
     } else if (e.key === 'Tab') {
@@ -595,6 +596,7 @@ function createPicker({
       open();
     } else if (e.key === 'Escape' && isOpen) {
       e.preventDefault();
+      e.stopPropagation();
       close();
     }
   });
@@ -620,10 +622,14 @@ function createPicker({
     });
     input.addEventListener('change', commitInputText);
     input.addEventListener('click', open);
-    popover.addEventListener('keydown', event => {
-      if (event.key === 'Escape') close();
-    });
   }
+  popover.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+  });
 
   input.addEventListener('blur', () => {
     if (!range && input.value !== display()) commitInputText();

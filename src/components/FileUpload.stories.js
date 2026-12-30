@@ -10,20 +10,11 @@ export default {
   },
 };
 
-const Template = ({ icon, text, hint }) => {
-  const upload = createFileUpload({ 
-    icon, 
-    text, 
-    hint,
-    onFileSelect: (file) => {
-      console.log('Selected file:', file.name);
-    }
-  });
-  return upload;
-};
+const Template = args => createFileUpload(args);
 
 export const Default = Template.bind({});
 Default.args = {
+  accept: '.pdf,.doc', maxSize: 20 * 1024 * 1024,
   icon: '📄',
   text: 'Dosyanızı seçin',
   hint: 'PDF veya DOC, max 20MB',
@@ -31,6 +22,7 @@ Default.args = {
 
 export const ImageUpload = Template.bind({});
 ImageUpload.args = {
+  accept: 'image/jpeg,image/png,image/gif', maxSize: 10 * 1024 * 1024,
   icon: '🖼️',
   text: 'Resim yükleyin',
   hint: 'JPG, PNG veya GIF, max 10MB',
@@ -38,6 +30,7 @@ ImageUpload.args = {
 
 export const DocumentUpload = Template.bind({});
 DocumentUpload.args = {
+  accept: '.pdf,.doc,.docx', maxSize: 50 * 1024 * 1024,
   icon: '📎',
   text: 'Belge yükleyin',
   hint: 'PDF, DOC, DOCX, max 50MB',
@@ -45,8 +38,24 @@ DocumentUpload.args = {
 
 export const MultipleFiles = Template.bind({});
 MultipleFiles.args = {
+  multiple: true,
   icon: '📁',
   text: 'Dosyalarınızı seçin',
   hint: 'Birden fazla dosya seçebilirsiniz',
 };
 
+export const Disabled = () => createFileUpload({ disabled: true });
+
+export const ApplicationDocuments = () => {
+  const upload = createFileUpload({
+    name: 'attachments', accept: '.pdf', multiple: true, maxFiles: 3, maxSize: 5 * 1024 * 1024,
+    hint: 'En fazla 3 PDF, dosya başına 5 MB',
+    onFilesChange(files) {
+      files.forEach((file, index) => {
+        if (index === 1) upload.setError(file, 'Yüklenemedi. Lütfen tekrar deneyin.');
+        else upload.setProgress(file, 65);
+      });
+    },
+  });
+  return upload;
+};

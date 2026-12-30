@@ -1,3 +1,8 @@
+import { createTreeTable } from '../components/TreeTable.js';
+import { createEditableTable } from '../components/EditableTable.js';
+import { createDualListbox } from '../components/DualListbox.js';
+import { createFilterToolbar } from '../components/FilterToolbar.js';
+import { createNotificationMenu } from '../components/NotificationMenu.js';
 import { createCombobox } from '../components/Combobox.js';
 import { createDrawer, openDrawer, closeDrawer } from '../components/Drawer.js';
 import { createAccordion } from '../components/Accordion.js';
@@ -67,6 +72,11 @@ const ISU = {
   createDatePicker,
   createDateRangePicker,
   createTree,
+  createTreeTable,
+  createEditableTable,
+  createDualListbox,
+  createFilterToolbar,
+  createNotificationMenu,
   createDescriptionList,
   createInlineEdit,
   createSplitter,
@@ -180,6 +190,11 @@ export {
   createDatePicker,
   createDateRangePicker,
   createTree,
+  createTreeTable,
+  createEditableTable,
+  createDualListbox,
+  createFilterToolbar,
+  createNotificationMenu,
   createDescriptionList,
   createInlineEdit,
   createSplitter,
