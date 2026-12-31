@@ -44,21 +44,21 @@ export const FacultyProfile = () =>
     items: facultyMember,
     ariaLabel: 'Öğretim üyesi bilgileri',
   });
-FacultyProfile.storyName = 'Faculty profile (horizontal)';
+FacultyProfile.storyName = 'Faculty Profile';
 
 export const StackedLayout = () =>
   createDescriptionList({
     items: facultyMember,
     layout: 'stacked',
   });
-StackedLayout.storyName = 'Stacked layout (mobile-friendly)';
+StackedLayout.storyName = 'Stacked';
 
 export const StudentRecord = () =>
   createDescriptionList({
     items: student,
     size: 'lg',
   });
-StudentRecord.storyName = 'Student record (large)';
+StudentRecord.storyName = 'Student Record';
 
 export const Compact = () =>
   createDescriptionList({
@@ -91,4 +91,4 @@ export const WithRichValues = () => {
     ],
   });
 };
-WithRichValues.storyName = 'With Element values (badges)';
+WithRichValues.storyName = 'Rich Values';

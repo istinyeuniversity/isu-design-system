@@ -3,7 +3,7 @@ import { createButton } from './Button.js';
 import { createFlex } from './Card.js';
 
 export default {
-  title: 'Feedback/Toast',
+  title: 'Feedback/Messages/Toast',
   id: 'components-feedback',
 };
 
@@ -12,6 +12,7 @@ const ToastTemplate = ({ variant, title, message }) => {
 };
 
 export const SuccessToast = ToastTemplate.bind({});
+SuccessToast.storyName = 'Success';
 SuccessToast.args = {
   variant: 'success',
   title: 'Success!',
@@ -19,6 +20,7 @@ SuccessToast.args = {
 };
 
 export const ErrorToast = ToastTemplate.bind({});
+ErrorToast.storyName = 'Error';
 ErrorToast.args = {
   variant: 'error',
   title: 'Error!',
@@ -26,6 +28,7 @@ ErrorToast.args = {
 };
 
 export const WarningToast = ToastTemplate.bind({});
+WarningToast.storyName = 'Warning';
 WarningToast.args = {
   variant: 'warning',
   title: 'Warning',
@@ -33,6 +36,7 @@ WarningToast.args = {
 };
 
 export const InfoToast = ToastTemplate.bind({});
+InfoToast.storyName = 'Info';
 InfoToast.args = {
   variant: 'info',
   title: 'Information',

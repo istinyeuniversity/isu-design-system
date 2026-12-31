@@ -1,7 +1,7 @@
 import { createEditableTable } from './EditableTable.js';
 
 export default {
-  title: 'Data Display/EditableTable',
+  title: 'Data Display/Table/Editable',
   id: 'components-editabletable',
   argTypes: {
     disabled: { control: 'boolean' },

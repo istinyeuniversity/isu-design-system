@@ -1,7 +1,7 @@
 import { createFooter } from './Footer.js';
 
 export default {
-  title: 'Navigation/Footer',
+  title: 'Navigation/Site/Footer',
   id: 'components-footer',
   argTypes: {
     logoVariant: {

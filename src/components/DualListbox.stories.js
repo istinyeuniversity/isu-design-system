@@ -1,7 +1,7 @@
 import { createDualListbox } from './DualListbox.js';
 
 export default {
-  title: 'Forms/DualListbox',
+  title: 'Forms/Selection/Dual Listbox',
   id: 'components-duallistbox',
   argTypes: {
     sourceLabel: { control: 'text' },

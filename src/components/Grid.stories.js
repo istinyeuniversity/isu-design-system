@@ -1,7 +1,7 @@
 import { createCard, createGrid } from './Card.js';
 
 export default {
-  title: 'Layout/Grid',
+  title: 'Layout/Structure/Grid',
   id: 'components-layout',
 };
 
@@ -19,6 +19,7 @@ const GridTemplate = ({ columns, cards }) => {
 
 // Grid Stories
 export const Grid2Columns = GridTemplate.bind({});
+Grid2Columns.storyName = 'Two Columns';
 Grid2Columns.args = {
   columns: 2,
   cards: [
@@ -36,6 +37,7 @@ Grid2Columns.args = {
 };
 
 export const Grid3Columns = GridTemplate.bind({});
+Grid3Columns.storyName = 'Three Columns';
 Grid3Columns.args = {
   columns: 3,
   cards: [
@@ -69,3 +71,4 @@ export const Grid4Columns = () => {
 
   return createGrid({ columns: 4, children: cards });
 };
+Grid4Columns.storyName = 'Four Columns';

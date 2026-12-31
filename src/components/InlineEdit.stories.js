@@ -2,7 +2,7 @@ import { createInlineEdit } from './InlineEdit.js';
 import { createDescriptionList } from './DescriptionList.js';
 
 export default {
-  title: 'Forms/Inline Edit',
+  title: 'Forms/Inputs/Inline Edit',
   id: 'components-inlineedit',
   parameters: {
     docs: {
@@ -41,7 +41,7 @@ export const EmptyPlaceholder = () =>
       ariaLabel: 'Ofis',
     })
   );
-EmptyPlaceholder.storyName = 'With placeholder (empty value)';
+EmptyPlaceholder.storyName = 'Placeholder';
 
 export const Textarea = () =>
   wrap(
@@ -51,7 +51,7 @@ export const Textarea = () =>
       ariaLabel: 'Biyografi',
     })
   );
-Textarea.storyName = 'Multi-line (textarea, Ctrl+Enter to commit)';
+Textarea.storyName = 'Multiline';
 
 export const WithValidation = () => {
   const el = createInlineEdit({
@@ -61,7 +61,7 @@ export const WithValidation = () => {
   });
   return wrap(el);
 };
-WithValidation.storyName = 'With validation (email format)';
+WithValidation.storyName = 'Validation';
 
 export const Disabled = () =>
   wrap(
@@ -104,4 +104,4 @@ export const InsideDescriptionList = () => {
     ],
   });
 };
-InsideDescriptionList.storyName = 'Composed in a DescriptionList (editable profile)';
+InsideDescriptionList.storyName = 'Editable Profile';

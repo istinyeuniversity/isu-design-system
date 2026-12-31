@@ -175,7 +175,7 @@ not change. To use the upgraded components at once in the same script, call
 `init()` after `configure()`.
 
 For bulk actions, compose DataTable selection with Select and Button as in
-`Table.stories.js` (BulkActions). For activity history, combine Timeline, Card
+`DataTable.stories.js` (BulkActions). For activity history, combine Timeline, Card
 and Chip as in `Timeline.stories.js` (ActivityFeed). Keep assignment rules,
 mention suggestions and guided tour targets in the application.
 

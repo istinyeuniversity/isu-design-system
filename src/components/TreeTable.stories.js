@@ -1,7 +1,7 @@
 import { createTreeTable } from './TreeTable.js';
 
 export default {
-  title: 'Data Display/TreeTable',
+  title: 'Data Display/Table/Hierarchical',
   id: 'components-treetable',
   argTypes: {
     density: {

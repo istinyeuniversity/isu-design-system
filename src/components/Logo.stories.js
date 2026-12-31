@@ -29,12 +29,14 @@ const LogoWithTextTemplate = ({ variant, size, text }) => {
 
 // Logo Stories
 export const LogoBlue = LogoTemplate.bind({});
+LogoBlue.storyName = 'Blue';
 LogoBlue.args = {
   variant: 'blue',
   size: 'md',
 };
 
 export const LogoWhite = LogoTemplate.bind({});
+LogoWhite.storyName = 'White';
 LogoWhite.args = {
   variant: 'white',
   size: 'md',
@@ -44,12 +46,14 @@ LogoWhite.parameters = {
 };
 
 export const LogoBlueTR = LogoTemplate.bind({});
+LogoBlueTR.storyName = 'Blue (TR)';
 LogoBlueTR.args = {
   variant: 'blue-tr',
   size: 'md',
 };
 
 export const LogoWhiteTR = LogoTemplate.bind({});
+LogoWhiteTR.storyName = 'White (TR)';
 LogoWhiteTR.args = {
   variant: 'white-tr',
   size: 'md',
@@ -60,24 +64,28 @@ LogoWhiteTR.parameters = {
 
 // Size Variations
 export const LogoSmall = LogoTemplate.bind({});
+LogoSmall.storyName = 'Small';
 LogoSmall.args = {
   variant: 'blue',
   size: 'sm',
 };
 
 export const LogoMedium = LogoTemplate.bind({});
+LogoMedium.storyName = 'Medium';
 LogoMedium.args = {
   variant: 'blue',
   size: 'md',
 };
 
 export const LogoLarge = LogoTemplate.bind({});
+LogoLarge.storyName = 'Large';
 LogoLarge.args = {
   variant: 'blue',
   size: 'lg',
 };
 
 export const LogoExtraLarge = LogoTemplate.bind({});
+LogoExtraLarge.storyName = 'Extra Large';
 LogoExtraLarge.args = {
   variant: 'blue',
   size: 'xl',
@@ -85,6 +93,7 @@ LogoExtraLarge.args = {
 
 // Logo Link Stories
 export const LogoLink = LogoLinkTemplate.bind({});
+LogoLink.storyName = 'Link';
 LogoLink.args = {
   variant: 'blue',
   size: 'md',
@@ -93,6 +102,7 @@ LogoLink.args = {
 
 // Logo with Text Stories
 export const LogoWithText = LogoWithTextTemplate.bind({});
+LogoWithText.storyName = 'With Text';
 LogoWithText.args = {
   variant: 'blue',
   size: 'md',
@@ -100,6 +110,7 @@ LogoWithText.args = {
 };
 
 export const LogoWithTextTR = LogoWithTextTemplate.bind({});
+LogoWithTextTR.storyName = 'With Text (TR)';
 LogoWithTextTR.args = {
   variant: 'blue-tr',
   size: 'md',
@@ -160,3 +171,4 @@ export const LogoShowcase = () => {
 
   return container;
 };
+LogoShowcase.storyName = 'Showcase';

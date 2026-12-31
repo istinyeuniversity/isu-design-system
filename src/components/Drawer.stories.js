@@ -2,7 +2,7 @@ import { createButton } from './Button.js';
 import { createDrawer, openDrawer, closeDrawer } from './Drawer.js';
 
 export default {
-  title: 'Overlays/Drawer',
+  title: 'Overlays/Dialogs/Drawer',
   id: 'components-drawer',
   argTypes: {
     triggerLabel: { control: 'text' },

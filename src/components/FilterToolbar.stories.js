@@ -1,7 +1,7 @@
 import { createFilterToolbar } from './FilterToolbar.js';
 
 export default {
-  title: 'Forms/FilterToolbar',
+  title: 'Forms/Search & Filters/Filter Toolbar',
   id: 'components-filtertoolbar',
   argTypes: {
     onChange: { action: 'change' },

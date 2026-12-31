@@ -2,7 +2,7 @@ import { controlSizes } from '../js/control-size.js';
 import { createCombobox } from './Combobox.js';
 
 export default {
-  title: 'Forms/Combobox',
+  title: 'Forms/Selection/Combobox',
   id: 'components-combobox',
   parameters: { previewWidth: 'field' },
 };

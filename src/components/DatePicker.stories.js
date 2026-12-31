@@ -2,7 +2,7 @@ import { controlSizes } from '../js/control-size.js';
 import { createDatePicker } from './DatePicker.js';
 
 export default {
-  title: 'Forms/Date Picker',
+  title: 'Forms/Date/Single Date',
   id: 'components-datepicker',
   parameters: {
     previewWidth: 'date',

@@ -1,7 +1,7 @@
 import { createAlert } from './Feedback.js';
 
 export default {
-  title: 'Feedback/Alert',
+  title: 'Feedback/Messages/Alert',
   id: 'components-feedback',
   argTypes: { dismissible: { control: 'boolean' } },
 };
@@ -11,6 +11,7 @@ const AlertTemplate = ({ variant, title, description, dismissible }) => {
 };
 
 export const SuccessAlert = AlertTemplate.bind({});
+SuccessAlert.storyName = 'Success';
 SuccessAlert.args = {
   variant: 'success',
   title: 'Success!',
@@ -19,6 +20,7 @@ SuccessAlert.args = {
 };
 
 export const ErrorAlert = AlertTemplate.bind({});
+ErrorAlert.storyName = 'Error';
 ErrorAlert.args = {
   variant: 'error',
   title: 'Error!',
@@ -27,6 +29,7 @@ ErrorAlert.args = {
 };
 
 export const WarningAlert = AlertTemplate.bind({});
+WarningAlert.storyName = 'Warning';
 WarningAlert.args = {
   variant: 'warning',
   title: 'Warning!',
@@ -35,6 +38,7 @@ WarningAlert.args = {
 };
 
 export const InfoAlert = AlertTemplate.bind({});
+InfoAlert.storyName = 'Info';
 InfoAlert.args = {
   variant: 'info',
   title: 'Information',
@@ -43,6 +47,7 @@ InfoAlert.args = {
 };
 
 export const DismissibleAlert = AlertTemplate.bind({});
+DismissibleAlert.storyName = 'Dismissible';
 DismissibleAlert.args = {
   variant: 'info',
   title: 'Dismissible Alert',

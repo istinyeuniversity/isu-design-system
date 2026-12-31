@@ -42,13 +42,13 @@ const pageStory = (html, title) => {
 };
 
 export const Maintenance = pageStory(maintenanceHtml, 'Maintenance page');
-Maintenance.storyName = '503.html';
+Maintenance.storyName = '503 · Maintenance';
 
 export const NotFound = pageStory(notFoundHtml, 'Not found page');
-NotFound.storyName = '404.html';
+NotFound.storyName = '404 · Not Found';
 
 export const Forbidden = pageStory(forbiddenHtml, 'Forbidden page');
-Forbidden.storyName = '403.html';
+Forbidden.storyName = '403 · Forbidden';
 
 export const ServerError = pageStory(serverErrorHtml, 'Server error page');
-ServerError.storyName = '500.html';
+ServerError.storyName = '500 · Server Error';

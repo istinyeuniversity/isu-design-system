@@ -1,7 +1,7 @@
 import { createNotificationMenu } from './NotificationMenu.js';
 
 export default {
-  title: 'Overlays/NotificationMenu',
+  title: 'Overlays/Contextual/Notification Menu',
   id: 'components-notificationmenu',
   argTypes: {
     loading: { control: 'boolean' },

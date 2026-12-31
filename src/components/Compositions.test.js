@@ -1,7 +1,9 @@
 import { afterEach, expect, it } from 'vitest';
 import { configure, resetConfig } from '../js/config.js';
-import { BulkActions } from './Table.stories.js';
+import { BulkActions } from './DataTable.stories.js';
 import { ActivityFeed } from './Timeline.stories.js';
+import { Overview as tableOverview } from './TableOverview.stories.js';
+import { Overview as selectionOverview } from './SelectionOverview.stories.js';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -51,4 +53,29 @@ it('filters localized history without replacing the focused chip', () => {
   expect(card.querySelectorAll('time')).toHaveLength(1);
   chip.click();
   expect(card.querySelectorAll('time')).toHaveLength(3);
+});
+
+it('compares the four table factories without sharing edits between previews', () => {
+  configure({ locale: 'en' });
+  const overview = tableOverview();
+  document.body.append(overview);
+  const cards = overview.querySelectorAll('.isu-card');
+  expect(Array.from(cards, card => card.querySelector('h3').textContent))
+    .toEqual(['Basic', 'Data Table', 'Editable', 'Hierarchical']);
+  const field = cards[2].querySelector('input[type="number"]');
+  field.value = '15';
+  field.dispatchEvent(new Event('input'));
+  expect(cards[0].querySelector('tbody td:last-child').textContent).toBe('8');
+  expect(cards[3].querySelectorAll('tbody tr')).toHaveLength(3);
+});
+
+it('renders one working choice field per selection example', () => {
+  configure({ locale: 'tr' });
+  const overview = selectionOverview();
+  document.body.append(overview);
+  expect(overview.querySelector('h2').textContent).toBe('Listeden kişi seçimi');
+  expect(overview.querySelector('select').options).toHaveLength(3);
+  expect(overview.querySelector('[role="combobox"]').getAttribute('aria-label')).toBe('Sorumlu');
+  expect(overview.querySelector('.isu-multi-select-trigger').getAttribute('aria-label')).toBe('Değerlendiriciler');
+  expect(overview.querySelector('.isu-dual-listbox').getValue()).toEqual(['Ada Yılmaz']);
 });

@@ -10,6 +10,7 @@ const BadgeTemplate = ({ text, variant, size }) => {
 };
 
 export const PrimaryBadge = BadgeTemplate.bind({});
+PrimaryBadge.storyName = 'Primary';
 PrimaryBadge.args = {
   text: 'Primary',
   variant: 'primary',
@@ -17,6 +18,7 @@ PrimaryBadge.args = {
 };
 
 export const SuccessBadge = BadgeTemplate.bind({});
+SuccessBadge.storyName = 'Success';
 SuccessBadge.args = {
   text: 'Success',
   variant: 'success',
@@ -24,6 +26,7 @@ SuccessBadge.args = {
 };
 
 export const WarningBadge = BadgeTemplate.bind({});
+WarningBadge.storyName = 'Warning';
 WarningBadge.args = {
   text: 'Warning',
   variant: 'warning',
@@ -31,6 +34,7 @@ WarningBadge.args = {
 };
 
 export const ErrorBadge = BadgeTemplate.bind({});
+ErrorBadge.storyName = 'Error';
 ErrorBadge.args = {
   text: 'Error',
   variant: 'error',
@@ -38,6 +42,7 @@ ErrorBadge.args = {
 };
 
 export const SecondaryBadge = BadgeTemplate.bind({});
+SecondaryBadge.storyName = 'Secondary';
 SecondaryBadge.args = {
   text: 'Secondary',
   variant: 'secondary',
@@ -45,6 +50,7 @@ SecondaryBadge.args = {
 };
 
 export const LargeBadge = BadgeTemplate.bind({});
+LargeBadge.storyName = 'Large';
 LargeBadge.args = {
   text: 'Large Badge',
   variant: 'primary',
@@ -66,3 +72,4 @@ export const BadgeGroup = () => {
   badges.forEach(badge => container.appendChild(badge));
   return container;
 };
+BadgeGroup.storyName = 'Group';

@@ -1,7 +1,7 @@
 import { createBanner } from './Feedback.js';
 
 export default {
-  title: 'Feedback/Banner',
+  title: 'Feedback/Messages/Banner',
   id: 'components-feedback',
 };
 
@@ -25,7 +25,7 @@ export const Banner_ExamWeek = () =>
       },
     })
   );
-Banner_ExamWeek.storyName = 'Banner — info (exam week)';
+Banner_ExamWeek.storyName = 'Info';
 
 export const Banner_Maintenance = () =>
   bannerWrap(
@@ -36,7 +36,7 @@ export const Banner_Maintenance = () =>
         'Cumartesi 02:00-06:00 arasında OBS, e-posta ve kütüphane sistemleri erişilemez olacaktır.',
     })
   );
-Banner_Maintenance.storyName = 'Banner — warning (system maintenance)';
+Banner_Maintenance.storyName = 'Warning';
 
 export const Banner_DeadlineExtended = () =>
   bannerWrap(
@@ -50,7 +50,7 @@ export const Banner_DeadlineExtended = () =>
       },
     })
   );
-Banner_DeadlineExtended.storyName = 'Banner — success (deadline extended)';
+Banner_DeadlineExtended.storyName = 'Success';
 
 export const Banner_Error = () =>
   bannerWrap(
@@ -64,7 +64,7 @@ export const Banner_Error = () =>
       },
     })
   );
-Banner_Error.storyName = 'Banner — error (form submission failed)';
+Banner_Error.storyName = 'Error';
 
 export const Banner_NonDismissible = () =>
   bannerWrap(
@@ -76,7 +76,7 @@ export const Banner_NonDismissible = () =>
       dismissible: false,
     })
   );
-Banner_NonDismissible.storyName = 'Banner — non-dismissible';
+Banner_NonDismissible.storyName = 'Non-Dismissible';
 
 export const Banner_AllVariants = () => {
   const box = document.createElement('div');
@@ -111,4 +111,4 @@ export const Banner_AllVariants = () => {
   );
   return box;
 };
-Banner_AllVariants.storyName = 'Banner — all variants';
+Banner_AllVariants.storyName = 'Variants';

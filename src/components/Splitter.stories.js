@@ -3,7 +3,7 @@ import { createTree } from './Tree.js';
 import { createDescriptionList } from './DescriptionList.js';
 
 export default {
-  title: 'Layout/Splitter',
+  title: 'Layout/Structure/Splitter',
   id: 'components-splitter',
   parameters: {
     docs: {
@@ -44,7 +44,7 @@ export const Vertical = () =>
       ],
     })
   );
-Vertical.storyName = 'Vertical (stacked)';
+Vertical.storyName = 'Vertical';
 
 export const MasterDetail = () => {
   const facultyTree = createTree({
@@ -154,4 +154,4 @@ export const MasterDetail = () => {
     '480px'
   );
 };
-MasterDetail.storyName = 'Master-detail (Tree + DescriptionList)';
+MasterDetail.storyName = 'Master Detail';

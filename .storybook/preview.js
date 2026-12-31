@@ -78,9 +78,23 @@ const preview = {
       storySort: {
         method: 'alphabetical',
         order: [
-          'Foundations',
-          'Layout', ['Form Grid', 'Field Widths', 'Grid', 'Container', 'Flex', 'Splitter', 'Hero'],
-          'Forms', 'Actions', 'Navigation', 'Data Display', 'Feedback', 'Overlays', 'Pages',
+          'Foundations', ['Logo', 'Typography', ['Headings', 'Body & Links', 'Quotes & Captions', 'Examples'], 'Chart Colors', 'Keyboard Shortcuts'],
+          'Layout', ['Structure', ['Container', 'Grid', 'Flex', 'Splitter'], 'Forms', 'Hero'],
+          'Forms', [
+            'Control Sizes', 'Form Group', 'Inputs', ['Text', 'Textarea', 'Number', 'PIN', 'Inline Edit'],
+            'Selection', ['Overview', 'Select', 'Combobox', 'Multi Select', 'Dual Listbox', 'Checkbox', 'Radio', 'Switch'],
+            'Date', ['Single Date', 'Date Range'], 'Search & Filters', ['Search Bar', 'Filter Toolbar'],
+            'File Upload', 'Rating', 'Slider',
+          ],
+          'Actions', ['Button', ['Basic', 'Icon', 'Floating', 'Toggle Group'], 'Chip', 'Copy Link'],
+          'Navigation', ['Site', ['Navbar', 'Breadcrumb', 'Footer'], 'Sidebar', 'Menu', 'Tabs', 'Pagination', 'Step Indicator'],
+          'Data Display', [
+            'Table', ['Overview', 'Basic', 'Data Table', 'Editable', 'Hierarchical'],
+            'Tree', 'Stat', ['Basic', 'Cards', 'Score'], '*',
+          ],
+          'Feedback', ['Messages', 'Loading', 'Empty State', 'Requirement Check'],
+          'Overlays', ['Dialogs', ['Modal', 'Drawer'], 'Contextual'],
+          'Pages',
         ],
       },
     },

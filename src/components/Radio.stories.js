@@ -2,7 +2,7 @@ import { createRadio } from './Input.js';
 import { fieldArgTypes } from './story-helpers/fields.js';
 
 export default {
-  title: 'Forms/Radio',
+  title: 'Forms/Selection/Radio',
   id: 'components-form-elements',
   parameters: { previewWidth: 'field' },
   argTypes: fieldArgTypes,
@@ -27,6 +27,7 @@ export const RadioGroup = () => {
 };
 
 export const DisabledRadio = RadioTemplate.bind({});
+DisabledRadio.storyName = 'Disabled';
 DisabledRadio.args = {
   label: 'Disabled option',
   checked: false,
@@ -34,3 +35,4 @@ DisabledRadio.args = {
   name: 'disabled-radio',
   value: 'disabled',
 };
+RadioGroup.storyName = 'Default';

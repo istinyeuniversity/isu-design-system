@@ -2,7 +2,7 @@ import { controlSizes } from '../js/control-size.js';
 import { createMultiSelect, ISUMultiSelect } from './MultiSelect.js';
 
 export default {
-  title: 'Forms/Multi Select',
+  title: 'Forms/Selection/Multi Select',
   id: 'components-multi-select',
   parameters: { previewWidth: 'field' },
   tags: ['autodocs'],

@@ -2,7 +2,7 @@ import { createCheckbox } from './Input.js';
 import { fieldArgTypes } from './story-helpers/fields.js';
 
 export default {
-  title: 'Forms/Checkbox',
+  title: 'Forms/Selection/Checkbox',
   id: 'components-form-elements',
   parameters: { previewWidth: 'field' },
   argTypes: fieldArgTypes,
@@ -13,6 +13,7 @@ const CheckboxTemplate = ({ label, checked, disabled, name }) => {
 };
 
 export const Checkbox = CheckboxTemplate.bind({});
+Checkbox.storyName = 'Default';
 Checkbox.args = {
   label: 'Accept terms and conditions',
   checked: false,
@@ -21,6 +22,7 @@ Checkbox.args = {
 };
 
 export const CheckedCheckbox = CheckboxTemplate.bind({});
+CheckedCheckbox.storyName = 'Checked';
 CheckedCheckbox.args = {
   label: 'I agree to the terms',
   checked: true,
@@ -29,6 +31,7 @@ CheckedCheckbox.args = {
 };
 
 export const DisabledCheckbox = CheckboxTemplate.bind({});
+DisabledCheckbox.storyName = 'Disabled';
 DisabledCheckbox.args = {
   label: 'Disabled checkbox',
   checked: true,

@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+- Group related Storybook examples, add interactive Table and Selection overviews, and separate legacy tabs while preserving existing story links.
+
 - Standardize Storybook controls, Docs descriptions and long-content examples for TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu, and align README, CLAUDE.md and agent guide catalogs with all declarative `data-isu-*` hosts.
 - Deduplicate shared Modal/Drawer scroll-lock state, halve DataTable filter/sort passes per render, index TreeTable rows by id and remove verbatim duplicated CSS utility declarations while keeping all public class names and outputs intact.
 - Prevent Escape in nested Combobox, MultiSelect, DatePicker, Tooltip and stacked Modal/Drawer overlays from closing outer dialogs. Mark collapsed Accordion panels and inactive ImageSlider slides inert, enforce 24×24 px WCAG 2.2 target sizes and visible focus indicators on Slider, Alert/Toast/Banner dismiss buttons and ImageSlider dots, add reduced-motion rules for Modal and Drawer, link Sidebar group triggers with `aria-controls`, block disabled Sidebar link navigation and localize Rating `aria-valuetext`.

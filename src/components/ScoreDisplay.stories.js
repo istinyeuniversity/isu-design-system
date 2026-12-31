@@ -1,7 +1,7 @@
 import { createScoreDisplay } from './ScoreDisplay.js';
 
 export default {
-  title: 'Data Display/Score Display',
+  title: 'Data Display/Stat/Score',
   id: 'components-scoredisplay',
   argTypes: {
     value: { control: 'number' },

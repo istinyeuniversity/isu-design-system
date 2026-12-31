@@ -1,7 +1,7 @@
 import { attachTooltip } from './Tooltip.js';
 
 export default {
-  title: 'Overlays/Tooltip',
+  title: 'Overlays/Contextual/Tooltip',
   id: 'components-tooltip',
   argTypes: {
     label: { control: 'text' },

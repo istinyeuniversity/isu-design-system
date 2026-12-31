@@ -1,7 +1,7 @@
 import { createCard, createContainer, createGrid } from './Card.js';
 
 export default {
-  title: 'Layout/Container',
+  title: 'Layout/Structure/Container',
   id: 'components-layout',
 };
 
@@ -22,3 +22,4 @@ export const ContainerExample = () => {
     children: [createGrid({ columns: 2, children: [card1, card2] })]
   });
 };
+ContainerExample.storyName = 'Container';

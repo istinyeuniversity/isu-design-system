@@ -3,7 +3,7 @@ import { createNumberInput } from './Input.js';
 import { fieldArgTypes, wrapField } from './story-helpers/fields.js';
 
 export default {
-  title: 'Forms/Number Input',
+  title: 'Forms/Inputs/Number',
   id: 'components-form-elements',
   parameters: { previewWidth: 'field' },
   argTypes: fieldArgTypes,
@@ -29,7 +29,7 @@ const NumberInputTemplate = ({ fieldLabel, ...args }) =>
   wrapField(fieldLabel, createNumberInput(args));
 
 export const NumberInput_Credits = NumberInputTemplate.bind({});
-NumberInput_Credits.storyName = 'NumberInput — credits (1-6)';
+NumberInput_Credits.storyName = 'Credits';
 NumberInput_Credits.args = {
   fieldLabel: 'Kredi sayısı',
   value: 3,
@@ -44,7 +44,7 @@ NumberInput_Credits.args = {
 NumberInput_Credits.argTypes = numberInputArgTypes;
 
 export const NumberInput_RetakeCount = NumberInputTemplate.bind({});
-NumberInput_RetakeCount.storyName = 'NumberInput — retake count (0-5)';
+NumberInput_RetakeCount.storyName = 'Retake Count';
 NumberInput_RetakeCount.args = {
   fieldLabel: 'Ders tekrarı (devam)',
   value: 0,
@@ -59,7 +59,7 @@ NumberInput_RetakeCount.args = {
 NumberInput_RetakeCount.argTypes = numberInputArgTypes;
 
 export const NumberInput_Tuition = NumberInputTemplate.bind({});
-NumberInput_Tuition.storyName = 'NumberInput — tuition (large, step:500)';
+NumberInput_Tuition.storyName = 'Tuition';
 NumberInput_Tuition.args = {
   fieldLabel: 'Eğitim ücreti (TL)',
   value: 145000,
@@ -74,7 +74,7 @@ NumberInput_Tuition.args = {
 NumberInput_Tuition.argTypes = numberInputArgTypes;
 
 export const NumberInput_Decimal = NumberInputTemplate.bind({});
-NumberInput_Decimal.storyName = 'NumberInput — decimal (GPA, precision:2)';
+NumberInput_Decimal.storyName = 'Decimal Precision';
 NumberInput_Decimal.args = {
   fieldLabel: 'GANO',
   value: 3.42,
@@ -97,5 +97,5 @@ export const NumberInput_Sizes = () => {
   }
   return box;
 };
-NumberInput_Sizes.storyName = 'NumberInput — sizes';
+NumberInput_Sizes.storyName = 'Sizes';
 NumberInput_Sizes.parameters = { controls: { hideNoControlsWarning: true } };

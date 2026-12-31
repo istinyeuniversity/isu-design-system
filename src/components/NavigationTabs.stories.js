@@ -1,8 +1,11 @@
 import { createTabs } from './Navigation.js';
 
 export default {
-  title: 'Navigation/Tabs',
+  title: 'Navigation/Tabs/Legacy',
   id: 'components-navigation',
+  parameters: {
+    docs: { description: { component: 'Deprecated Navigation.js API. Use Navigation → Tabs → Basic for new code.' } },
+  },
 };
 
 const TabsTemplate = ({ tabs, activeTab }) => {
@@ -10,6 +13,7 @@ const TabsTemplate = ({ tabs, activeTab }) => {
 };
 
 export const BasicTabs = TabsTemplate.bind({});
+BasicTabs.storyName = 'Default';
 BasicTabs.args = {
   tabs: [
     { label: 'Overview', content: 'This is the overview tab content.' },
@@ -20,6 +24,7 @@ BasicTabs.args = {
 };
 
 export const TabsSecondActive = TabsTemplate.bind({});
+TabsSecondActive.storyName = 'Second Tab Active';
 TabsSecondActive.args = {
   tabs: [
     { label: 'Profile', content: 'User profile information.' },
@@ -30,6 +35,7 @@ TabsSecondActive.args = {
 };
 
 export const ManyTabs = TabsTemplate.bind({});
+ManyTabs.storyName = 'Many Tabs';
 ManyTabs.args = {
   tabs: [
     { label: 'General', content: 'General settings.' },

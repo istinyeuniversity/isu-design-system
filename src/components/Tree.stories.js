@@ -85,7 +85,7 @@ export const Organization = () =>
     onSelect: (id, item) => console.log('selected:', id, item.label),
     onToggle: (id, expanded) => console.log('toggle:', id, expanded),
   });
-Organization.storyName = 'Organization chart';
+Organization.storyName = 'Organization';
 
 export const Collapsed = () =>
   createTree({
@@ -99,7 +99,7 @@ export const NotSelectable = () =>
     defaultExpanded: ['isu', 'eng'],
     selectable: false,
   });
-NotSelectable.storyName = 'Display-only (no selection)';
+NotSelectable.storyName = 'Display Only';
 
 export const SingleLevel = () =>
   createTree({
@@ -111,7 +111,7 @@ export const SingleLevel = () =>
       { id: 'e', label: 'Devamsızlık', icon: '✓' },
     ],
   });
-SingleLevel.storyName = 'Flat list (no nesting)';
+SingleLevel.storyName = 'Flat List';
 
 export const SearchableUnits = () => {
   const host = document.createElement('div');
@@ -127,3 +127,4 @@ export const SearchableUnits = () => {
   );
   return host;
 };
+SearchableUnits.storyName = 'Search & Checkboxes';

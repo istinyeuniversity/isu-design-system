@@ -2,7 +2,7 @@ import { controlSizes } from '../js/control-size.js';
 import { createSearchbar } from './Searchbar.js';
 
 export default {
-  title: 'Forms/Searchbar',
+  title: 'Forms/Search & Filters/Search Bar',
   id: 'components-searchbar',
   argTypes: {
     placeholder: { control: 'text' },

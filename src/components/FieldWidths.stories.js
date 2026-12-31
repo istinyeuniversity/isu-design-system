@@ -1,7 +1,7 @@
 import { field } from './story-helpers/fields.js';
 
 export default {
-  title: 'Layout/Field Widths',
+  title: 'Layout/Forms/Field Widths',
   id: 'components-layout',
 };
 

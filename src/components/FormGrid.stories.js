@@ -1,7 +1,7 @@
 import { field } from './story-helpers/fields.js';
 
 export default {
-  title: 'Layout/Form Grid',
+  title: 'Layout/Forms/Form Grid',
   id: 'components-layout',
 };
 

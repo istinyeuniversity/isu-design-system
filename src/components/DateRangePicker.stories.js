@@ -2,7 +2,8 @@ import { controlSizes } from '../js/control-size.js';
 import { createDateRangePicker } from './DatePicker.js';
 
 export default {
-  title: 'Forms/Date Range Picker',
+  title: 'Forms/Date/Date Range',
+  id: 'forms-date-range-picker',
   parameters: { previewWidth: 'dateRange' },
   argTypes: {
     size: { control: 'select', options: controlSizes },

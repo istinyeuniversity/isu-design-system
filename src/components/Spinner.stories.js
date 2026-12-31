@@ -1,7 +1,7 @@
 import { createSpinner } from './Feedback.js';
 
 export default {
-  title: 'Feedback/Spinner',
+  title: 'Feedback/Loading/Spinner',
   id: 'components-feedback',
 };
 
@@ -10,16 +10,19 @@ const SpinnerTemplate = ({ size }) => {
 };
 
 export const SmallSpinner = SpinnerTemplate.bind({});
+SmallSpinner.storyName = 'Small';
 SmallSpinner.args = {
   size: 'sm',
 };
 
 export const MediumSpinner = SpinnerTemplate.bind({});
+MediumSpinner.storyName = 'Medium';
 MediumSpinner.args = {
   size: 'md',
 };
 
 export const LargeSpinner = SpinnerTemplate.bind({});
+LargeSpinner.storyName = 'Large';
 LargeSpinner.args = {
   size: 'lg',
 };
@@ -38,3 +41,4 @@ export const SpinnerWithText = () => {
 
   return container;
 };
+SpinnerWithText.storyName = 'With Text';

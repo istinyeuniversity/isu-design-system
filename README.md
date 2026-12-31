@@ -969,12 +969,12 @@ and viewport edges. Closed menus need no extra hiding class.
 
 ### Bulk actions and activity history
 
-- **Table → DataTable — bulk actions** shows how to use `onSelectionChange`
+- **Table → Data Table → Bulk Actions** shows how to use `onSelectionChange`
   for a live count and `getSelectedRows()` for an action across pages. Use a
   stable `rowKey`. After a successful action, call `clearSelection()`, refresh
   the toolbar explicitly and return focus to the selection checkbox. The
   example updates local rows. Applications own authorization and persistence.
-- **Timeline → Activity feed** combines a Card, a toggle Chip and a Timeline.
+- **Timeline → Activity Feed** combines a Card, a toggle Chip and a Timeline.
   Filter the events in the application and replace only the timeline to keep
   keyboard focus on the chip. Pass a local display date and an ISO `dateTime`.
   The screen reader prefix for `person` uses the `timeline.actor` label.
@@ -1370,20 +1370,36 @@ Edit `tokens/layout.json` and run `npm run build` to update widths in both place
 
 ### Storybook sidebar
 
-| Category | Examples |
+Start with **Data Display → Table → Overview** to compare four working
+examples. Use **Forms → Selection → Overview** to compare Select, Combobox,
+Multi Select and Dual Listbox. Choose a button below a demo to open its story.
+
+| Category | Families and examples |
 |---|---|
-| Foundations | Typography, Logo, Keyboard Shortcuts, Chart Colors |
-| Layout | Form Grid, Field Widths, Grid, Container, Flex, Splitter, Hero |
-| Forms | Input, Select, Combobox, Multi Select, Date Picker, Date Range Picker, File Upload, DualListbox, FilterToolbar |
-| Actions | Button, Icon Button, FAB, Copy Link, Chip |
-| Navigation | Breadcrumb, Pagination, Tabs, Navbar, Sidebar, Menu |
-| Data Display | Card, Badge, Tag, Code Block, Table, Tree, TreeTable, EditableTable, Timeline, Stat |
-| Feedback | Alert, Banner, Toast, Progress Bar, Skeleton |
-| Overlays | Modal, Drawer, Tooltip, Popover, NotificationMenu |
+| Foundations | Logo, Typography (Headings, Body & Links, Quotes & Captions, Examples), Chart Colors, Keyboard Shortcuts |
+| Layout | Structure (Container, Grid, Flex, Splitter), Forms (Field Widths, Form Grid), Hero |
+| Forms | Control Sizes, Form Group, Inputs, Selection, Date, Search & Filters, File Upload, Rating, Slider |
+| Actions | Button (Basic, Icon, Floating, Toggle Group), Chip, Copy Link |
+| Navigation | Site, Sidebar, Menu, Tabs, Pagination, Step Indicator |
+| Data Display | Table, Tree, Stat (Basic, Cards, Score), Accordion, Avatar, Badge, Card, Code Block, Description List, Image Slider, Tag, Timeline |
+| Feedback | Messages, Loading, Empty State, Requirement Check |
+| Overlays | Dialogs (Modal, Drawer), Contextual (Notification Menu, Popover, Tooltip) |
 | Pages | Status Pages (403, 404, 500, 503) |
 
-Use `Category/Component` for a story file's title. Keep existing meta IDs and
-export names stable when moving stories so saved links continue to work.
+| Storybook path under Data Display | Factory | Use when |
+|---|---|---|
+| Table → Basic | `createTable` | A native table with optional borders, stripes or compact spacing is enough. |
+| Table → Data Table | `createDataTable` | Users sort, search, page through or select records. |
+| Table → Editable | `createEditableTable` | Users edit and validate rows before saving. |
+| Table → Hierarchical | `createTreeTable` | Parent and child records share data columns. |
+| Tree | `createTree` | Users browse or select nodes without comparing columns. |
+
+Use **Navigation → Tabs → Basic** for the public `createTabs` API.
+**Legacy** documents the deprecated direct import from `Navigation.js`.
+
+Use `Category/Family/Component` for related components and `Category/Component`
+for independent ones. Keep meta IDs and export names stable when moving
+stories. Use `storyName` for concise labels without changing saved links.
 
 ## 🤖 Automated Publishing
 

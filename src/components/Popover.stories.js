@@ -5,7 +5,8 @@ import { placements } from '../js/behaviors/popup.js';
 import { initAuto } from '../js/auto-init.js';
 
 export default {
-  title: 'Overlays/Popover',
+  title: 'Overlays/Contextual/Popover',
+  id: 'overlays-popover',
   parameters: { layout: 'centered' },
   argTypes: {
     placement: { control: 'select', options: Object.keys(placements) },

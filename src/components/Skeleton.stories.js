@@ -1,7 +1,7 @@
 import { createSkeleton } from './Skeleton.js';
 
 export default {
-  title: 'Feedback/Skeleton',
+  title: 'Feedback/Loading/Skeleton',
   id: 'components-skeleton',
   argTypes: {
     type: {

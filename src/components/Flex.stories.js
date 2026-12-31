@@ -2,7 +2,7 @@ import { createFlex } from './Card.js';
 import { createButton } from './Button.js';
 
 export default {
-  title: 'Layout/Flex',
+  title: 'Layout/Structure/Flex',
   id: 'components-layout',
 };
 
@@ -40,3 +40,6 @@ export const FlexStart = () => {
     children: buttons
   });
 };
+FlexBetween.storyName = 'Space Between';
+FlexCenter.storyName = 'Center';
+FlexStart.storyName = 'Start';

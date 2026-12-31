@@ -10,6 +10,7 @@ const PaginationTemplate = ({ current, total, showPrevNext }) => {
 };
 
 export const PaginationStart = PaginationTemplate.bind({});
+PaginationStart.storyName = 'First Page';
 PaginationStart.args = {
   current: 1,
   total: 10,
@@ -17,6 +18,7 @@ PaginationStart.args = {
 };
 
 export const PaginationMiddle = PaginationTemplate.bind({});
+PaginationMiddle.storyName = 'Middle Page';
 PaginationMiddle.args = {
   current: 5,
   total: 10,
@@ -24,6 +26,7 @@ PaginationMiddle.args = {
 };
 
 export const PaginationEnd = PaginationTemplate.bind({});
+PaginationEnd.storyName = 'Last Page';
 PaginationEnd.args = {
   current: 10,
   total: 10,
@@ -31,6 +34,7 @@ PaginationEnd.args = {
 };
 
 export const PaginationLarge = PaginationTemplate.bind({});
+PaginationLarge.storyName = 'Large';
 PaginationLarge.args = {
   current: 15,
   total: 50,
@@ -38,6 +42,7 @@ PaginationLarge.args = {
 };
 
 export const PaginationSmall = PaginationTemplate.bind({});
+PaginationSmall.storyName = 'Small';
 PaginationSmall.args = {
   current: 2,
   total: 5,
@@ -45,6 +50,7 @@ PaginationSmall.args = {
 };
 
 export const PaginationWithoutControls = PaginationTemplate.bind({});
+PaginationWithoutControls.storyName = 'Without Controls';
 PaginationWithoutControls.args = {
   current: 3,
   total: 8,

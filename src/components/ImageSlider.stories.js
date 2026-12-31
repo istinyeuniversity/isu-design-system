@@ -50,7 +50,7 @@ Autoplay.parameters = {
 
 export const NoLoop = () =>
   wrap(createImageSlider({ slides: sampleSlides, loop: false }));
-NoLoop.storyName = 'Without loop (arrows disable at ends)';
+NoLoop.storyName = 'Without Loop';
 
 export const ArrowsOnly = () =>
   wrap(createImageSlider({ slides: sampleSlides, showIndicators: false }));
@@ -83,4 +83,4 @@ export const HTMLSlides = () => {
     })
   );
 };
-HTMLSlides.storyName = 'Custom HTML slides';
+HTMLSlides.storyName = 'Custom HTML';

@@ -35,7 +35,7 @@ const defaultSections = [
 ];
 
 export default {
-  title: 'Navigation/Sidebar',
+  title: 'Navigation/Sidebar/Basic',
   id: 'components-sidebar',
   argTypes: {
     withFooter: { control: 'boolean' },

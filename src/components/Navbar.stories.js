@@ -1,7 +1,7 @@
 import { createNavBar } from './Navigation.js';
 
 export default {
-  title: 'Navigation/Navbar',
+  title: 'Navigation/Site/Navbar',
   id: 'components-navigation',
 };
 
@@ -10,6 +10,7 @@ const NavbarTemplate = ({ brand, links }) => {
 };
 
 export const BasicNavbar = NavbarTemplate.bind({});
+BasicNavbar.storyName = 'Default';
 BasicNavbar.args = {
   brand: 'ISU Design System',
   links: [
@@ -21,6 +22,7 @@ BasicNavbar.args = {
 };
 
 export const NavbarWithManyLinks = NavbarTemplate.bind({});
+NavbarWithManyLinks.storyName = 'Many Links';
 NavbarWithManyLinks.args = {
   brand: 'University Portal',
   links: [
@@ -34,6 +36,7 @@ NavbarWithManyLinks.args = {
 };
 
 export const SimpleNavbar = NavbarTemplate.bind({});
+SimpleNavbar.storyName = 'Simple';
 SimpleNavbar.args = {
   brand: 'Student Portal',
   links: [

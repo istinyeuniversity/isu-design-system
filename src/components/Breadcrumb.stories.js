@@ -1,7 +1,7 @@
 import { createBreadcrumb } from './Navigation.js';
 
 export default {
-  title: 'Navigation/Breadcrumb',
+  title: 'Navigation/Site/Breadcrumb',
   id: 'components-navigation',
 };
 
@@ -10,6 +10,7 @@ const BreadcrumbTemplate = ({ items }) => {
 };
 
 export const SimpleBreadcrumb = BreadcrumbTemplate.bind({});
+SimpleBreadcrumb.storyName = 'Default';
 SimpleBreadcrumb.args = {
   items: [
     { label: 'Home', href: '/' },
@@ -20,6 +21,7 @@ SimpleBreadcrumb.args = {
 };
 
 export const ShortBreadcrumb = BreadcrumbTemplate.bind({});
+ShortBreadcrumb.storyName = 'Short';
 ShortBreadcrumb.args = {
   items: [
     { label: 'Dashboard', href: '/dashboard' },
@@ -28,6 +30,7 @@ ShortBreadcrumb.args = {
 };
 
 export const LongBreadcrumb = BreadcrumbTemplate.bind({});
+LongBreadcrumb.storyName = 'Long';
 LongBreadcrumb.args = {
   items: [
     { label: 'Home', href: '/' },

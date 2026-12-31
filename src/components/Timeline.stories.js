@@ -123,4 +123,4 @@ export const ActivityFeed = () => {
   show(false);
   return card;
 };
-ActivityFeed.storyName = 'Activity feed';
+ActivityFeed.storyName = 'Activity Feed';

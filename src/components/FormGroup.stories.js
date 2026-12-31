@@ -37,6 +37,7 @@ const FormGroupTemplate = ({ label, help, error, childrenType }) => {
 };
 
 export const FormGroupInput = FormGroupTemplate.bind({});
+FormGroupInput.storyName = 'Input';
 FormGroupInput.args = {
   label: 'Full Name',
   help: 'Please enter your full name',
@@ -45,6 +46,7 @@ FormGroupInput.args = {
 };
 
 export const FormGroupWithError = FormGroupTemplate.bind({});
+FormGroupWithError.storyName = 'Error';
 FormGroupWithError.args = {
   label: 'Email Address',
   help: '',
@@ -53,6 +55,7 @@ FormGroupWithError.args = {
 };
 
 export const FormGroupTextarea = FormGroupTemplate.bind({});
+FormGroupTextarea.storyName = 'Textarea';
 FormGroupTextarea.parameters = { previewWidth: 'textarea' };
 FormGroupTextarea.args = {
   label: 'Message',
@@ -62,6 +65,7 @@ FormGroupTextarea.args = {
 };
 
 export const FormGroupSelect = FormGroupTemplate.bind({});
+FormGroupSelect.storyName = 'Select';
 FormGroupSelect.args = {
   label: 'Department',
   help: 'Select your department',
@@ -70,6 +74,7 @@ FormGroupSelect.args = {
 };
 
 export const FormGroupCheckbox = FormGroupTemplate.bind({});
+FormGroupCheckbox.storyName = 'Checkbox';
 FormGroupCheckbox.args = {
   label: 'Preferences',
   help: 'Select your preferences',
@@ -78,6 +83,7 @@ FormGroupCheckbox.args = {
 };
 
 export const FormGroupRadio = FormGroupTemplate.bind({});
+FormGroupRadio.storyName = 'Radio';
 FormGroupRadio.args = {
   label: 'Account Type',
   help: 'Choose your account type',
