@@ -157,6 +157,14 @@ try {
   mkdirSync(pkgDir, { recursive: true });
   execFileSync('tar', ['-xzf', join(workDir, filename), '-C', pkgDir, '--strip-components=1']);
 
+  const { version } = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+  for (const file of ['dist/isu.js', 'dist/isu.esm.js']) {
+    const bundle = readFileSync(join(pkgDir, file), 'utf8');
+    if (!bundle.startsWith(`/*! isu-design-system v${version} | MIT */`)) {
+      throw new Error(`Stale ${file} in ${filename}. Rebuild for version ${version}.`);
+    }
+  }
+
   // Every isu-* class defined in the CSS source must ship. Tailwind drops an
   // @utility that no scanned file names literally (e.g. `isu-heading-${level}`).
   const shippedCss = readFileSync(join(pkgDir, 'dist/isu.css'), 'utf8');

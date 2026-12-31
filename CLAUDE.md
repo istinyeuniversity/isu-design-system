@@ -104,6 +104,6 @@ Dark mode is toggled via `data-theme="dark"` on `<html>`. The CSS uses Tailwind 
 
 ### Release & publish
 
-`prepublishOnly` runs `npm run build`, so published packages always contain a fresh `dist/`. Versioning uses `standard-version` driven by conventional commits (`feat:`, `fix:`, `BREAKING CHANGE:`). NPM publish is automated via `.github/workflows/publish.yml` on GitHub release.
+`prepublishOnly` runs `npm run build`, so published packages always contain a fresh `dist/`. Versioning uses `standard-version` driven by conventional commits (`feat:`, `fix:`, `BREAKING CHANGE:`). The publish workflow checks the GitHub release tag or the manually supplied `expected_version` against the committed version. It never bumps the version. A push to main only runs CI.
 
-Bumping the version: update `package.json#version` **and** the `--banner:js` strings in `build:js` / `build:esm` scripts **and** the `version` field on the `ISU` object in `src/js/index.js` — these are three separate places the version is hard-coded.
+Bumping the version: update `package.json#version`, the root version entries in `package-lock.json` **and** the `--banner:js` strings in `build:js` / `build:esm` scripts **and** the `version` field on the `ISU` object in `src/js/index.js`.

@@ -1408,34 +1408,20 @@ stories. Use `storyName` for concise labels without changing saved links.
 
 ## 🤖 Automated Publishing
 
-This project uses GitHub Actions for automated NPM publishing:
+A push to `main` only runs build and package checks. Prepare the version in
+`package.json`, the lockfile, both JavaScript banners and `ISU.version` in
+`src/js/index.js` together. Update the changelog and wait for CI on that commit.
 
-### Release Process
-1. Create a new release on GitHub
-2. GitHub Actions automatically:
-   - Builds the CSS
-   - Updates version number
-   - Publishes to NPM
-   - Updates documentation
+The npm maintainer can publish the prepared version **once** using either route.
 
-### Manual Publishing
-1. Go to GitHub Actions tab
-2. Run "Publish to NPM" workflow
-3. Select version type (patch/minor/major)
+- Publish a GitHub release from the prepared commit with a matching tag such as
+  `v3.5.0`. Publishing the release triggers the npm workflow automatically.
+- Alternatively, run **Actions → Publish to NPM** on the prepared ref and enter
+  the exact package version such as `3.5.0` in `expected_version`.
 
-### Semantic Versioning
-This project uses [standard-version](https://github.com/conventional-changelog/standard-version) for automated semantic versioning:
-
-```bash
-# Create a new release (automatically determines version bump)
-npm run release
-
-# Push to GitHub with tags
-git push --follow-tags origin main
-```
-
-### NPM Token Setup
-Add `NPM_TOKEN` secret in repository settings for automated publishing.
+Both routes require the repository secret `NPM_TOKEN` and reject a mismatched
+version before building. Neither route increments the version. Do not run
+`npm version` or `npm run release` again for an already prepared version.
 
 ### Release Types
 - **patch** (`1.0.0` → `1.0.1`): Bug fixes

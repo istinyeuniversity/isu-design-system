@@ -2,25 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## Unreleased
+## [3.5.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.4.0...v3.5.0) (2026-12-31)
 
-- Separate layout and long-content examples from working document and form examples in Drawer, Modal and Menu stories.
+### Features
 
-- Group related Storybook examples, add interactive Table and Selection overviews, and separate legacy tabs while preserving existing story links.
-
-- Standardize Storybook controls, Docs descriptions and long-content examples for TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu, and align README, CLAUDE.md and agent guide catalogs with all declarative `data-isu-*` hosts.
-- Deduplicate shared Modal/Drawer scroll-lock state, halve DataTable filter/sort passes per render, index TreeTable rows by id and remove verbatim duplicated CSS utility declarations while keeping all public class names and outputs intact.
-- Prevent Escape in nested Combobox, MultiSelect, DatePicker, Tooltip and stacked Modal/Drawer overlays from closing outer dialogs. Mark collapsed Accordion panels and inactive ImageSlider slides inert, enforce 24×24 px WCAG 2.2 target sizes and visible focus indicators on Slider, Alert/Toast/Banner dismiss buttons and ImageSlider dots, add reduced-motion rules for Modal and Drawer, link Sidebar group triggers with `aria-controls`, block disabled Sidebar link navigation and localize Rating `aria-valuetext`.
-- Standardize dark-theme surfaces and contrast across NotificationMenu unread rows, FilterToolbar advanced panels, DatePicker popovers, MultiSelect/Combobox dropdowns, DataTable pagination/selection and Tree selection. Align FilterToolbar clear action height with filter chips, show Combobox selected option indicators, add TreeTable toggle focus rings, fix compact mobile table padding and drawer size selectors, and wrap long identifiers in Modal, Drawer, Menu, EmptyState, InlineEdit and DescriptionList on narrow screens.
-
-- Add Storybook examples for bulk assignment and activity history. Localize the screen reader label for Timeline actors.
-- Add TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu with JS factories, declarative hosts, localized defaults, type declarations and Storybook examples.
-- Keep closed menus out of scroll bounds. Fit menus and popovers to viewport edges and support selected menu options.
-- Add table presentation options, loading and DataTable column visibility. Keep selection in sync with search and preserve keyboard focus.
-- Support native form actions, dynamic content and full-width mobile side drawers.
+- Add TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu with vanilla JS factories, declarative hosts, Turkish and English labels, and TypeScript declarations.
+- Add table presentation options, loading states and DataTable column visibility. Support filtered selection across pages.
+- Support dynamic Drawer forms with native validation, footer actions and full-width side panels on mobile.
 - Extend FileUpload with multiple files, validation, removal and application-controlled progress and errors.
 - Add Tree search, bulk expansion, multiple selection and optional cascading checkboxes.
-- Keep focus forwarding local to Searchbar, CopyLink, NumberInput and PinInput in hosts that wrap native focus.
+
+### Fixes and accessibility
+
+- Keep closed menus out of scroll bounds and fit open menus and popovers to the viewport. Preserve keyboard focus in tables and nested overlays.
+- Prevent Escape from closing outer dialogs when dismissing an inner popup. Keep collapsed accordion panels and inactive slides out of the tab order.
+- Improve dark theme contrast, focus indicators, touch targets, reduced motion and wrapping of long identifiers. Localize Timeline and Rating accessibility labels.
+
+### Performance and documentation
+
+- Share overlay scroll locking, avoid repeated DataTable filtering and sorting, index TreeTable rows by ID and remove duplicate CSS declarations.
+- Organize Storybook by component family, preserving earlier links. Add interactive table and selection guides, form and document examples, bulk assignment and activity history.
+- Verify the prepared package version in the publishing workflow instead of incrementing it after tests.
+
+### Upgrading from npm 3.3.0
+
+Load matching CSS and JavaScript bundles. This package includes the 3.3.1 fixes
+and 3.4.0 control sizes. Default buttons and inputs are now 44 px high. Use
+`sm` for 36 px buttons and `lg` for 52 px inputs. Check local sizing overrides
+and remove any workaround that only hides closed menus from table scroll areas.
 
 ## [3.4.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.3.1...v3.4.0) (2026-12-30)
 

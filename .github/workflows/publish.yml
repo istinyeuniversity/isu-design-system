@@ -5,15 +5,13 @@ on:
     types: [published]
   workflow_dispatch:
     inputs:
-      version_type:
-        description: 'Version type'
+      expected_version:
+        description: 'Prepared package version (for example 3.5.0)'
         required: true
-        default: 'patch'
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   publish:
@@ -29,6 +27,18 @@ jobs:
           node-version: '20'
           registry-url: 'https://registry.npmjs.org/'
 
+      - name: Verify prepared version
+        env:
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_EVENT_NAME" = "release" ]; then
+            test "$RELEASE_TAG" = "v$version" || { echo "Expected release tag v$version"; exit 1; }
+          else
+            test "$EXPECTED_VERSION" = "$version" || { echo "Expected package version $version"; exit 1; }
+          fi
+
       - name: Install dependencies
         run: npm ci
 
@@ -43,17 +53,6 @@ jobs:
 
       - name: Smoke test packed tarball
         run: npm run test:pack
-
-      - name: Version bump
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          if [ "${{ github.event.inputs.version_type }}" = "major" ]; then
-            npm version major
-          elif [ "${{ github.event.inputs.version_type }}" = "minor" ]; then
-            npm version minor
-          else
-            npm version patch
-          fi
 
       - name: Publish to NPM
         run: npm publish --access public
