@@ -1394,6 +1394,11 @@ Multi Select and Dual Listbox. Choose a button below a demo to open its story.
 | Table → Hierarchical | `createTreeTable` | Parent and child records share data columns. |
 | Tree | `createTree` | Users browse or select nodes without comparing columns. |
 
+Use **Long Content** under Drawer, Modal or Menu to check how long file names
+wrap. **Record Details** in Drawer and Modal and **Record Actions** in Menu
+share a sample delivery record. Preview and Download use the same local text
+file. The Form examples validate locally and do not submit data to a server.
+
 Use **Navigation → Tabs → Basic** for the public `createTabs` API.
 **Legacy** documents the deprecated direct import from `Navigation.js`.
 

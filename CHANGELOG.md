@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+- Separate layout and long-content examples from working document and form examples in Drawer, Modal and Menu stories.
+
 - Group related Storybook examples, add interactive Table and Selection overviews, and separate legacy tabs while preserving existing story links.
 
 - Standardize Storybook controls, Docs descriptions and long-content examples for TreeTable, EditableTable, DualListbox, FilterToolbar and NotificationMenu, and align README, CLAUDE.md and agent guide catalogs with all declarative `data-isu-*` hosts.

@@ -1,174 +1,108 @@
 import { createButton } from './Button.js';
 import { createDrawer, openDrawer, closeDrawer } from './Drawer.js';
+import { copy, deliveryHistory, documentActions, sampleDocument } from '../../.storybook/document-example.js';
 
 export default {
   title: 'Overlays/Dialogs/Drawer',
   id: 'components-drawer',
   argTypes: {
-    triggerLabel: { control: 'text' },
-    title: { control: 'text' },
-    content: { control: 'text' },
-    side: {
-      control: { type: 'inline-radio' },
-      options: ['left', 'right', 'top', 'bottom'],
-    },
-    size: {
-      control: { type: 'select' },
-      options: ['sm', 'md', 'lg', 'xl'],
-    },
-    closable: { control: 'boolean' },
-    closeOnBackdrop: { control: 'boolean' },
-    closeOnEscape: { control: 'boolean' },
+    side: { control: 'inline-radio', options: ['left', 'right', 'top', 'bottom'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'xl'] },
     onOpen: { action: 'opened' },
     onClose: { action: 'closed' },
   },
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Slide-in side panel with focus-trap, scroll-lock and Escape/backdrop close support. Click the trigger button in the preview to open.',
-      },
-    },
-  },
 };
 
-const Template = ({
-  triggerLabel = 'Open Drawer',
-  title,
-  content,
-  side,
-  size,
-  closable,
-  closeOnBackdrop,
-  closeOnEscape,
-  onOpen,
-  onClose,
-}) => {
-  const trigger = document.createElement('button');
-  trigger.className = 'isu-button isu-button-primary isu-button-md';
-  trigger.textContent = triggerLabel;
-
-  trigger.addEventListener('click', () => {
-    const close = document.createElement('button');
-    close.className = 'isu-button isu-button-secondary isu-button-md';
-    close.textContent = 'Close';
-
+function trigger(label, options) {
+  return createButton({ label, onClick() {
+    const { onOpen, ...settings } = options;
     const drawer = createDrawer({
-      title,
-      content,
-      footer: [close],
-      side,
-      size,
-      closable,
-      closeOnBackdrop,
-      closeOnEscape,
-      onClose,
+      footer: createButton({ label: copy('Kapat', 'Close'), onClick: () => closeDrawer(drawer) }),
+      ...settings,
     });
-
-    close.addEventListener('click', () => closeDrawer(drawer));
-    if (typeof onOpen === 'function') onOpen();
+    onOpen?.();
     openDrawer(drawer);
+  } });
+}
+
+export const Right = ({ triggerLabel, title, content, ...options }) => {
+  const body = document.createElement('p');
+  body.textContent = content || copy('Paneli kapatmak için Escape tuşuna basın.', 'Press Escape to close the drawer.');
+  return trigger(triggerLabel || copy('Paneli aç', 'Open drawer'), {
+    ...options, title: title || copy('Ayrıntılar', 'Details'), content: body,
   });
-
-  return trigger;
 };
-
-const defaultContent = `
-  <p class="isu-body mb-4">
-    Adjust the controls in the panel below to see different drawer configurations.
-  </p>
-  <div class="isu-form-group">
-    <label class="isu-form-label">Search</label>
-    <input class="isu-input" placeholder="Type to search…" />
-  </div>
-  <div class="isu-form-group">
-    <label class="isu-form-label">Notes</label>
-    <textarea class="isu-textarea" placeholder="Your notes…"></textarea>
-  </div>
-`;
-
-export const Right = Template.bind({});
+Right.storyName = 'Default';
 Right.args = {
-  triggerLabel: 'Open Right Drawer',
-  title: 'Right Drawer',
-  content: defaultContent,
-  side: 'right',
-  size: 'md',
-  closable: true,
-  closeOnBackdrop: true,
-  closeOnEscape: true,
+  triggerLabel: '', title: '', content: '', side: 'right', size: 'md',
+  closable: true, closeOnBackdrop: true, closeOnEscape: true,
 };
 
-export const Left = Template.bind({});
-Left.args = {
-  triggerLabel: 'Open Left Drawer',
-  title: 'Left Drawer',
-  content: defaultContent,
-  side: 'left',
-  size: 'md',
-  closable: true,
-  closeOnBackdrop: true,
-  closeOnEscape: true,
-};
+function choices(options) {
+  const bar = document.createElement('div');
+  bar.className = 'isu-filter-toolbar-bar';
+  for (const [label, settings] of options) {
+    bar.append(trigger(label, { ...settings, title: label, content: copy('Panel önizlemesi', 'Drawer preview') }));
+  }
+  return bar;
+}
 
-export const Large = Template.bind({});
-Large.args = {
-  triggerLabel: 'Open Large Drawer',
-  title: 'Large Drawer',
-  content: defaultContent,
-  side: 'right',
-  size: 'lg',
-  closable: true,
-  closeOnBackdrop: true,
-  closeOnEscape: true,
-};
+export const Left = () => choices([
+  [copy('Sol', 'Left'), { side: 'left' }], [copy('Sağ', 'Right'), { side: 'right' }],
+  [copy('Üst', 'Top'), { side: 'top' }], [copy('Alt', 'Bottom'), { side: 'bottom' }],
+]);
+Left.storyName = 'Positions';
 
-export const Bottom = Template.bind({});
-Bottom.args = {
-  triggerLabel: 'Open Bottom Drawer',
-  title: 'Bottom Drawer',
-  content: defaultContent,
-  side: 'bottom',
-  size: 'md',
-  closable: true,
-  closeOnBackdrop: true,
-  closeOnEscape: true,
-};
+export const Large = () => choices(['sm', 'md', 'lg', 'xl'].map(size => [size.toUpperCase(), { size }]));
+Large.storyName = 'Sizes';
 
-export const DocumentDetails = Template.bind({});
-DocumentDetails.args = {
-  ...Right.args,
-  triggerLabel: 'Belge ayrıntıları',
-  title: 'Teslim tutanağı',
-  content: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi_14785236.pdf',
-  size: 'sm',
-};
-
-export const NativeForm = () => createButton({
-  label: 'Personel kaydı oluştur',
-  onClick() {
-    const drawer = createDrawer({
-      title: 'Personel kaydı', formActions: true,
-      content() {
-        const form = document.createElement('form');
-        for (const name of ['Ad', 'Soyad', 'Birim', 'Görev', 'Telefon', 'Şehir', 'Kampüs', 'Bina', 'Kat', 'Oda']) {
-          const label = document.createElement('label');
-          label.className = 'isu-form-label';
-          label.textContent = name;
-          const field = document.createElement('input');
-          field.className = 'isu-input';
-          field.required = true;
-          field.name = name;
-          label.append(field);
-          form.append(label);
-        }
-        form.onsubmit = event => {
-          event.preventDefault();
-          closeDrawer(drawer);
-        };
-        return form;
-      },
-    });
-    openDrawer(drawer);
-  },
+export const DocumentDetails = () => trigger(copy('Teslimat geçmişi', 'Delivery history'), {
+  title: copy('Teslimat geçmişi', 'Delivery history'), size: 'sm', content: deliveryHistory(),
 });
+DocumentDetails.storyName = 'Long Content';
+
+export const NativeForm = () => {
+  const host = document.createElement('div');
+  const status = document.createElement('p');
+  status.setAttribute('role', 'status');
+  host.append(createButton({
+    label: copy('Personel kaydı oluştur', 'Add employee'),
+    onClick() {
+      const form = document.createElement('form');
+      form.className = 'isu-grid';
+      const fields = [
+        copy('Ad', 'First name'), copy('Soyad', 'Last name'), copy('Birim', 'Unit'), copy('Görev', 'Position'),
+        copy('Telefon', 'Phone'), copy('Şehir', 'City'), copy('Kampüs', 'Campus'), copy('Bina', 'Building'),
+        copy('Kat', 'Floor'), copy('Oda', 'Room'),
+      ];
+      for (const name of fields) {
+        const label = document.createElement('label');
+        label.className = 'isu-form-label';
+        label.textContent = name;
+        const field = document.createElement('input');
+        field.className = 'isu-input';
+        field.required = true;
+        field.name = name;
+        label.append(field);
+        form.append(label);
+      }
+      const drawer = createDrawer({ title: copy('Personel kaydı', 'Employee record'), formActions: true, content: form });
+      form.onsubmit = event => {
+        event.preventDefault();
+        status.textContent = copy('Örnek kayıt oluşturuldu', 'Sample record created') + ' · ' + form.elements[0].value + ' ' + form.elements[1].value;
+        closeDrawer(drawer);
+      };
+      openDrawer(drawer);
+    },
+  }), status);
+  return host;
+};
+NativeForm.storyName = 'Form';
+
+export const Bottom = () => {
+  const record = sampleDocument();
+  return trigger(copy('Belge ayrıntıları', 'Document details'), {
+    title: record.title, side: 'bottom', size: 'xl', content: record.details, footer: documentActions(record),
+  });
+};
+Bottom.storyName = 'Record Details';

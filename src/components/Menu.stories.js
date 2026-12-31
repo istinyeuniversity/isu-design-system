@@ -1,6 +1,6 @@
 import { placements } from '../js/behaviors/popup.js';
 import { createMenu } from './Menu.js';
-import { createButton } from './Button.js';
+import { copy, sampleDocument } from '../../.storybook/document-example.js';
 
 const ICON_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
 const ICON_COPY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
@@ -19,69 +19,86 @@ export default {
   },
 };
 
-const Template = ({ placement, onOpenChange }) => {
-  const wrap = document.createElement('div');
-  wrap.style.padding = '6rem 1rem';
-  wrap.style.display = 'flex';
-  wrap.style.justifyContent = placement?.endsWith('end') ? 'flex-end' : 'flex-start';
-
-  wrap.appendChild(
-    createMenu({
-      trigger: createButton({ label: 'Open menu', variant: 'outline' }),
-      placement,
-      onOpenChange,
-      items: [
-        { type: 'label', label: 'Actions' },
-        { label: 'Edit', icon: ICON_EDIT, shortcut: '⌘E', onClick: () => console.log('edit') },
-        { label: 'Duplicate', icon: ICON_COPY, shortcut: '⌘D', onClick: () => console.log('duplicate') },
-        { label: 'Share', icon: ICON_SHARE, onClick: () => console.log('share') },
-        { divider: true },
-        { label: 'Delete', icon: ICON_TRASH, danger: true, shortcut: '⌫', onClick: () => console.log('delete') },
-      ],
-    })
-  );
-  return wrap;
+export const Default = ({ placement, onOpenChange, onAction }) => {
+  const action = (label, icon, danger = false) => ({ label, icon, danger, onClick: () => onAction?.(label) });
+  return createMenu({
+    trigger: copy('İşlemler', 'Actions'), placement, onOpenChange,
+    items: [
+      action(copy('Düzenle', 'Edit'), ICON_EDIT),
+      action(copy('Çoğalt', 'Duplicate'), ICON_COPY),
+      action(copy('Paylaş', 'Share'), ICON_SHARE),
+      { divider: true },
+      action(copy('Sil', 'Delete'), ICON_TRASH, true),
+    ],
+  });
 };
-
-export const Default = Template.bind({});
 Default.args = { placement: 'bottom-start' };
+Default.argTypes = { onAction: { action: 'selected' } };
 
-export const AlignEnd = Template.bind({});
-AlignEnd.args = { placement: 'bottom-end' };
-
-export const OpenUpwards = Template.bind({});
-OpenUpwards.args = { placement: 'top-start' };
-
-export const WithDisabled = () => {
-  const wrap = document.createElement('div');
-  wrap.style.padding = '1rem';
-  wrap.appendChild(
-    createMenu({
-      trigger: createButton({ label: 'User menu', variant: 'primary' }),
-      items: [
-        { label: 'Profile', icon: ICON_EDIT },
-        { label: 'Settings (disabled)', disabled: true },
-        { divider: true },
-        { label: 'Sign out', danger: true },
-      ],
-    })
-  );
-  return wrap;
+export const AlignEnd = () => {
+  const bar = document.createElement('div');
+  bar.className = 'isu-filter-toolbar-bar';
+  bar.style.justifyContent = 'center';
+  bar.style.paddingBlock = '10rem';
+  for (const placement of Object.keys(placements)) {
+    bar.append(createMenu({
+      trigger: placement, placement,
+      items: [{ label: copy('Düzenle', 'Edit') }, { label: copy('Paylaş', 'Share') }],
+    }));
+  }
+  return bar;
 };
-WithDisabled.parameters = { controls: { disable: true }, actions: { disable: true } };
+AlignEnd.storyName = 'Positions';
 
-export const SelectedAndScrollable = () => createMenu({
-  trigger: 'Dönem seç',
-  items: Array.from({ length: 30 }, (_, index) => ({
-    label: (2026 - index) + ' güz dönemi', selected: index === 1, disabled: index === 2,
-  })),
-});
-
-export const DocumentActions = () => createMenu({
-  trigger: 'Belge işlemleri',
+export const WithDisabled = () => createMenu({
+  trigger: copy('Kullanıcı menüsü', 'User menu'),
   items: [
-    { type: 'label', label: 'BAP_2026_Laboratuvar_Malzemeleri_Teslim_Tutanagi_14785236.pdf' },
-    { label: 'Düzenle', icon: ICON_EDIT },
-    { label: 'Kopyala', icon: ICON_COPY },
+    { label: copy('Profil', 'Profile'), icon: ICON_EDIT },
+    { label: copy('Ayarlar', 'Settings'), disabled: true },
+    { divider: true },
+    { label: copy('Çıkış yap', 'Sign out'), danger: true },
   ],
 });
+WithDisabled.storyName = 'Disabled';
+
+export const SelectedAndScrollable = () => createMenu({
+  trigger: copy('Dönem seç', 'Choose term'),
+  items: Array.from({ length: 30 }, (_, index) => ({
+    label: copy((2026 - index) + ' güz dönemi', 'Fall ' + (2026 - index)),
+    selected: index === 1, disabled: index === 2,
+  })),
+});
+SelectedAndScrollable.storyName = 'Selection & Scrolling';
+
+function documentMenu(record, heading, placement) {
+  const menu = createMenu({
+    trigger: copy('Belge işlemleri', 'Document actions'), placement,
+    items: [
+      { type: 'label', label: heading },
+      { label: copy('Önizle', 'Preview'), onClick() {
+        menu.close({ returnFocus: true });
+        record.preview();
+      } },
+      { label: record.download.textContent, onClick: () => record.download.click() },
+    ],
+  });
+  return menu;
+}
+
+export const DocumentActions = () => {
+  const record = sampleDocument();
+  return documentMenu(record, record.name, 'bottom-start');
+};
+DocumentActions.storyName = 'Long Content';
+
+export const OpenUpwards = () => {
+  const record = sampleDocument();
+  const card = document.createElement('div');
+  card.className = 'isu-card isu-grid';
+  const title = document.createElement('h3');
+  title.className = 'isu-heading-4';
+  title.textContent = record.title;
+  card.append(title, record.details, documentMenu(record, record.title, 'top-start'));
+  return card;
+};
+OpenUpwards.storyName = 'Record Actions';
