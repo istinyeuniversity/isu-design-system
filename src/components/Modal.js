@@ -134,6 +134,7 @@ export function createModal({
  */
 export function openModal(modal) {
   if (!modal || !(modal instanceof Element)) return;
+  if (modal.__isuKeyHandler || modal.__isuClosing) return modal;
   if (!modal.isConnected) {
     document.body.appendChild(modal);
   }
@@ -142,17 +143,7 @@ export function openModal(modal) {
   const previouslyFocused = document.activeElement;
   modal.__isuPrevFocus = previouslyFocused;
 
-  // Defer to next frame so transition runs
-  requestAnimationFrame(() => {
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden', 'false');
-  });
-
-  lockScroll();
-
   const dialog = modal.querySelector('.isu-modal-dialog');
-  const focusables = getFocusable(dialog);
-  (focusables[0] || dialog).focus({ preventScroll: true });
 
   const keyHandler = (e) => {
     if (e.defaultPrevented || !isTopOverlay(modal)) return;
@@ -168,6 +159,12 @@ export function openModal(modal) {
   document.addEventListener('keydown', keyHandler);
 
   pushOverlay(modal);
+  lockScroll();
+  modal.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => {
+    if (modal.__isuKeyHandler === keyHandler) modal.classList.add('is-open');
+  });
+  (getFocusable(dialog)[0] || dialog).focus({ preventScroll: true });
   return modal;
 }
 
@@ -178,25 +175,25 @@ export function openModal(modal) {
  */
 export function closeModal(modal) {
   if (!modal || !(modal instanceof Element)) return;
-  if (modal.__isuClosing) return;
+  if (modal.__isuClosing || !modal.__isuKeyHandler) return;
   modal.__isuClosing = true;
   const cfg = modal.__isuModal || {};
 
   modal.classList.remove('is-open');
   modal.setAttribute('aria-hidden', 'true');
 
-  if (modal.__isuKeyHandler) {
-    document.removeEventListener('keydown', modal.__isuKeyHandler);
-    modal.__isuKeyHandler = null;
-  }
+  document.removeEventListener('keydown', modal.__isuKeyHandler);
+  modal.__isuKeyHandler = null;
 
   unlockScroll();
   removeOverlay(modal);
 
   const prev = modal.__isuPrevFocus;
+  modal.__isuPrevFocus = null;
   const transitionMs = 220;
   setTimeout(() => {
     if (modal.parentNode) modal.parentNode.removeChild(modal);
+    modal.__isuClosing = false;
     if (prev && typeof prev.focus === 'function') {
       prev.focus({ preventScroll: true });
     }

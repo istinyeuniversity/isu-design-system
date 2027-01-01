@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.7.0 (2027-01-02)
+
+### Features
+
+- Add DualListbox `getSearch`, `setSearch` and `setSourceItems`. Keep pending checks across filtering and transfer only visible enabled records.
+- Accept `{ notify: false }` in FilterToolbar `setValues` and `clear` to restore filters without triggering application queries.
+- Pass `{ expanded }` to TreeTable folder icon renderers and refresh the icon when its branch changes state.
+- Support `isu-control-*` on FilterToolbar, EditableTable and DualListbox roots and declarative hosts. Existing defaults apply when no size is specified.
+- Add Pagination sizes from XS to XL, wrap controls on narrow screens and align DataTable paging buttons and page-size selects when a control size is supplied.
+- Export `isu-design-system/control-sizes.css` for Tailwind v4 responsive utilities.
+
+### Bug fixes
+
+- Restore Escape handling and focus on repeated Modal opens. Guard duplicate opens and early closes to preserve scroll locking.
+
+### Development
+
+- Update development tools and use Node.js 24 for builds and CI.
+
 ## 3.6.0 (2027-01-01)
 
 ### Features

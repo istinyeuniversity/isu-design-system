@@ -2072,47 +2072,56 @@
   color: var(--text-primary);
   font-family: var(--font-body);
 }
-@utility isu-pagination {
-  @apply flex items-center justify-center space-x-1 mt-8;
-}
-@utility isu-pagination-link {
-  @apply isu-control-sm;
-  @apply inline-flex items-center justify-center px-3 py-2 text-sm font-medium rounded-md transition-colors
-           hover:text-(--isu-primary-text) hover:bg-(--isu-primary)/5;
-  min-width: var(--isu-control-height);
-  min-height: var(--isu-control-height);
-  font-family: var(--font-body);
-  color: var(--text-secondary);
-
-  &:focus-visible {
+/* Set the historical SM default below utility priority. Children inherit
+   the nav's metrics, including responsive overrides from the consumer. */
+@layer components {
+  .isu-pagination,
+  :not(.isu-pagination) > :is(.isu-pagination-link, .isu-pagination-prev, .isu-pagination-next, .isu-pagination-item) {
+    @apply isu-control-sm;
+  }
+  :is(.isu-pagination-link, .isu-pagination-prev, .isu-pagination-next, .isu-pagination-item) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--isu-control-height);
+    min-height: var(--isu-control-height);
+    padding-inline: var(--isu-control-gap);
+    font-family: var(--font-body);
+    font-size: var(--isu-control-font);
+    line-height: var(--isu-control-line);
+  }
+  :is(.isu-pagination-link, .isu-pagination-prev, .isu-pagination-next):focus-visible {
     outline: 2px solid var(--isu-primary);
     outline-offset: 2px;
   }
+  :is(.isu-pagination-prev, .isu-pagination-next) > svg {
+    width: var(--isu-control-icon);
+    height: var(--isu-control-icon);
+  }
+}
+@utility isu-pagination {
+  @apply flex flex-wrap items-center justify-center gap-1 mt-8;
+  min-width: 0;
+}
+@utility isu-pagination-link {
+  @apply font-medium transition-colors hover:text-(--isu-primary-text) hover:bg-(--isu-primary)/5;
+  padding-inline: var(--isu-control-padding);
+  border-radius: var(--isu-control-radius);
+  color: var(--text-secondary);
 
   &.active {
     @apply text-(--isu-primary-text) bg-(--isu-primary)/10;
   }
 }
 @utility isu-pagination-prev {
-  @apply isu-control-sm;
-  @apply inline-flex items-center justify-center px-2 py-2 text-sm hover:text-(--isu-primary-text) transition-colors;
+  @apply hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
-  min-width: var(--isu-control-height);
-  min-height: var(--isu-control-height);
-  font-family: var(--font-body);
 }
 @utility isu-pagination-next {
-  @apply isu-control-sm;
-  @apply inline-flex items-center justify-center px-2 py-2 text-sm hover:text-(--isu-primary-text) transition-colors;
+  @apply hover:text-(--isu-primary-text) transition-colors;
   color: var(--text-muted);
-  min-width: var(--isu-control-height);
-  min-height: var(--isu-control-height);
-  font-family: var(--font-body);
 }
 @utility isu-pagination-item {
-  @apply isu-control-sm;
-  @apply px-2 py-2 text-sm;
-  font-family: var(--font-body);
   color: var(--text-tertiary);
 }
 @utility isu-pagination-ellipsis {
@@ -8115,6 +8124,23 @@
   font-family: var(--font-body);
   width: 100%;
   min-width: 0;
+  /* Unsized tables retain the legacy footer. Scope explicit sizing to this table. */
+  &:is(.isu-control-xs, .isu-control-sm, .isu-control-md, .isu-control-lg, .isu-control-xl) > .isu-data-table-footer {
+    & .isu-data-table-page-btn,
+    & .isu-data-table-page-size select {
+      min-width: var(--isu-control-height);
+      height: var(--isu-control-height);
+      border-radius: var(--isu-control-radius);
+      font-size: var(--isu-control-font);
+      line-height: var(--isu-control-line);
+    }
+    & .isu-data-table-page-btn {
+      width: var(--isu-control-height);
+    }
+    & .isu-data-table-page-size select {
+      padding: 0 var(--isu-control-padding);
+    }
+  }
   /* Fill a height-constrained flex parent (e.g. for stickyHeader to engage). Inert in non-flex parents. */
   flex: 1 1 auto;
   min-height: 0;
@@ -8916,6 +8942,30 @@
 }
 @utility isu-tree-table-actions {
   @apply flex flex-wrap gap-2 mb-3;
+}
+/* A base size opts in. Inherit live metrics only at the control slots so
+   responsive variants work without resizing unrelated nested components. */
+@layer utilities {
+  :is(.isu-control-xs, .isu-control-sm, .isu-control-md, .isu-control-lg, .isu-control-xl) {
+    &:is(.isu-filter-toolbar, .isu-editable-table, .isu-dual-listbox),
+    &[data-isu-filter-toolbar] > .isu-filter-toolbar,
+    &[data-isu-editable-table] > .isu-editable-table,
+    &[data-isu-dual-listbox] > .isu-dual-listbox {
+      & > :is(.isu-filter-toolbar-bar, .isu-filter-toolbar-advanced) > label > :is(.isu-input, .isu-select),
+      & > :is(.isu-filter-toolbar-bar, .isu-filter-toolbar-tags, .isu-editable-table-actions) > :is(.isu-button, .isu-icon-button),
+      & > .isu-table-scroll > table > tbody > tr > td > :is(.isu-input, .isu-select, .isu-button),
+      & > fieldset > .isu-input,
+      & > fieldset > .isu-dual-listbox-actions > .isu-button {
+        --isu-control-height: inherit;
+        --isu-control-font: inherit;
+        --isu-control-line: inherit;
+        --isu-control-padding: inherit;
+        --isu-control-gap: inherit;
+        --isu-control-icon: inherit;
+        --isu-control-radius: inherit;
+      }
+    }
+  }
 }
 @utility isu-editable-table {
   @apply min-w-0;

@@ -54,7 +54,7 @@ types, with defaults and descriptions:
 | `createMultiSelect` | MultiSelect | `ISUMultiSelect` (`.element`) | Checkbox multi-select; enhances a `<select multiple>` or host element |
 | `createFilterSelect` | MultiSelect | `ISUFilterSelect` | Compact multi-select for filter bars |
 | `ISUMultiSelect`, `ISUFilterSelect` | MultiSelect | class | Classes behind the two factories above |
-| `createDualListbox` | DualListbox | `<div>` · getValue, setValue, setSourceFilter, clearSearch, focusSearch | Search and transfer enabled items between two lists. Transfer all respects search. |
+| `createDualListbox` | DualListbox | `<div>` · getValue, setValue, setSourceFilter, setSourceItems, getSearch, setSearch, clearSearch, focusSearch | Search and transfer enabled items between two lists. Transfer all respects search. |
 | `createFilterToolbar` | FilterToolbar | `<div>` · getValues, setValues, clear | Custom fields, advanced filters and chips. The application owns queries and persistence. |
 | `createRequirementCheck` | RequirementCheck | `<div>` | One met/unmet rule line (e.g. password rules) |
 
@@ -78,7 +78,7 @@ types, with defaults and descriptions:
 | Export | Module | Returns / instance | Use for |
 |---|---|---|---|
 | `createModal` | Modal | `<div>` | Dialog; open with `openModal(el)`, close with `closeModal(el)` |
-| `openModal`, `closeModal` | Modal | — | Open (appends to `body` if needed, traps focus) / close |
+| `openModal`, `closeModal` | Modal | — | Open and trap focus. Reopen the same element after closing completes. Calls to open while open or closing are ignored. |
 | `confirmModal` | Modal | `Promise<boolean>` | Yes/no confirmation |
 | `createDrawer` | Drawer | `<div>` | Side panel with optional formActions and Element factory content. `openDrawer(el)` / `closeDrawer(el)` |
 | `openDrawer`, `closeDrawer` | Drawer | — | Open / close a drawer |
@@ -179,11 +179,56 @@ For bulk actions, compose DataTable selection with Select and Button as in
 and Chip as in `Timeline.stories.js` (ActivityFeed). Keep assignment rules,
 mention suggestions and guided tour targets in the application.
 
+## Sizing grouped controls
+
+```js
+const toolbar = ISU.createFilterToolbar({ filters });
+const editor = ISU.createEditableTable({ columns, rows });
+const picker = ISU.createDualListbox({ items });
+
+for (const root of [toolbar, editor, picker]) {
+  root.classList.add('isu-control-md', 'lg:pointer-fine:isu-control-xs');
+}
+```
+
+Use one base class (XS through XL) on each root. It sets the size of the built-in fields
+and buttons, including new rows, the clear action and direct ISU toolbar action buttons.
+Remove the size classes to restore the original defaults. These three factories have
+no size option. Leave nested custom widgets, chips, checkboxes and row density independent.
+See [Tailwind v4 control sizes](theming.md#tailwind-v4-control-sizes) for responsive variants.
+
+### TypeScript
+
+For individual controls, reuse the size type from the public button options.
+
+```ts
+import { createButton, createPagination } from 'isu-design-system';
+import type { ButtonOptions } from 'isu-design-system/src/components/Button.js';
+
+const size: ButtonOptions['size'] = 'sm';
+const save = createButton({ label: 'Save', size });
+const pager = createPagination({ total: 12, size });
+```
+
+## Pagination sizes
+
+```js
+const pager = ISU.createPagination({ current: 2, total: 12, size: 'xs' });
+const table = ISU.createDataTable({ columns, rows, pageSize: 10, pageSizeOptions: [10, 25] });
+table.classList.add('isu-control-md', 'lg:pointer-fine:isu-control-xs');
+```
+
+Pagination accepts `xs`, `sm` (default), `md`, `lg` and `xl`. DataTable keeps its original
+footer unless a base control class is present. This controls the pager and page-size
+select independently of row density. The example uses the same responsive rule as the grouped controls above.
+
 ## Template integration
 
 ### Migrating from 3.5.0
 
-Upgrade to 3.6.0 or later before removing these application workarounds.
+The workarounds below have replacements in 3.6.0. Use 3.7.0 or later for
+`getSearch`, `setSearch`, `setSourceItems`, silent filter updates, state-aware
+folder icons, responsive composite sizing and the public Tailwind CSS export.
 
 | Template script | Code to retire | Keep in the application |
 | --- | --- | --- |
@@ -203,7 +248,7 @@ without a validator. Use `clear()` only when resetting both files and errors.
 
 **DualListbox** accepts the complete member list. Keep department membership in
 the application. Changing the source predicate preserves both queries, assigned
-members and pending target checks. Use either `'source'` or `'target'` for search
+members and pending checks on both sides. Use either `'source'` or `'target'` for search
 methods. See the TeamAssignment story for a transfer callback.
 
 ```js
@@ -211,6 +256,20 @@ picker.setSourceFilter(item => departmentIds.has(item.id))
 picker.clearSearch('source') // after a transfer
 picker.setSourceFilter(null) // on department reset
 picker.focusSearch('target')
+```
+
+Use `setSourceItems` when the candidate dataset changes. Use stable unique IDs.
+Existing assignments retain their labels and order, including members outside
+the new dataset. Returning a member only makes them available if their ID is
+in the current dataset. Replacing candidates drops pending checks for removed
+or disabled IDs. Searches and filters only hide nonmatching rows, so pending checks
+return when visible again. Transfers affect visible enabled rows only.
+Search and candidate updates never call `onChange`.
+
+```js
+const query = picker.getSearch('source')
+picker.setSourceItems([{ id: 1, label: 'Ada' }, { id: 2, label: 'Can' }])
+picker.setSearch('target', query)
 ```
 
 **FilterToolbar** uses the field formatter for the tag and its remove button.
@@ -234,6 +293,15 @@ const toolbar = createFilterToolbar({
 })
 ```
 
+Programmatic filter changes notify by default, including repeated values.
+When restoring application state, suppress callbacks with the optional second
+argument. Controls and chips still update. User edits continue to notify.
+
+```js
+toolbar.setValues({ from: '2027-01-01' }, { notify: false })
+toolbar.clear({ notify: false })
+```
+
 **NotificationMenu** renders a native link for
 `createNotificationMenu({ viewAllHref: './notifications.html' })`. Relative
 links resolve against the document base. Only HTTP(S) destinations are allowed.
@@ -251,8 +319,17 @@ const table = createEditableTable({
 })
 ```
 
-**TreeTable** accepts `showFolderIcons: true, folderIcon: row => makeFolderSvg(row),
-toggleOnLabel: true`. Return a fresh decorative SVG element for each branch.
+**TreeTable** calls the icon renderer on initial render and when that branch
+changes state. Return a fresh decorative SVG each time. Existing renderers
+can ignore the second argument.
+
+```js
+const tree = createTreeTable({
+  columns, rows, showFolderIcons: true, toggleOnLabel: true,
+  folderIcon: (row, { expanded }) => expanded ? openFolderSvg(row) : closedFolderSvg(row),
+})
+```
+
 The icon and label share the disclosure button's keyboard action. Keep links
 and buttons in custom labels independent.
 

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_version:
-        description: 'Prepared package version (for example 3.6.0)'
+        description: 'Prepared package version (for example 3.7.0)'
         required: true
         type: string
 
@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org/'
 
       - name: Verify prepared version

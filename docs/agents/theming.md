@@ -127,6 +127,24 @@ an error. The colors are for bars and lines, not for text.
 must not call Google (privacy policy, offline intranet) should self-host the
 two fonts and override nothing else: the CSS refers to them by family name.
 
+## Tailwind v4 control sizes
+
+Load `isu-design-system/dist/isu.css` once at the app root. Add the following line to
+the CSS file that already imports Tailwind, after the imports.
+
+```css
+@reference "isu-design-system/control-sizes.css";
+```
+
+Keep full class names in files scanned by Tailwind. For example,
+`isu-control-md lg:pointer-fine:isu-control-xs` uses MD by default and XS from
+the `lg` breakpoint (64rem by default) when the primary pointer is fine.
+On hybrid devices the primary pointer determines which rule applies.
+Use a base class even if you only want to override large screens.
+
+The reference exposes size utilities without emitting a second copy of the library.
+Use the public package path so changes to the generated files do not affect the app.
+
 ## Tailwind preset
 
 For apps that use Tailwind themselves:

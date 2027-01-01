@@ -166,3 +166,49 @@ it('only reuses keyboard-accessible controls as context menu targets', () => {
   expect(Array.from(table.querySelectorAll('tbody tr'), row => row.getAttribute('tabindex')))
     .toEqual(['0', '0', '0', null]);
 });
+
+it('allows silent updates without suppressing later filter callbacks or the close guard', () => {
+  const onChange = vi.fn();
+  const beforeClose = vi.fn(() => false);
+  const bar = createFilterToolbar({ filters: [{ key: 'unit', label: 'Unit', advanced: true }], onChange, beforeClose });
+  const toggle = bar.querySelector('[aria-expanded]');
+  toggle.click();
+  bar.setValues({ unit: 'Library' }, { notify: false });
+  expect(bar.querySelector('.isu-chip').textContent).toContain('Library');
+  toggle.click();
+  expect(beforeClose).toHaveBeenCalledWith({ query: '', unit: 'Library' });
+  bar.clear({ notify: false });
+  expect(bar.querySelector('.isu-chip')).toBeNull();
+  expect(onChange).not.toHaveBeenCalled();
+  bar.setValues({ query: 'Ada' });
+  bar.clear();
+  expect(onChange).toHaveBeenCalledTimes(2);
+});
+
+it('updates folder icons only when their own expanded state changes and keeps disclosure focus', () => {
+  const folderIcon = vi.fn((row, { expanded }) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.dataset.state = expanded ? 'open' : 'closed';
+    return svg;
+  });
+  const tree = createTreeTable({
+    rows: [1, 2].map(id => ({ id, name: String(id), children: [{ id: id + 2 }] })),
+    columns: [{ key: 'name', label: 'Name' }], defaultExpanded: [1],
+    showFolderIcons: true, folderIcon, toggleOnLabel: true,
+  });
+  document.body.append(tree);
+  const states = () => Array.from(tree.querySelectorAll('svg'), svg => svg.dataset.state);
+  const button = tree.querySelector('tbody button');
+  expect(states()).toEqual(['open', 'closed']);
+  tree.querySelector('svg').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  expect(document.activeElement).toBe(button);
+  expect(states()).toEqual(['closed', 'closed']);
+  expect(folderIcon).toHaveBeenCalledTimes(3);
+  tree.expandAll();
+  tree.expandAll();
+  expect(states()).toEqual(['open', 'open']);
+  expect(folderIcon).toHaveBeenCalledTimes(5);
+  tree.collapseAll();
+  expect(states()).toEqual(['closed', 'closed']);
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+});

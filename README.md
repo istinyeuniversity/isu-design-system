@@ -3,7 +3,7 @@
 [![Build](https://github.com/istinye-university/isu-design-system/actions/workflows/build.yml/badge.svg)](https://github.com/istinye-university/isu-design-system/actions)
 [![npm version](https://img.shields.io/npm/v/isu-design-system.svg)](https://www.npmjs.com/package/isu-design-system)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-3.x-38BDF8?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind-4.x-38BDF8?logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
 
 Official design system for Istinye University. A Tailwind CSS-based component library and style guide with comprehensive documentation.
 
@@ -445,7 +445,11 @@ Full list: `createTreeTable`, `createEditableTable`, `createDualListbox`, `creat
 - Statik çıktı: `npm run build-storybook`
 - Storybook Docs içinde “Examples/Showcase” sayfasında canlı önizleme + kod snippet’leri (Canvas + Source) görebilirsiniz.
 
-### With Tailwind CSS Preset
+### Tailwind CSS v4
+
+Load the compiled stylesheet once. For responsive variants, add the [control size reference](#control-sizes) to your Tailwind input.
+
+### Tailwind CSS v3 preset
 ```javascript
 // tailwind.config.js
 module.exports = {
@@ -459,7 +463,7 @@ module.exports = {
 }
 ```
 
-### With Tailwind CSS (Custom)
+### Tailwind CSS v3 custom preset
 ```javascript
 // tailwind.config.js
 const isuPreset = require('isu-design-system/tailwind-preset.js');
@@ -881,6 +885,9 @@ TreeTable uses unique row IDs and nested children (override `rowKey` and
 disclosure button. Enter or Space toggles it. Cell renderers return text,
 numbers or live Elements. Keep totals and formatting in application code.
 
+With `showFolderIcons: true`, TreeTable accepts `folderIcon(row, { expanded })`
+for a fresh SVG on each branch state change. See the Custom Folder Icons story.
+
 EditableTable edits flat rows locally. Use `addRow(row)`, `removeRow(index)`,
 `getRows()`, `save()` and `cancel()`. Tab follows native controls. Enter advances
 from input fields and Escape restores the value on focus. Columns without
@@ -912,6 +919,10 @@ Use `setSourceFilter(predicate)` to narrow candidates while preserving target
 checks. Pass `null` to reset the filter. Both `clearSearch(side)` and
 `focusSearch(side)` accept `'source'` or `'target'`.
 
+Use `getSearch(side)` and `setSearch(side, text)` to manage queries without
+dispatching events. Replace candidates with `setSourceItems(items)`. Filtering
+preserves pending checks and transfers affect visible enabled records only.
+
 ### FilterToolbar and NotificationMenu
 
 ```js
@@ -936,6 +947,8 @@ FilterToolbar accepts existing native input/select elements through
 `control`. Read `getValues()`, replace criteria with `setValues(values)`, or call
 `clear()`. Search uses
 `query` unless configured with another key. Keep table view options separate.
+Pass `{ notify: false }` to `setValues(values, options)` or `clear(options)`
+to restore filters without triggering an application query.
 Use a field's `formatValue` for display and return false from `beforeClose(values)`
 to keep the advanced panel open. Supply `viewAllHref` on NotificationMenu for
 a native link to the inbox. Keep `onViewAll` alone for a callback button.
@@ -1235,9 +1248,11 @@ Use arrows to navigate and Space to toggle selection.
 
 ## 🛠️ Development
 
+Use Node.js 24 for development and CI.
+
 ```bash
-# Install dependencies
-npm install
+# Install locked dependencies
+npm ci
 
 # Build design tokens from JSON
 npm run tokens
@@ -1261,7 +1276,7 @@ Design tokens are managed via [Style Dictionary](https://styledictionary.com/) a
 
 ### Control sizes
 
-Use the same `size` on controls in a row. Input, Select, Combobox, MultiSelect, Searchbar, DatePicker, DateRangePicker, NumberInput, PinInput, CopyLink, Button, ToggleGroup and IconButton share the scale in `tokens/layout.json`. Sizes below assume a 16px root font.
+In Storybook, open **Forms → Control Sizes → Toolbar** to compare sizes or **Responsive Controls** to try grouped controls. Sizes below assume a 16px root font.
 
 | Size | Height | Font / line | Inline padding | Icon | Gap | Radius |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -1276,11 +1291,31 @@ const size = 'sm';
 toolbar.append(ISU.createSearchbar({ size }), ISU.createButton({ label: 'Ara', size }));
 ```
 
-In HTML, add `isu-control-sm` to an input or a control wrapper. Existing component modifiers such as `isu-button-sm` use the same tokens. Textareas and native list boxes retain their row count. Labels can wrap. Pagination uses compact controls, while the default button skeleton follows `md`. Badges, avatars, switches and floating actions retain their own scales.
+| Component | How to size it |
+| --- | --- |
+| Input, Select, Textarea, Button, IconButton, Searchbar, NumberInput, PinInput, CopyLink, ToggleGroup, Combobox, MultiSelect, FilterSelect, DatePicker, DateRangePicker | Pass `size` to the factory. The default is `md`. Textareas and native list boxes keep their row count. |
+| Pagination | Pass `size` or add a class to the nav. Defaults to `sm` and wraps on narrow screens. |
+| FilterToolbar, EditableTable, DualListbox | Add one base class to the factory root or declarative host. Fields and action buttons follow it, including newly rendered controls. |
+| DataTable | Add one base class to the root for paging buttons and the page-size select. Use `density` separately for rows. |
+
+In HTML, use `<input class="isu-input isu-control-sm">`. Existing modifiers such as `isu-button-sm` use the same tokens. Omitting the root class preserves the original sizes of grouped controls. Modal and Drawer sizes apply to their panels. Badges, avatars, switches and floating actions retain their own scales.
+
+For Tailwind v4, load the compiled ISU stylesheet once and reference the size utilities in the application's Tailwind input. Keep the base size on the component and use a literal responsive class so Tailwind can detect it.
+
+```css
+@reference "isu-design-system/control-sizes.css";
+```
+
+```js
+const pager = ISU.createPagination({ size: 'md', total: 12 });
+pager.classList.add('lg:pointer-fine:isu-control-xs');
+```
+
+See the [Vanilla JS and TypeScript examples](docs/agents/vanilla.md#sizing-grouped-controls) and [Tailwind setup](docs/agents/theming.md#tailwind-v4-control-sizes).
 
 **Migration:** The default button height increases from 36px to 44px. Use `sm` to keep 36px or `xs` for the previous 28px small button. The default text input decreases from 52px to 44px. Use `lg` for 52px. Load matching JS and CSS bundles.
 
-Run `npm run test:sizes` to build the bundles and measure controls in light and dark themes with headless Chrome. The same command checks seven integration stories at five viewport widths in Turkish and English in both themes. Set `CHROME_BIN` to use a different Chrome or Chromium executable.
+Run `npm run test:sizes` to build the bundles and measure controls in light and dark themes with headless Chrome. The same command checks integration stories at five viewport widths in Turkish and English in both themes. Set `CHROME_BIN` to use a different Chrome or Chromium executable.
 
 ### Token Sources
 - `tokens/colors.json` - Color palette definitions
@@ -1426,9 +1461,9 @@ A push to `main` only runs build and package checks. Prepare the version in
 The npm maintainer can publish the prepared version **once** using either route.
 
 - Publish a GitHub release from the prepared commit with a matching tag such as
-  `v3.6.0`. Publishing the release triggers the npm workflow automatically.
+  `v3.7.0`. Publishing the release triggers the npm workflow automatically.
 - Alternatively, run **Actions → Publish to NPM** on the prepared ref and enter
-  the exact package version such as `3.6.0` in `expected_version`.
+  the exact package version such as `3.7.0` in `expected_version`.
 
 Both routes require the repository secret `NPM_TOKEN` and reject a mismatched
 version before building. Neither route increments the version. Do not run

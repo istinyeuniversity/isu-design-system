@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { getConfig, t, warnDeprecated } from '../js/config.js';
 
 const CHEVRON_LEFT = '<svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>';
@@ -55,6 +56,7 @@ export function createBreadcrumb({ items = [], ariaLabel } = {}) {
 
 /**
  * @typedef {object} PaginationOptions
+ * @property {import('../js/control-size.js').ControlSize} [size='sm']
  * @property {number} [current=1] Current page (1-based).
  * @property {number} [total=10] Number of pages.
  * @property {boolean} [showPrevNext=true]
@@ -78,6 +80,7 @@ export function createBreadcrumb({ items = [], ariaLabel } = {}) {
  * @returns {HTMLElement & PaginationInstance}
  */
 export function createPagination({
+  size,
   current = 1,
   total = 10,
   showPrevNext = true,
@@ -88,6 +91,7 @@ export function createPagination({
 } = {}) {
   const pagination = /** @type {HTMLElement & PaginationInstance} */ (document.createElement('nav'));
   pagination.className = 'isu-pagination';
+  if (controlSizes.includes(size)) pagination.classList.add('isu-control-' + size);
   pagination.setAttribute('aria-label', ariaLabel);
 
   let page = clampPage(current, total);

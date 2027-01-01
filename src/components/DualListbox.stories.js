@@ -1,3 +1,4 @@
+import { createButton } from './Button.js';
 import { currentLocale } from '../js/config.js';
 import { createDualListbox } from './DualListbox.js';
 
@@ -73,5 +74,32 @@ export const TeamAssignment = () => {
   });
   unit.onchange = () => picker.setSourceFilter(unit.selectedIndex ? item => item.description === unit.value : null);
   host.append(unit, picker);
+  return host;
+};
+
+export const StateManagement = () => {
+  const en = currentLocale('tr') === 'en';
+  const host = document.createElement('div');
+  const candidates = [{ id: 1, label: 'Ada' }, { id: 2, label: 'Deniz' }];
+  const picker = createDualListbox({
+    items: [...candidates, { id: 3, label: 'Ece' }],
+    value: [3],
+  });
+  const refresh = createButton({
+    label: en ? 'Add Can to candidates' : 'Can’ı adaylara ekle',
+    onClick() {
+      picker.setSourceItems([...candidates, { id: 4, label: 'Can' }]);
+      refresh.disabled = true;
+    },
+  });
+  const search = createButton({
+    variant: 'outline', label: en ? 'Swap searches' : 'Aramaları değiştir',
+    onClick() {
+      const left = picker.getSearch('source');
+      picker.setSearch('source', picker.getSearch('target'));
+      picker.setSearch('target', left);
+    },
+  });
+  host.append(picker, refresh, search);
   return host;
 };

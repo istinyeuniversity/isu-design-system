@@ -13,14 +13,14 @@ export default {
 };
 
 function trigger(label, { onOpen, content, ...settings }) {
+  const body = document.createElement('p');
+  if (typeof content === 'string') body.textContent = content;
+  const modal = createModal({
+    content: content instanceof Element ? content : body,
+    footer: createButton({ label: copy('Kapat', 'Close'), onClick: () => closeModal(modal) }),
+    ...settings,
+  });
   return createButton({ label, onClick() {
-    const body = document.createElement('p');
-    if (typeof content === 'string') body.textContent = content;
-    const modal = createModal({
-      content: content instanceof Element ? content : body,
-      footer: createButton({ label: copy('Kapat', 'Close'), onClick: () => closeModal(modal) }),
-      ...settings,
-    });
     onOpen?.();
     openModal(modal);
   } });

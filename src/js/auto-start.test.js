@@ -3,7 +3,7 @@
 // When auto-init runs, checked on real page loads: each test loads a page in
 // its own jsdom window, with the bundle and the app code as separate scripts.
 import { build } from 'esbuild';
-import { JSDOM, ResourceLoader, VirtualConsole } from 'jsdom';
+import { JSDOM, requestInterceptor, VirtualConsole } from 'jsdom';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const MARKUP = '<div data-isu-copy-link data-url="http://localhost/x"></div>';
@@ -36,16 +36,14 @@ beforeAll(async () => {
 
 afterEach(() => openPage?.window.close());
 
-class Scripts extends ResourceLoader {
-  constructor(files) {
-    super();
-    this.files = files;
-  }
-
-  fetch(url) {
-    const { pathname } = new URL(url);
-    return Promise.resolve(Buffer.from(this.files[pathname]));
-  }
+function scripts(files) {
+  return requestInterceptor(request => {
+    const { origin, pathname } = new URL(request.url);
+    if (origin !== 'http://localhost' || !Object.hasOwn(files, pathname)) {
+      return new Response(null, { status: 404 });
+    }
+    return new Response(files[pathname], { headers: { 'Content-Type': 'text/javascript' } });
+  });
 }
 
 // Browsers run deferred and module scripts while readyState is `interactive`;
@@ -68,7 +66,7 @@ function open({ head = '', body = MARKUP, app = '', files = {}, navigationTiming
   openPage = new JSDOM(`<!DOCTYPE html><html><head>${head}</head><body>${body}</body></html>`, {
     url: 'http://localhost/',
     runScripts: 'dangerously',
-    resources: new Scripts({ '/isu.js': isuJs, '/app.js': app, ...files }),
+    resources: { interceptors: [scripts({ '/isu.js': isuJs, '/app.js': app, ...files })] },
     virtualConsole,
     beforeParse(window) {
       emulateDeferredReadyState(window);

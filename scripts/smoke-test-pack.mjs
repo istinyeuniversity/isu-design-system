@@ -4,7 +4,7 @@
 // Check the package without installing dependencies in the consumer.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,27 @@ function importEntry(specifier, check) {
   }
 }
 
+// Resolve the public CSS export from the tarball, using the project's Tailwind v4 CLI.
+function checkControlUtilities() {
+  symlinkSync(join(repoRoot, 'node_modules/tailwindcss'), join(consumerModules, 'tailwindcss'), 'junction');
+  writeFileSync(join(consumerDir, 'layout.css'), `
+    @import "tailwindcss/theme.css" layer(theme);
+    @import "tailwindcss/utilities.css" layer(utilities) source(none);
+    @reference "isu-design-system/control-sizes.css";
+    @source inline("isu-control-md lg:pointer-fine:isu-control-xs");
+  `);
+  const output = execFileSync(process.execPath, [
+    join(repoRoot, 'node_modules/@tailwindcss/cli/dist/index.mjs'), '-i', 'layout.css',
+  ], { cwd: consumerDir, encoding: 'utf8' });
+  if (!output.includes('.isu-control-md') || !output.includes('lg\\:pointer-fine\\:isu-control-xs') ||
+      !output.includes('64rem') || !output.includes('pointer: fine') ||
+      !output.includes('--isu-control-height: 1.75rem') || !output.includes('--isu-control-height: 2.75rem') ||
+      /\.isu-(button|pagination|control-xl)|@font-face|fonts\.googleapis/.test(output)) {
+    throw new Error('Expected only the requested control utilities and responsive variants in layout.css');
+  }
+  console.log('  ok   isu-design-system/control-sizes.css (Tailwind v4 @reference)');
+}
+
 // Compiles a consumer TypeScript file against the unpacked package, so the
 // published `types` conditions and the JSDoc-generated declarations are
 // checked the way an app sees them. `@ts-expect-error` lines must fail.
@@ -37,6 +58,7 @@ function checkTypes() {
   writeFileSync(join(typesDir, 'consumer.ts'), `
 import ISU, { createPopover, toast, createDateRangePicker, createButton, createDataTable, createPagination, configure, setTheme, toggleTheme, onThemeChange } from 'isu-design-system';
 import { createModal } from 'isu-design-system/src/components/Modal.js';
+import type { ButtonOptions } from 'isu-design-system/src/components/Button.js';
 import { initTheme, getTheme as getThemeOnly } from 'isu-design-system/src/js/theme.js';
 
 const popover = createPopover({ trigger: 'Help', content: document.createElement('form'), placement: 'top-end' });
@@ -57,7 +79,11 @@ range.setValue({ start: '2026-12-01', end: '2026-12-15' });
 range.getValue()?.end.getDate();
 // @ts-expect-error a partial range cannot be committed
 range.setValue({ start: new Date() });
-const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primary' });
+const size: ButtonOptions['size'] = 'sm';
+const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primary', size });
+createPagination({ total: 12, size });
+// @ts-expect-error grouped controls use a root class
+ISU.createFilterToolbar({ size });
 const table = createDataTable<{ id: number; name: string }>({
   columns: [{ key: 'name', label: 'Name', sortable: true }],
   rows: [{ id: 1, name: 'Ada' }],
@@ -66,7 +92,11 @@ const table = createDataTable<{ id: number; name: string }>({
 });
 table.setPage(2);
 ISU.createTreeTable<{ id: number }>({
-  showFolderIcons: true, toggleOnLabel: true, folderIcon: () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+  showFolderIcons: true, toggleOnLabel: true, folderIcon: (row, { expanded }) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.dataset.state = expanded ? row.id.toFixed() : 'closed';
+    return svg;
+  },
   columns: [{ key: 'id', label: 'ID', render: row => row.id.toFixed() }],
 }).expandAll();
 ISU.createEditableTable({ columns: [{ key: 'n', label: 'N', editor: 'number' }] }).addRow({ n: 2 });
@@ -76,15 +106,23 @@ ISU.createEditableTable({ columns: [{ key: 'name', label: 'Name', editor: 'text'
 const picker = ISU.createDualListbox({ value: [1] });
 picker.setSourceFilter(item => item.label.startsWith('A'));
 picker.setSourceFilter(null);
+picker.setSourceItems([{ id: 1, label: 'Ada' }]);
+picker.setSearch('source', picker.getSearch('target'));
+// @ts-expect-error a search must name a valid side
+picker.getSearch('both');
 picker.clearSearch('source');
 picker.focusSearch('target');
 const ids: string[] = picker.getValue();
-ISU.createFilterToolbar({ filters: [{ key: 'date', label: 'Date', formatValue: value => String(value) }],
+const toolbar = ISU.createFilterToolbar({ filters: [{ key: 'date', label: 'Date', formatValue: value => String(value) }],
   beforeClose: values => !!values.date });
+toolbar.setValues({ date: '2027-01-01' }, { notify: false });
+toolbar.clear({ notify: false });
 ISU.createFileUpload({ validateFile: (file, accepted) => accepted.includes(file) ? 'Duplicate' : undefined });
 ISU.createFilterToolbar({ onChange: values => Object.keys(values) }).setValues({ unit: ids });
 const unread: number = ISU.createNotificationMenu({ viewAllHref: '/notifications', items: [{ id: 1, title: 'One' }] }).getUnreadCount();
-const page: number = createPagination({ total: 5 }).getPage();
+const page: number = createPagination({ total: 5, size: 'xs' }).getPage();
+// @ts-expect-error pagination follows the five control sizes
+createPagination({ size: 'compact' });
 configure({ locale: 'en', labels: { 'common.close': 'Close' } });
 const modal: HTMLDivElement = createModal({ title: 'Hi' });
 ISU.createAlert({ variant: 'success' });
@@ -228,6 +266,7 @@ try {
     process.exitCode = 1;
   }
 
+  checkControlUtilities();
   console.log('Type declarations of the vanilla entry:');
   checkTypes();
 

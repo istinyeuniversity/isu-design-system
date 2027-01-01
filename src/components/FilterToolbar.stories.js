@@ -1,3 +1,4 @@
+import { createButton } from './Button.js';
 import { currentLocale } from '../js/config.js';
 import { createFilterToolbar } from './FilterToolbar.js';
 
@@ -72,4 +73,31 @@ export const DateRange = () => {
     },
     beforeClose: () => end.reportValidity(),
   });
+};
+
+export const SilentUpdates = () => {
+  const en = currentLocale('tr') === 'en';
+  const host = document.createElement('div');
+  const count = document.createElement('output');
+  let changes = 0;
+  const report = () => { count.textContent = (en ? 'Queries sent: ' : 'Gönderilen sorgu: ') + changes; };
+  const toolbar = createFilterToolbar({
+    onChange() {
+      changes++;
+      report();
+    },
+    actions: [
+      createButton({
+        label: en ? 'Restore without querying' : 'Sorgulamadan geri yükle',
+        onClick: () => toolbar.setValues({ query: en ? 'Library' : 'Kütüphane' }, { notify: false }),
+      }),
+      createButton({
+        variant: 'outline', label: en ? 'Clear without querying' : 'Sorgulamadan temizle',
+        onClick: () => toolbar.clear({ notify: false }),
+      }),
+    ],
+  });
+  report();
+  host.append(toolbar, count);
+  return host;
 };

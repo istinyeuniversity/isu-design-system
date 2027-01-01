@@ -1,3 +1,4 @@
+import { controlSizes } from '../js/control-size.js';
 import { currentLocale } from '../js/config.js';
 import { createSelect } from './Input.js';
 import { createButton } from './Button.js';
@@ -356,4 +357,32 @@ export const RowContextMenu = () => {
       action.menu.open();
     },
   });
+};
+
+export const PaginationSizes = () => {
+  const en = currentLocale('tr') === 'en';
+  const host = document.createElement('div');
+  const label = document.createElement('label');
+  label.textContent = en ? 'Pagination size' : 'Sayfalama boyutu';
+  const size = createSelect({
+    options: controlSizes.map(value => ({ label: value.toUpperCase(), value })),
+    value: 'sm',
+  });
+  const table = createDataTable({
+    rows: facultyData, pageSize: 5, pageSizeOptions: [5, 10, 20],
+    columns: [
+      { key: 'name', label: en ? 'Name' : 'Ad soyad' },
+      { key: 'department', label: en ? 'Department' : 'Bölüm' },
+    ],
+  });
+  let current = 'isu-control-sm';
+  table.classList.add(current);
+  size.addEventListener('change', () => {
+    const next = 'isu-control-' + size.value;
+    table.classList.replace(current, next);
+    current = next;
+  });
+  label.append(size);
+  host.append(label, table);
+  return host;
 };

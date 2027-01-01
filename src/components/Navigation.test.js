@@ -12,6 +12,22 @@ function pageButtons(nav) {
 }
 
 describe('createPagination', () => {
+  it.each(['xs', 'sm', 'md', 'lg', 'xl'])('keeps %s sizing on the nav through page changes', size => {
+    const nav = createPagination({ size, current: 2, total: 12 });
+    document.body.append(nav);
+    nav.querySelector('.isu-pagination-next').click();
+    expect(nav.classList.contains('isu-control-' + size)).toBe(true);
+    expect(document.activeElement).toBe(nav.querySelector('[aria-current=page]'));
+    nav.setTotal(1);
+    expect(nav.classList.contains('isu-control-' + size)).toBe(true);
+    expect(nav.querySelector('.isu-pagination-next')).toBeNull();
+  });
+
+  it('keeps the default class list and ignores unsupported sizes', () => {
+    expect(createPagination().className).toBe('isu-pagination');
+    expect(createPagination({ size: 'bad class' }).className).toBe('isu-pagination');
+  });
+
   it('calls onPageChange and moves the current page on click', () => {
     const onPageChange = vi.fn();
     const nav = createPagination({ current: 1, total: 10, onPageChange });

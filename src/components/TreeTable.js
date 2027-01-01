@@ -12,7 +12,7 @@ import { t } from '../js/config.js';
  * @property {string} [childrenKey]
  * @property {(string|number)[]} [defaultExpanded]
  * @property {boolean} [showFolderIcons]
- * @property {(row: Row) => Element} [folderIcon] Returns a fresh decorative icon.
+ * @property {(row: Row, state: {expanded: boolean}) => Element} [folderIcon] Returns a fresh decorative icon.
  * @property {boolean} [toggleOnLabel]
  * @property {string} [ariaLabel]
  * @property {'compact'|'comfortable'} [density]
@@ -80,7 +80,8 @@ export function createTreeTable({
       if (showFolderIcons && node.branch) {
         const folder = document.createElement('span');
         folder.setAttribute('aria-hidden', 'true');
-        folder.append(folderIcon ? folderIcon(row) : '📁');
+        if (folderIcon) node.updateIcon = () => folder.replaceChildren(folderIcon(row, { expanded: node.open }));
+        else folder.textContent = '📁';
         line.append(folder);
       }
       if (toggleOnLabel && node.branch) {
@@ -103,7 +104,10 @@ export function createTreeTable({
     const active = focused && body.contains(focused) ? nodes.find(node => node.tr.contains(focused)) : null;
     for (const node of nodes) {
       node.tr.hidden = !!node.parent && (node.parent.tr.hidden || !node.parent.open);
-      node.button?.setAttribute('aria-expanded', String(node.open));
+      if (node.button && node.button.getAttribute('aria-expanded') !== String(node.open)) {
+        node.button.setAttribute('aria-expanded', String(node.open));
+        node.updateIcon?.();
+      }
     }
     if (active?.tr.hidden) {
       let ancestor = active.parent;

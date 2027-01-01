@@ -26,10 +26,11 @@ let sequence = 0;
  */
 
 /**
+ * @typedef {{notify?: boolean}} FilterUpdateOptions
  * @typedef {object} FilterToolbarInstance
  * @property {() => FilterValues} getValues
- * @property {(values: FilterValues) => void} setValues
- * @property {() => void} clear
+ * @property {(values: FilterValues, options?: FilterUpdateOptions) => void} setValues
+ * @property {(options?: FilterUpdateOptions) => void} clear
  */
 
 /**
@@ -126,9 +127,9 @@ export function createFilterToolbar({
     }));
     if (notify) onChange?.(current);
   }
-  function setValues(next) {
+  function setValues(next, options) {
     for (const [key, { control }] of fields) write(control, Object.hasOwn(next, key) ? next[key] : '');
-    update();
+    update(options?.notify !== false);
   }
   for (const [key, { control }] of fields) {
     if (values && Object.hasOwn(values, key)) write(control, values[key]);
@@ -136,5 +137,5 @@ export function createFilterToolbar({
     control.addEventListener(control instanceof HTMLSelectElement || control.type === 'checkbox' ? 'change' : 'input', change);
   }
   update(false);
-  return Object.assign(root, { getValues, setValues, clear: () => setValues({}) });
+  return Object.assign(root, { getValues, setValues, clear: options => setValues({}, options) });
 }

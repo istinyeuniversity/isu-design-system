@@ -44,7 +44,9 @@ read `AGENTS.md`). Commit these files. Run it again after upgrading;
 1. **Classes for the look.** Write normal HTML with `isu-*` classes:
    `<button class="isu-button isu-button-primary">`. Works in every stack
    (Django, Razor, Jinja, HTMX, Vue). Markup for every
-   component: [classes.md](classes.md).
+   component: [classes.md](classes.md). For [control sizes](classes.md#forms),
+   use `isu-control-sm` on a field or [group root](vanilla.md#sizing-grouped-controls).
+   See [responsive sizing](theming.md#tailwind-v4-control-sizes) for Tailwind v4.
 2. **`data-isu-*` for behavior.** Modals, drawers, menus, tabs, accordions,
    date picker, multi-select, dismissible alerts, mobile navbar: add the
    attribute shown in [classes.md](classes.md) and load `dist/isu.js` (or call

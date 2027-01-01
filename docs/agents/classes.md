@@ -221,6 +221,11 @@ with `isu-button isu-button-primary isu-button-sm`. The JS factories accept `siz
 suffix. On auto-initialized date pickers, comboboxes, multi-selects and copy links, use
 `data-size="sm"` on the element carrying the behavior attribute. Keep the native select's HTML `size` attribute for the number of visible rows.
 
+For FilterToolbar, EditableTable and DualListbox, put one base class on the component root,
+for example `isu-control-md lg:pointer-fine:isu-control-xs`. The base class opts in to
+group sizing. Keep the responsive variant on the same element. Avoid per-field height,
+padding or font overrides. Checkbox, chip and table row sizes remain independent.
+
 ### Field with label, help and error
 ```html
 <div class="isu-form-group">
@@ -575,12 +580,14 @@ These hosts receive one factory instance as a child. Put JSON in `data-options`,
 escaped for its HTML attribute by the server template engine. Use the same
 data options as the JS factory. Use JS for functions such as cell renderers
 and validators. Each host is initialized once by `ISU.init(container)`.
+For EditableTable, DualListbox and FilterToolbar, set the base control size and
+responsive variants on the host. Changing its classes updates the existing fields.
 
 ```html
 <div data-isu-tree-table data-options='{"columns":[{"key":"name","label":"Birim"}],"rows":[{"id":1,"name":"Fakülte","children":[{"id":2,"name":"Bölüm"}]}]}'></div>
 <div data-isu-editable-table data-options='{"columns":[{"key":"qty","label":"Adet","editor":"number","min":1,"required":true}]}'></div>
 <div data-isu-dual-listbox data-options='{"items":[{"id":1,"label":"Ada"}],"name":"members"}'></div>
-<div data-isu-filter-toolbar data-options='{"filters":[{"key":"unit","label":"Birim","advanced":true}]}'>
+<div class="isu-control-md lg:pointer-fine:isu-control-xs" data-isu-filter-toolbar data-options='{"filters":[{"key":"unit","label":"Birim","advanced":true}]}'>
   <input name="unit" class="isu-input">
   <a href="/reports" class="isu-button isu-button-outline" data-action>Raporlar</a>
 </div>
