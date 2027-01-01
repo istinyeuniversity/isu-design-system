@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createDualListbox } from './DualListbox.js';
 
 export default {
@@ -46,3 +47,31 @@ export const LongContent = {
 };
 export const Empty = { args: { items: [] } };
 export const Disabled = { args: { ...Default.args, disabled: true } };
+
+export const TeamAssignment = () => {
+  const en = currentLocale('tr') === 'en';
+  const host = document.createElement('div');
+  const unit = document.createElement('select');
+  unit.className = 'isu-select';
+  unit.setAttribute('aria-label', en ? 'Department' : 'Birim');
+  const units = en ? ['All departments', 'Library', 'IT'] : ['Tüm birimler', 'Kütüphane', 'Bilgi İşlem'];
+  units.forEach(label => unit.add(new Option(label)));
+  let count = 1;
+  const picker = createDualListbox({
+    items: ['Ada', 'Deniz', 'Can', 'Ece'].map((label, id) => ({ id, label, description: units[1 + id % 2] })),
+    value: [1],
+    onChange(ids) {
+      const removed = ids.length < count;
+      count = ids.length;
+      picker.clearSearch(removed ? 'source' : 'target');
+      if (removed && unit.selectedIndex) {
+        unit.selectedIndex = 0;
+        picker.setSourceFilter(null);
+        picker.focusSearch('target');
+      }
+    },
+  });
+  unit.onchange = () => picker.setSourceFilter(unit.selectedIndex ? item => item.description === unit.value : null);
+  host.append(unit, picker);
+  return host;
+};

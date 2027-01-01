@@ -17,7 +17,11 @@ import { t } from '../js/config.js';
  */
 
 /**
+ * @typedef {'source'|'target'} ListSide
  * @typedef {object} DualListboxInstance
+ * @property {(predicate: ((item: DualListItem) => boolean) | null) => void} setSourceFilter
+ * @property {(side: ListSide) => void} clearSearch
+ * @property {(side: ListSide) => void} focusSearch
  * @property {() => string[]} getValue
  * @property {(ids: (string|number)[]) => void} setValue
  */
@@ -32,6 +36,7 @@ export function createDualListbox({
 } = {}) {
   const root = document.createElement('div');
   root.className = 'isu-dual-listbox';
+  let sourceFilter = null;
   let selected = new Set(value.map(String));
   const getValue = () => items.map(item => String(item.id)).filter(id => selected.has(id));
   const status = document.createElement('div');
@@ -79,7 +84,8 @@ export function createDualListbox({
     list.addEventListener('change', () => { move.disabled = !list.querySelector('input:enabled:checked'); });
     function refresh() {
       const matches = labelMatches(search.value);
-      const members = items.filter(item => selected.has(String(item.id)) === target);
+      const members = items.filter(item => selected.has(String(item.id)) === target &&
+        (target || !sourceFilter || sourceFilter(item)));
       const visible = members.filter(item => matches(item.label + ' ' + (item.description || '')));
       title.textContent = label + ' (' + (search.value ? visible.length + '/' : '') + members.length + ')';
       list.replaceChildren();
@@ -106,15 +112,16 @@ export function createDualListbox({
       all.disabled = !list.querySelector('input:enabled');
     }
     search.addEventListener('input', refresh);
-    return refresh;
+    return { refresh, search };
   }
 
   const source = side(false, sourceLabel);
   const target = side(true, targetLabel);
+  const sides = { source, target };
   root.append(status, fields);
   function render() {
-    source();
-    target();
+    source.refresh();
+    target.refresh();
     fields.replaceChildren();
     if (name) for (const id of getValue()) {
       const field = document.createElement('input');
@@ -126,8 +133,24 @@ export function createDualListbox({
     }
   }
   render();
-  return Object.assign(root, { getValue, setValue(ids) {
-    selected = new Set(ids.map(String));
-    render();
-  } });
+  return Object.assign(root, {
+    getValue,
+    setValue(ids) {
+      selected = new Set(ids.map(String));
+      render();
+    },
+    setSourceFilter(predicate) {
+      sourceFilter = predicate;
+      source.refresh();
+    },
+    clearSearch(side) {
+      const { search, refresh } = sides[side];
+      if (!search.value) return;
+      search.value = '';
+      refresh();
+    },
+    focusSearch(side) {
+      if (searchable) sides[side].search.focus();
+    },
+  });
 }

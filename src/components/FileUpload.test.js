@@ -54,3 +54,24 @@ it('clears the displayed list when the native form is reset', async () => {
   expect(upload.getFiles()).toEqual([]);
   expect(upload.querySelector('li')).toBeNull();
 });
+
+it('validates before capacity and retains all batch errors after removal', () => {
+  const upload = createFileUpload({
+    multiple: true, maxFiles: 5, maxSize: 4, accept: '.pdf',
+    validateFile(file, files) {
+      if (!file.size) return 'Empty';
+      if (files.some(item => item.name === file.name)) return 'Duplicate';
+    },
+  });
+  const valid = Array.from({ length: 5 }, (_, i) => new File(['x'], i + '.pdf'));
+  drop(upload, new File([], 'empty.pdf'), valid[0], new File(['x'], '0.pdf'), image,
+    new File(['large'], 'big.pdf'), ...valid.slice(1), new File(['x'], '4.pdf'), new File(['x'], 'extra.pdf'));
+  expect(upload.getFiles()).toEqual(valid);
+  const errors = upload.querySelector(':scope > [role=alert]');
+  expect(errors.childElementCount).toBe(6);
+  expect(errors.textContent.match(/Duplicate/g)).toHaveLength(2);
+  upload.removeFile(valid[0]);
+  expect(errors.childElementCount).toBe(6);
+  upload.clear();
+  expect(errors.childElementCount).toBe(0);
+});

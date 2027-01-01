@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createFilterToolbar } from './FilterToolbar.js';
 
 export default {
@@ -50,4 +51,25 @@ export const CustomControls = {
     link.textContent = 'Raporlar';
     return createFilterToolbar({ filters: [{ key: 'mine', label: 'Sadece benim', control }], actions: [link] });
   },
+};
+
+export const DateRange = () => {
+  const en = currentLocale('tr') === 'en';
+  const end = document.createElement('input');
+  end.type = 'date';
+  end.className = 'isu-input';
+  const formatter = new Intl.DateTimeFormat(en ? 'en-GB' : 'tr-TR', { dateStyle: 'medium', timeZone: 'UTC' });
+  const formatValue = value => formatter.format(new Date(value));
+  return createFilterToolbar({
+    filters: [
+      { key: 'from', type: 'date', label: en ? 'Start' : 'Başlangıç', advanced: true, formatValue },
+      { key: 'to', control: end, label: en ? 'End' : 'Bitiş', advanced: true, formatValue },
+    ],
+    values: { from: '2027-01-01', to: '2027-01-31' },
+    onChange({ from, to }) {
+      const message = en ? 'End must not precede start.' : 'Bitiş başlangıçtan önce olamaz.';
+      end.setCustomValidity(to && to < from ? message : '');
+    },
+    beforeClose: () => end.reportValidity(),
+  });
 };

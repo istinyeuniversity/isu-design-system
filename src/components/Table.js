@@ -193,6 +193,7 @@ let dataTableUid = 0;
  * @property {(query: string) => void} [onSearch]
  * @property {(rows: Row[]) => void} [onSelectionChange]
  * @property {(row: Row, rowId: string) => void} [onRowClick]
+ * @property {(row: Row, rowId: string, event: MouseEvent|KeyboardEvent) => void} [onRowContextMenu] Call preventDefault when handled.
  * @property {(key: string, width: number) => void} [onColumnResize]
  */
 
@@ -249,6 +250,7 @@ export function createDataTable({
   onSearch,
   onSelectionChange,
   onRowClick,
+  onRowContextMenu,
   onColumnResize,
 } = {}) {
   const localized = Object.fromEntries(
@@ -714,6 +716,20 @@ export function createDataTable({
         tr.appendChild(td);
       });
 
+      if (onRowContextMenu) {
+        // Plain rows need a keyboard target. Reuse a cell control when present.
+        const controls = tr.querySelectorAll('button, a[href], input, select, textarea, [tabindex]');
+        const hasTabStop = Array.from(controls).some(control =>
+          control.tabIndex >= 0 && !control.matches(':disabled, input[type=hidden]') &&
+          !control.closest('[hidden], [inert]'));
+        if (!hasTabStop) tr.tabIndex = 0;
+        tr.addEventListener('contextmenu', event => onRowContextMenu(row, rowId, event));
+        tr.addEventListener('keydown', event => {
+          if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+            onRowContextMenu(row, rowId, event);
+          }
+        });
+      }
       if (typeof onRowClick === 'function') {
         tr.style.cursor = 'pointer';
         tr.addEventListener('click', (e) => {

@@ -15,6 +15,7 @@ import { t } from '../js/config.js';
  * @property {boolean} [required]
  * @property {string|number} [min]
  * @property {string|number} [max]
+ * @property {number} [maxLength] Text editors only.
  * @property {string|number} [step]
  * @property {'left'|'center'|'right'} [align]
  * @property {(value: string|number|null, row: EditableRow) => string|boolean} [validate]
@@ -30,6 +31,7 @@ import { t } from '../js/config.js';
  * @property {boolean} [disabled]
  * @property {(rows: EditableRow[]) => void} [onChange]
  * @property {(rows: EditableRow[]) => void|boolean} [onSave] Return false to keep the previous saved snapshot.
+ * @property {(count: number) => string} [savedMessage]
  * @property {() => void} [onCancel]
  */
 
@@ -48,7 +50,7 @@ import { t } from '../js/config.js';
  */
 export function createEditableTable({
   columns = [], rows = [], newRow = () => ({}), disabled = false,
-  ariaLabel = t('editable.label', 'Düzenlenebilir tablo'), onChange, onSave, onCancel,
+  ariaLabel = t('editable.label', 'Düzenlenebilir tablo'), onChange, onSave, onCancel, savedMessage,
 } = {}) {
   const root = document.createElement('div');
   root.className = 'isu-editable-table';
@@ -72,7 +74,9 @@ export function createEditableTable({
   };
 
   function validate(field, col, row) {
-    const result = col.validate?.(row[col.key] ?? null, { ...row });
+    const tooLong = col.editor === 'text' && field.maxLength >= 0 &&
+      Math.max(field.value.length, String(row[col.key] ?? '').length) > field.maxLength;
+    const result = tooLong ? t('editable.tooLong', 'Metin çok uzun') : col.validate?.(row[col.key] ?? null, { ...row });
     const error = result === false ? t('editable.invalid', 'Geçersiz değer') : result;
     field.setCustomValidity(typeof error === 'string' ? error : '');
     field.setAttribute('aria-invalid', String(!field.validity.valid));
@@ -93,6 +97,7 @@ export function createEditableTable({
       const field = col.editor === 'select'
         ? createSelect({ ...common, options: [{ value: '', label: '—' }, ...(col.options || [])] })
         : createInput({ ...common, type: col.editor });
+      if (col.editor === 'text' && Number.isInteger(col.maxLength) && col.maxLength >= 0) field.maxLength = col.maxLength;
       for (const attr of ['min', 'max', 'step']) {
         if (col[attr] != null) field.setAttribute(attr, String(col[attr]));
       }
@@ -169,7 +174,7 @@ export function createEditableTable({
     }
     if (onSave?.(getRows()) === false) return false;
     saved = getRows();
-    status.textContent = t('editable.saved', 'Kaydedildi');
+    status.textContent = savedMessage?.(saved.length) ?? t('editable.saved', 'Kaydedildi');
     return true;
   }
   function cancel() {

@@ -890,6 +890,11 @@ reports drafts. Save validates and updates the local snapshot unless
 `onSave(rows)` returns false synchronously. Cancel restores that snapshot
 and calls `onCancel()`. The application manages server requests.
 
+In 3.6.0, text editors accept `maxLength` and tables accept `savedMessage(count)`.
+The [template integration guide](docs/agents/vanilla.md#template-integration)
+covers these options, TreeTable label and icon actions, DataTable context menus
+and FileUpload validation before the file count limit.
+
 ### Transferring records with DualListbox
 
 ```js
@@ -903,6 +908,9 @@ Use stable IDs with `getValue()` and `setValue(value)`. Named fields submit
 one value per selected ID.
 DualListbox transfers checked records or all enabled results in the current
 search. The two searches are independent. Disabled records stay on their side.
+Use `setSourceFilter(predicate)` to narrow candidates while preserving target
+checks. Pass `null` to reset the filter. Both `clearSearch(side)` and
+`focusSearch(side)` accept `'source'` or `'target'`.
 
 ### FilterToolbar and NotificationMenu
 
@@ -928,6 +936,9 @@ FilterToolbar accepts existing native input/select elements through
 `control`. Read `getValues()`, replace criteria with `setValues(values)`, or call
 `clear()`. Search uses
 `query` unless configured with another key. Keep table view options separate.
+Use a field's `formatValue` for display and return false from `beforeClose(values)`
+to keep the advanced panel open. Supply `viewAllHref` on NotificationMenu for
+a native link to the inbox. Keep `onViewAll` alone for a callback button.
 NotificationMenu exposes `getUnreadCount()`, `setItems(items)`,
 `setLoading(busy)`, `markAllRead()` and the Popover methods. Fetching,
 navigation and persistence belong to the application. See the
@@ -1269,7 +1280,7 @@ In HTML, add `isu-control-sm` to an input or a control wrapper. Existing compone
 
 **Migration:** The default button height increases from 36px to 44px. Use `sm` to keep 36px or `xs` for the previous 28px small button. The default text input decreases from 52px to 44px. Use `lg` for 52px. Load matching JS and CSS bundles.
 
-Run `npm run test:sizes` to build the bundles and measure controls in light and dark themes with headless Chrome. Set `CHROME_BIN` to use a different Chrome or Chromium executable.
+Run `npm run test:sizes` to build the bundles and measure controls in light and dark themes with headless Chrome. The same command checks seven integration stories at five viewport widths in Turkish and English in both themes. Set `CHROME_BIN` to use a different Chrome or Chromium executable.
 
 ### Token Sources
 - `tokens/colors.json` - Color palette definitions
@@ -1415,9 +1426,9 @@ A push to `main` only runs build and package checks. Prepare the version in
 The npm maintainer can publish the prepared version **once** using either route.
 
 - Publish a GitHub release from the prepared commit with a matching tag such as
-  `v3.5.0`. Publishing the release triggers the npm workflow automatically.
+  `v3.6.0`. Publishing the release triggers the npm workflow automatically.
 - Alternatively, run **Actions → Publish to NPM** on the prepared ref and enter
-  the exact package version such as `3.5.0` in `expected_version`.
+  the exact package version such as `3.6.0` in `expected_version`.
 
 Both routes require the repository secret `NPM_TOKEN` and reject a mismatched
 version before building. Neither route increments the version. Do not run

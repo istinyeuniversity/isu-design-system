@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createEditableTable } from './EditableTable.js';
 
 export default {
@@ -43,3 +44,16 @@ export const Default = { args: { columns, rows, disabled: false, ariaLabel: 'Mal
 export const Disabled = { args: { ...Default.args, disabled: true } };
 export const Validation = { args: { columns, rows: [{ ...rows[0], count: -2 }] } };
 export const Empty = { args: { columns } };
+
+function materialTable(feedback) {
+  const en = currentLocale('tr') === 'en';
+  return createEditableTable({
+    columns: [{ key: 'name', editor: 'text', required: true, maxLength: 80,
+      label: en ? 'Material (80 characters)' : 'Malzeme (80 karakter)' }],
+    rows: [{ name: en ? 'Sample tube' : 'Numune tüpü' }],
+    savedMessage: feedback ? count => en ? 'Rows saved: ' + count : count + ' kalem kaydedildi.' : undefined,
+  });
+}
+
+export const TextLimits = () => materialTable(false);
+export const SaveFeedback = () => materialTable(true);

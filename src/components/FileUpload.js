@@ -15,6 +15,7 @@ import { t } from '../js/config.js';
  * @property {string} [accept] Comma-separated extensions or MIME types.
  * @property {number} [maxSize] Bytes per file.
  * @property {number} [maxFiles]
+ * @property {(file: File, accepted: readonly File[]) => string|void} [validateFile] Return an error before the count check.
  * @property {boolean} [disabled]
  * @property {(files: File[]) => void} [onFilesChange]
  * @property {(file: File) => void} [onRemove]
@@ -38,6 +39,7 @@ export function createFileUpload({
   accept = '',
   maxSize = Infinity,
   maxFiles = Infinity,
+  validateFile,
   disabled = false,
   hint = accept || (Number.isFinite(maxSize) ? '' : t('fileUpload.hint', 'PDF veya DOC, max 20MB')),
   onFileSelect = null,
@@ -133,7 +135,6 @@ export function createFileUpload({
     if (entry.row.contains(document.activeElement)) area.focus();
     entry.row.remove();
     entries.delete(file);
-    errors.replaceChildren();
     sync(true);
     onRemove?.(file);
   };
@@ -182,7 +183,8 @@ export function createFileUpload({
       let message;
       if (!accepts(file)) message = t('fileUpload.type', 'Dosya türü desteklenmiyor');
       else if (file.size > maxSize) message = t('fileUpload.size', 'Dosya çok büyük');
-      else if ((multiple ? entries.size : 0) >= maxFiles) message = t('fileUpload.count', 'Dosya sayısı sınırı aşıldı');
+      else message = validateFile?.(file, multiple ? container.getFiles() : []);
+      if (!message && (multiple ? entries.size : 0) >= maxFiles) message = t('fileUpload.count', 'Dosya sayısı sınırı aşıldı');
       if (message) {
         const line = document.createElement('div');
         line.textContent = file.name + ' — ' + message;

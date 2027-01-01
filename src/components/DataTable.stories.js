@@ -333,3 +333,27 @@ export const BulkActions = () => {
 BulkActions.storyName = 'Bulk Actions';
 RequestActions.storyName = 'Row Actions & Column Visibility';
 LoadingRows.storyName = 'Loading';
+
+export const RowContextMenu = () => {
+  const en = currentLocale('tr') === 'en';
+  const actions = new Map();
+  const label = en ? 'Actions' : 'İşlemler';
+  return createDataTable({
+    rows: [{ id: '1', name: 'Ada' }, { id: '2', name: 'Deniz' }],
+    columns: [
+      { key: 'name', label: en ? 'Name' : 'Ad', sortable: true },
+      { key: 'actions', label, render(row) {
+        const trigger = createButton({ label, ariaLabel: row.name + ' — ' + label });
+        const menu = createMenu({ trigger, items: [{ label: (en ? 'Review ' : 'İncele · ') + row.name }] });
+        actions.set(row.id, { trigger, menu });
+        return menu;
+      } },
+    ],
+    onRowContextMenu(row, id, event) {
+      const action = actions.get(id);
+      event.preventDefault();
+      action.trigger.focus();
+      action.menu.open();
+    },
+  });
+};
