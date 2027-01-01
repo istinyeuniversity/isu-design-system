@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createNotificationMenu } from './NotificationMenu.js';
 
 export default {
@@ -39,3 +40,8 @@ export const LongContent = {
 export const Loading = { args: { loading: true } };
 export const Empty = { args: { items: [] } };
 export const Disabled = { args: { disabled: true } };
+
+export const ViewAllLink = () => createNotificationMenu({
+  items: [{ id: 1, title: currentLocale('tr') === 'en' ? 'Request approved' : 'Talep onaylandı' }],
+  viewAllHref: '#notifications',
+});

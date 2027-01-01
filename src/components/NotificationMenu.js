@@ -18,6 +18,7 @@ const bell = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  * @property {(item: NotificationItem) => void} [onItemClick]
  * @property {(item: NotificationItem, read: boolean) => void} [onReadChange]
  * @property {() => void} [onMarkAllRead]
+ * @property {string} [viewAllHref] Relative or HTTP(S) destination.
  * @property {() => void} [onViewAll]
  */
 
@@ -35,7 +36,7 @@ const bell = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  */
 export function createNotificationMenu({
   items = [], loading = false, disabled = false, ariaLabel = t('notifications.label', 'Bildirimler'),
-  onItemClick, onReadChange, onMarkAllRead, onViewAll,
+  onItemClick, onReadChange, onMarkAllRead, onViewAll, viewAllHref,
 } = {}) {
   const root = document.createElement('div');
   root.className = 'isu-notification-menu';
@@ -53,12 +54,24 @@ export function createNotificationMenu({
     size: 'sm', variant: 'ghost', label: t('notifications.readAll', 'Tümünü okundu işaretle'), onClick: markAllRead,
   });
   const list = document.createElement('ul');
-  const view = createButton({
-    size: 'sm', variant: 'outline', label: t('notifications.view', 'Tümünü gör'),
-    onClick() { root.close(); onViewAll?.(); },
-  });
   panel.append(all, list);
-  if (onViewAll) panel.append(view);
+  const label = t('notifications.view', 'Tümünü gör');
+  function viewAll() {
+    root.close();
+    onViewAll?.();
+  }
+  const link = document.createElement('a');
+  if (typeof viewAllHref === 'string' && viewAllHref.trim()) link.href = viewAllHref;
+  if (link.protocol === 'http:' || link.protocol === 'https:') {
+    link.className = 'isu-button isu-button-sm isu-button-outline';
+    link.textContent = label;
+    link.addEventListener('click', event => {
+      if (!event.button && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) viewAll();
+    });
+    panel.append(link);
+  } else if (onViewAll) {
+    panel.append(createButton({ size: 'sm', variant: 'outline', label, onClick: viewAll }));
+  }
   root.append(trigger, panel, status);
   wirePopover(root, { trigger, panel, placement: 'bottom-end' });
 

@@ -14,12 +14,14 @@ let sequence = 0;
  * @property {boolean} [advanced]
  * @property {import('./Input.js').SelectOption[]} [options]
  * @property {HTMLInputElement|HTMLSelectElement} [control] Existing control, moved without cloning.
+ * @property {(value: string|string[]) => string} [formatValue] Display only.
  * @property {string} [placeholder]
  * @typedef {object} FilterToolbarOptions
  * @property {boolean|{key?: string, placeholder?: string}} [search]
  * @property {FilterField[]} [filters]
  * @property {Element[]} [actions]
  * @property {FilterValues} [values]
+ * @property {(values: FilterValues) => boolean|void} [beforeClose] Return false to keep the advanced panel open.
  * @property {(values: FilterValues) => void} [onChange]
  */
 
@@ -35,7 +37,7 @@ let sequence = 0;
  * @returns {HTMLDivElement & FilterToolbarInstance}
  */
 export function createFilterToolbar({
-  search = true, filters = [], actions = [], values, onChange,
+  search = true, filters = [], actions = [], values, onChange, beforeClose,
 } = {}) {
   const root = document.createElement('div');
   root.className = 'isu-filter-toolbar';
@@ -82,9 +84,10 @@ export function createFilterToolbar({
     text.textContent = field.label;
     label.append(text, control);
     (field.advanced ? advanced : bar).append(label);
-    fields.set(field.key, { control, label: field.label });
+    fields.set(field.key, { control, label: field.label, formatValue: field.formatValue });
   }
   const toggle = createButton({ variant: 'outline', onClick() {
+    if (!advanced.hidden && beforeClose?.(getValues()) === false) return;
     advanced.hidden = !advanced.hidden;
     toggle.setAttribute('aria-expanded', String(!advanced.hidden));
   } });
@@ -102,13 +105,13 @@ export function createFilterToolbar({
   function update(notify = true) {
     const current = getValues();
     tags.replaceChildren();
-    for (const [key, { control, label }] of fields) {
+    for (const [key, { control, label, formatValue }] of fields) {
       const value = current[key];
       if (!value.length) continue;
-      const display = control instanceof HTMLSelectElement
+      const display = formatValue ? formatValue(value) : control instanceof HTMLSelectElement
         ? Array.from(control.selectedOptions, option => option.label).join(', ') : value;
       tags.append(createChip({
-        label: control.type === 'checkbox' ? label : label + ' · ' + display, removable: true, onRemove() {
+        label: !formatValue && control.type === 'checkbox' ? label : label + ' · ' + display, removable: true, onRemove() {
           write(control, '');
           update();
           returnFocus();

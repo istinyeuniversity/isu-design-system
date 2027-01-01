@@ -1,3 +1,4 @@
+import { buildSync } from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -258,12 +259,20 @@ try {
   writeFileSync(page, `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="isu.css">
     <script src="${pathToFileURL(join(process.cwd(), 'dist/isu.js'))}"></script>
     <body><script>(${measure})();</script>`);
-  const html = execFileSync(chrome, ['--headless', '--disable-background-networking', '--no-first-run',
-    '--user-data-dir=' + dir, '--window-size=1440,900', '--dump-dom', pathToFileURL(page).href],
-    { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
-  const result = html.match(/<body>([^<]+)<\/body>/)?.[1];
-  if (!result?.startsWith('PASS ')) throw new Error(result || 'Measurement failed. Check the browser bundles.');
-  console.log(result);
+  buildSync({ entryPoints: ['scripts/check-integration.browser.js'], bundle: true, outfile: join(dir, 'checks.js') });
+  const integrations = join(dir, 'integration.html');
+  writeFileSync(integrations, `<!doctype html><body><iframe height="800"
+    srcdoc='<!doctype html><link rel="stylesheet" href="isu.css"><body><script src="checks.js"></script>'></iframe>
+    <script>window.onload = () => document.body.replaceChildren(frames[0].runIntegrationChecks())</script>`);
+
+  for (const file of [page, integrations]) {
+    const html = execFileSync(chrome, ['--headless', '--disable-background-networking', '--no-first-run',
+      '--user-data-dir=' + dir, '--window-size=1440,900', '--dump-dom', pathToFileURL(file).href],
+      { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+    const result = html.match(/<body>([^<]+)<\/body>/)?.[1];
+    if (!result?.startsWith('PASS ')) throw new Error(result || 'Measurement failed. Check the browser bundles.');
+    console.log(result);
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

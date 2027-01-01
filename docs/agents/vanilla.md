@@ -54,7 +54,7 @@ types, with defaults and descriptions:
 | `createMultiSelect` | MultiSelect | `ISUMultiSelect` (`.element`) | Checkbox multi-select; enhances a `<select multiple>` or host element |
 | `createFilterSelect` | MultiSelect | `ISUFilterSelect` | Compact multi-select for filter bars |
 | `ISUMultiSelect`, `ISUFilterSelect` | MultiSelect | class | Classes behind the two factories above |
-| `createDualListbox` | DualListbox | `<div>` · getValue, setValue | Search and transfer enabled items between two lists. Transfer all respects search. |
+| `createDualListbox` | DualListbox | `<div>` · getValue, setValue, setSourceFilter, clearSearch, focusSearch | Search and transfer enabled items between two lists. Transfer all respects search. |
 | `createFilterToolbar` | FilterToolbar | `<div>` · getValues, setValues, clear | Custom fields, advanced filters and chips. The application owns queries and persistence. |
 | `createRequirementCheck` | RequirementCheck | `<div>` | One met/unmet rule line (e.g. password rules) |
 
@@ -178,6 +178,126 @@ For bulk actions, compose DataTable selection with Select and Button as in
 `DataTable.stories.js` (BulkActions). For activity history, combine Timeline, Card
 and Chip as in `Timeline.stories.js` (ActivityFeed). Keep assignment rules,
 mention suggestions and guided tour targets in the application.
+
+## Template integration
+
+### Migrating from 3.5.0
+
+Upgrade to 3.6.0 or later before removing these application workarounds.
+
+| Template script | Code to retire | Keep in the application |
+| --- | --- | --- |
+| `team-picker.js` | Rebuilding the picker, replaying searches and checkbox clicks | Department membership and assignment notices |
+| `toolbar.js` | Editing chip text and accessible names, intercepting the panel toggle | Date rules, querying, saved filters and table preferences |
+| `app.js` | Appending an anchor to the generated panel | Notification data and destination URL |
+| `editable-table.js` | Reapplying `limitNames()` and configuring global save labels | The 80-character policy, totals and persistence |
+| `tree-table.js` | Custom label click handler calling `toggle` | The corporate SVG and budget formatting |
+| `data-table.js` | Looking up a generated row on right-click | Per-row menu items and trigger references |
+| `announcement.js` | Removing invalid files after selection | Empty-file and duplicate-name policies |
+
+Remove the old label click handler when enabling `toggleOnLabel` to avoid a
+double toggle. FileUpload now retains batch errors after `removeFile()` even
+without a validator. Use `clear()` only when resetting both files and errors.
+
+### Public API examples
+
+**DualListbox** accepts the complete member list. Keep department membership in
+the application. Changing the source predicate preserves both queries, assigned
+members and pending target checks. Use either `'source'` or `'target'` for search
+methods. See the TeamAssignment story for a transfer callback.
+
+```js
+picker.setSourceFilter(item => departmentIds.has(item.id))
+picker.clearSearch('source') // after a transfer
+picker.setSourceFilter(null) // on department reset
+picker.focusSearch('target')
+```
+
+**FilterToolbar** uses the field formatter for the tag and its remove button.
+Queries retain ISO dates. Returning false from `beforeClose(values)` keeps the
+advanced panel open. Removing a tag and clearing all filters bypass the guard.
+
+```js
+const end = createInput({ type: 'date' })
+const date = new Intl.DateTimeFormat('tr-TR', { timeZone: 'UTC' })
+const formatValue = value => date.format(new Date(value))
+const toolbar = createFilterToolbar({
+  filters: [
+    { key: 'from', label: 'Başlangıç', type: 'date', advanced: true, formatValue },
+    { key: 'to', label: 'Bitiş', control: end, advanced: true, formatValue },
+  ],
+  beforeClose({ from, to }) {
+    end.setCustomValidity(to && to < from ? 'Bitiş başlangıçtan önce olamaz.' : '')
+    return end.reportValidity()
+  },
+  onChange() { end.setCustomValidity('') },
+})
+```
+
+**NotificationMenu** renders a native link for
+`createNotificationMenu({ viewAllHref: './notifications.html' })`. Relative
+links resolve against the document base. Only HTTP(S) destinations are allowed.
+With a link, `onViewAll` observes plain activation without canceling navigation.
+Modified clicks retain native behavior. With no usable destination, supplying
+`onViewAll` renders the original button.
+
+**EditableTable** checks text length again on save, including programmatically
+supplied rows. Each table can announce its own successful save count.
+
+```js
+const table = createEditableTable({
+  columns: [{ key: 'name', label: 'Ad', editor: 'text', maxLength: 80 }],
+  savedMessage: count => count + ' satır kaydedildi',
+})
+```
+
+**TreeTable** accepts `showFolderIcons: true, folderIcon: row => makeFolderSvg(row),
+toggleOnLabel: true`. Return a fresh decorative SVG element for each branch.
+The icon and label share the disclosure button's keyboard action. Keep links
+and buttons in custom labels independent.
+
+**DataTable** sends the row, string ID and original event on right-click,
+Shift+F10 or the context menu key. Keep references when rendering the action
+column. Focus the trigger before opening so Escape restores focus. See the
+RowContextMenu story.
+
+```js
+const actions = new Map()
+const grid = createDataTable({
+  rows,
+  columns: [
+    { key: 'name', label: 'Ad' },
+    { key: 'actions', label: 'İşlemler', render(row) {
+      const trigger = createButton({ label: 'İşlemler', ariaLabel: row.name + ' — İşlemler' })
+      const menu = createMenu({ trigger, items: actionsFor(row) })
+      actions.set(String(row.id), { trigger, menu })
+      return menu
+    } },
+  ],
+  onRowContextMenu(row, id, event) {
+    const action = actions.get(id)
+    if (!action) return
+    event.preventDefault()
+    action.trigger.focus()
+    action.menu.open()
+  },
+})
+```
+
+**FileUpload** runs synchronous application validation after type and size
+checks and before the count limit. In multiple mode, accepted files include
+earlier valid choices in the same batch. Removing a file preserves batch
+errors until the next selection or reset.
+
+```js
+const attachments = createFileUpload({
+  multiple: true, maxFiles: 5,
+  validateFile(file, accepted) {
+    if (!file.size) return 'Boş dosya'
+    if (accepted.some(item => item.name === file.name)) return 'Aynı adlı dosya var'
+  },
+})
+```
 
 ## Declarative API (`data-isu-*`)
 

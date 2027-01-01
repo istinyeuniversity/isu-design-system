@@ -61,18 +61,29 @@ const button: HTMLButtonElement = createButton({ label: 'Save', variant: 'primar
 const table = createDataTable<{ id: number; name: string }>({
   columns: [{ key: 'name', label: 'Name', sortable: true }],
   rows: [{ id: 1, name: 'Ada' }],
+  onRowContextMenu(row, id, event) { row.name.toUpperCase(); id.toUpperCase(); event.preventDefault(); },
   onSelectionChange: (rows) => rows.map((r) => r.name.toUpperCase()),
 });
 table.setPage(2);
 ISU.createTreeTable<{ id: number }>({
+  showFolderIcons: true, toggleOnLabel: true, folderIcon: () => document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
   columns: [{ key: 'id', label: 'ID', render: row => row.id.toFixed() }],
 }).expandAll();
 ISU.createEditableTable({ columns: [{ key: 'n', label: 'N', editor: 'number' }] }).addRow({ n: 2 });
 // @ts-expect-error arbitrary editor types are unsupported
 ISU.createEditableTable({ columns: [{ key: 'n', label: 'N', editor: 'file' }] });
-const ids: string[] = ISU.createDualListbox({ value: [1] }).getValue();
+ISU.createEditableTable({ columns: [{ key: 'name', label: 'Name', editor: 'text', maxLength: 80 }], savedMessage: n => n.toString() });
+const picker = ISU.createDualListbox({ value: [1] });
+picker.setSourceFilter(item => item.label.startsWith('A'));
+picker.setSourceFilter(null);
+picker.clearSearch('source');
+picker.focusSearch('target');
+const ids: string[] = picker.getValue();
+ISU.createFilterToolbar({ filters: [{ key: 'date', label: 'Date', formatValue: value => String(value) }],
+  beforeClose: values => !!values.date });
+ISU.createFileUpload({ validateFile: (file, accepted) => accepted.includes(file) ? 'Duplicate' : undefined });
 ISU.createFilterToolbar({ onChange: values => Object.keys(values) }).setValues({ unit: ids });
-const unread: number = ISU.createNotificationMenu({ items: [{ id: 1, title: 'One' }] }).getUnreadCount();
+const unread: number = ISU.createNotificationMenu({ viewAllHref: '/notifications', items: [{ id: 1, title: 'One' }] }).getUnreadCount();
 const page: number = createPagination({ total: 5 }).getPage();
 configure({ locale: 'en', labels: { 'common.close': 'Close' } });
 const modal: HTMLDivElement = createModal({ title: 'Hi' });

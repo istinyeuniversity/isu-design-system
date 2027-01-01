@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createFileUpload } from './FileUpload.js';
 
 export default {
@@ -58,4 +59,16 @@ export const ApplicationDocuments = () => {
     },
   });
   return upload;
+};
+
+export const CustomValidation = () => {
+  const en = currentLocale('tr') === 'en';
+  return createFileUpload({
+    multiple: true, accept: '.pdf', maxFiles: 5, maxSize: 5 * 1024 ** 2,
+    hint: en ? 'Up to 5 unique, non-empty PDFs, 5 MB each' : 'En fazla 5 farklı, boş olmayan PDF, her biri 5 MB',
+    validateFile(file, accepted) {
+      if (!file.size) return en ? 'Empty file' : 'Boş dosya';
+      if (accepted.some(item => item.name === file.name)) return en ? 'Duplicate name' : 'Yinelenen ad';
+    },
+  });
 };

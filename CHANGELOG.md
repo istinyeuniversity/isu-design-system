@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.6.0 (2027-01-01)
+
+### Features
+
+- Filter DualListbox candidates independently and clear or focus either search field.
+- Format FilterToolbar tags and guard advanced panel closure. Support native HTTP(S) links in NotificationMenu.
+- Add EditableTable text limits and per-instance save feedback, TreeTable folder renderers and label toggles, and DataTable row context menu events.
+- Run custom FileUpload validation before applying the file count limit.
+
+### Bug fixes
+
+- Preserve FileUpload batch errors when removing an attachment. The next selection or `clear()` clears these errors.
+
+See the [3.5.0 migration guide](docs/agents/vanilla.md#migrating-from-350) for examples and application workarounds that can be removed.
+
 ## [3.5.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.4.0...v3.5.0) (2026-12-31)
 
 ### Features

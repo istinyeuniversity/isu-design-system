@@ -1,3 +1,4 @@
+import { currentLocale } from '../js/config.js';
 import { createTreeTable } from './TreeTable.js';
 
 export default {
@@ -79,3 +80,26 @@ export const LongContent = {
   },
 };
 export const Empty = { args: { columns } };
+
+export const CustomFolderIcons = () => {
+  const en = currentLocale('tr') === 'en';
+  return createTreeTable({
+    columns: [{ key: 'name', label: en ? 'Department' : 'Birim' }],
+    rows: [{ id: 1, name: en ? 'Library' : 'Kütüphane', children: [{ id: 2, name: en ? 'Archives' : 'Arşiv' }] }],
+    showFolderIcons: true, toggleOnLabel: true,
+    folderIcon() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '16');
+      svg.setAttribute('height', '16');
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', 'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z');
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '2');
+      svg.append(path);
+      return svg;
+    },
+  });
+};

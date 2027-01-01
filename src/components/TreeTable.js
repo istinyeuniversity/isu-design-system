@@ -12,6 +12,8 @@ import { t } from '../js/config.js';
  * @property {string} [childrenKey]
  * @property {(string|number)[]} [defaultExpanded]
  * @property {boolean} [showFolderIcons]
+ * @property {(row: Row) => Element} [folderIcon] Returns a fresh decorative icon.
+ * @property {boolean} [toggleOnLabel]
  * @property {string} [ariaLabel]
  * @property {'compact'|'comfortable'} [density]
  * @property {boolean} [bordered]
@@ -33,7 +35,7 @@ import { t } from '../js/config.js';
  */
 export function createTreeTable({
   columns = [], rows = [], rowKey = 'id', childrenKey = 'children', defaultExpanded = [],
-  showFolderIcons = false, ariaLabel = t('treeTable.label', 'Hiyerarşik tablo'),
+  showFolderIcons = false, folderIcon, toggleOnLabel = false, ariaLabel = t('treeTable.label', 'Hiyerarşik tablo'),
   density = 'comfortable', bordered = false, onToggle,
 } = {}) {
   const root = document.createElement('div');
@@ -78,8 +80,16 @@ export function createTreeTable({
       if (showFolderIcons && node.branch) {
         const folder = document.createElement('span');
         folder.setAttribute('aria-hidden', 'true');
-        folder.textContent = '📁';
+        folder.append(folderIcon ? folderIcon(row) : '📁');
         line.append(folder);
+      }
+      if (toggleOnLabel && node.branch) {
+        line.style.cursor = 'pointer';
+        line.addEventListener('click', event => {
+          if (event.target.closest('button, a, input, select, textarea, [tabindex], [role=button], [contenteditable]')) return;
+          marker.focus();
+          toggle(id);
+        });
       }
       line.append(value);
       cell.append(line);
