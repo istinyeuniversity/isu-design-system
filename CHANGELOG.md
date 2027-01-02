@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 3.8.0 (2027-01-02)
+
+### Features
+
+- Add opt-in EditableTable cell editing, keyboard navigation, read-only mode, custom editors and independent action controls. Inline editing remains the default.
+- Support stable row keys, Turkish sorting, pagination, sticky headers and configurable table density. Keep the current page when editing.
+- Track changes by cell, restore individual values and protect unsaved drafts on external refresh. Validate all pages and focus the first invalid cell.
+- Accept decimal strings with a comma or dot and compare values without floating-point rounding.
+- Support Promise-based saves, prevent duplicate submissions and retain edits on failure. Use `saveAsync()` to await the result. Synchronous `save()` still returns a boolean.
+- Add a [vanilla JavaScript and React integration guide](docs/EditableTable.md) and Storybook examples with synthetic quote items.
+
+### Upgrading from npm 3.5.0
+
+This release also includes the changes listed under 3.6.0 and 3.7.0 below. Update the stylesheet and JavaScript together.
+
 ## 3.7.0 (2027-01-02)
 
 ### Features

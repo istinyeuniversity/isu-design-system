@@ -893,9 +893,13 @@ EditableTable edits flat rows locally. Use `addRow(row)`, `removeRow(index)`,
 from input fields and Escape restores the value on focus. Columns without
 an editor are read-only. Use native constraints and optional
 `validate(value, row)` returning true or an error message. `onChange(rows)`
-reports drafts. Save validates and updates the local snapshot unless
-`onSave(rows)` returns false synchronously. Cancel restores that snapshot
-and calls `onCancel()`. The application manages server requests.
+reports drafts. Save validates all pages and updates the snapshot on success.
+A false result or rejected Promise preserves edits. Use `await table.saveAsync()`
+for async handlers. Cancel restores the snapshot and calls `onCancel()`.
+
+Use `editMode: 'cell'` for click-to-edit, grid navigation and change tracking.
+See [EditableTable for vanilla JS and React + TypeScript](docs/EditableTable.md)
+for sorting, paging, decimal strings, refresh conflicts and lifecycle examples.
 
 In 3.6.0, text editors accept `maxLength` and tables accept `savedMessage(count)`.
 The [template integration guide](docs/agents/vanilla.md#template-integration)

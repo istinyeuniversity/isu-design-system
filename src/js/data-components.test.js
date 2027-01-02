@@ -29,3 +29,22 @@ it('preserves native filter fields, action listeners and bubbles criteria', () =
   expect(document.querySelector('.isu-filter-toolbar a')).toBe(link);
   expect(document.querySelector('.isu-filter-toolbar input')).toBe(field);
 });
+
+it('emits editable grid events and retains the draft when a host prevents saving', () => {
+  const host = document.createElement('div');
+  host.setAttribute('data-isu-editable-table', '');
+  host.dataset.options = JSON.stringify({ editMode: 'cell', columns: [{ key: 'n', label: 'N', editor: 'text' }], rows: [{ n: 'a' }] });
+  document.body.append(host);
+  const changed = vi.fn();
+  host.addEventListener('isu:cell-edit', changed);
+  host.addEventListener('isu:save', event => event.preventDefault());
+  initAuto(document);
+  host.querySelector('td').click();
+  const field = host.querySelector('input');
+  field.value = 'b';
+  field.dispatchEvent(new Event('input'));
+  field.blur();
+  expect(changed.mock.calls[0][0].detail.value).toBe('b');
+  expect(host.firstChild.save()).toBe(false);
+  expect(host.firstChild.isDirty()).toBe(true);
+});

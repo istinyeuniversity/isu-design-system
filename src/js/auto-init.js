@@ -462,7 +462,11 @@ function syncThemeControls(root) {
 // options always come from this module, never from serialized configuration.
 const dataComponents = [
   ['data-isu-tree-table', createTreeTable, { onToggle: 'toggle' }],
-  ['data-isu-editable-table', createEditableTable, { onChange: 'change', onSave: 'save', onCancel: 'cancel' }],
+  ['data-isu-editable-table', createEditableTable, {
+    onChange: 'change', onSave: 'save', onCancel: 'cancel', onCellEdit: 'cell-edit',
+    onDirtyChange: 'dirty-change', onSaveError: 'save-error', onSort: 'sort',
+    onPageChange: 'page-change', onValidationError: 'validation-error',
+  }],
   ['data-isu-dual-listbox', createDualListbox, { onChange: 'change' }],
   ['data-isu-filter-toolbar', createFilterToolbar, { onChange: 'change' }],
   ['data-isu-notification-menu', createNotificationMenu, {

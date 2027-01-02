@@ -1,3 +1,5 @@
+import { createQuoteExample } from '../examples/quote-items.js';
+import { createCheckbox } from './Input.js';
 import { currentLocale } from '../js/config.js';
 import { createEditableTable } from './EditableTable.js';
 
@@ -15,7 +17,7 @@ export default {
     docs: {
       description: {
         component:
-          'Inline row and cell editor with local draft state, native and custom validation, Enter/Escape cell keyboard support and computed read-only columns.',
+          'Inline or click-to-edit grid with sortable columns, paging, exact decimal strings and asynchronous save. Enter or F2 edits a cell, Escape restores it. Use the theme toolbar to inspect both themes.',
       },
     },
   },
@@ -57,3 +59,80 @@ function materialTable(feedback) {
 
 export const TextLimits = () => materialTable(false);
 export const SaveFeedback = () => materialTable(true);
+
+const cellArgs = { ...Default.args, editMode: 'cell', showAdd: false, showRemove: false };
+const many = Array.from({ length: 60 }, (_, i) => ({ ...rows[i % 2], name: rows[i % 2].name + ' ' + (i + 1), count: i + 1 }));
+const paged = { ...cellArgs, columns: columns.map(col => ({ ...col, sortable: !!col.editor })), rows: many, pagination: true };
+const delay = () => new Promise(resolve => setTimeout(resolve, 900));
+
+export const CellEditing = { args: cellArgs };
+export const SortingAndPaging = { args: paged };
+export const ChangeTracking = () => {
+  const table = createEditableTable(cellArgs);
+  const field = table.querySelector('td');
+  field.click();
+  const input = field.querySelector('input');
+  input.value = 'Steril numune tüpü';
+  input.dispatchEvent(new Event('input'));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  return table;
+};
+export const AsyncSave = { args: { ...cellArgs, onSave: delay } };
+export const Retry = () => {
+  let first = true;
+  return createEditableTable({ ...cellArgs, onSave: async () => {
+    await delay();
+    if (first) {
+      first = false;
+      throw new Error('Simulated failure');
+    }
+  } });
+};
+export const ReadOnly = { args: { ...paged, readOnly: true } };
+export const StickyHeader = { args: { ...paged, stickyHeader: true, maxHeight: '24rem', striped: true, pageSize: 50 } };
+export const KeyboardNavigation = () => {
+  const toolbar = document.createElement('p');
+  toolbar.className = 'isu-body-sm';
+  toolbar.textContent = 'Oklar, Home, End ve Tab ile ilerleyin. Enter veya F2 ile düzenleyin. Esc ile vazgeçin.';
+  return createEditableTable({ ...cellArgs, toolbar });
+};
+export const Loading = { args: { ...cellArgs, loading: true } };
+export const ErrorState = { args: { ...cellArgs, error: 'Kalemler yüklenemedi.' } };
+
+const quoteRows = many.map((row, i) => ({
+  id: i + 1, description: row.name, product_code: 'LAB-' + (100 + i), brand: 'Seri ' + (i % 4 + 1),
+  quantity: String(row.count), unit: i % 2 ? 'Adet' : 'Kutu', currency: 'TRY',
+  unit_price: (i % 2 ? '40.00' : '1250.50'), total_price: ((i % 2 ? 4000 : 125050) * row.count / 100).toFixed(2),
+  vat_included: [false, true, null][i % 3], vat_rate: i % 3 ? '10' : null,
+  source_text: 'Örnek satır ' + (i + 1) + ' · ' + row.name + ' / ' + row.count + ' birim',
+}));
+
+function quoteTable(readOnly = false) {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'isu-flex-between flex-wrap gap-3 mb-3';
+  const title = document.createElement('h2');
+  title.className = 'isu-flex gap-2 text-lg font-semibold text-(--text-primary)';
+  const count = document.createElement('span');
+  count.className = 'isu-badge isu-badge-secondary';
+  count.textContent = String(quoteRows.length);
+  title.append('Teklif kalemleri', count);
+  const fail = createCheckbox({ label: 'Sonraki kaydı reddet' });
+  toolbar.append(title);
+  if (!readOnly) toolbar.append(fail);
+  return createQuoteExample({
+    items: quoteRows, quoteVatRate: '20', readOnly, toolbar,
+    onSave: async () => {
+      await delay();
+      const checkbox = fail.querySelector('input');
+      if (checkbox.checked) {
+        checkbox.checked = false;
+        return false;
+      }
+    },
+  });
+}
+export const QuoteItems = () => quoteTable();
+export const MailItems = () => quoteTable(true);
+export const Mobile = { render: QuoteItems, globals: { viewport: { value: 'mobile1' } } };
+export const Light = { render: QuoteItems, globals: { theme: 'light' } };
+export const Dark = { render: QuoteItems, globals: { theme: 'dark' } };

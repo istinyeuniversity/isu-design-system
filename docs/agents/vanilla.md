@@ -113,7 +113,7 @@ types, with defaults and descriptions:
 | `createDataTable` | Table | `<div>` · getSelectedRows, setSort, setPage, setSearch, … | Sorting, search, paging, filtered selection, resizable columns, setColumnVisibility, getVisibleColumns and setLoading |
 | `createDescriptionList` | DescriptionList | `<dl>` | Label/value pairs (detail pages) |
 | `createTreeTable` | TreeTable | `<div>` · expandAll, collapseAll, toggle, getExpanded | Hierarchical table. Supply columns and rows with unique IDs and children. |
-| `createEditableTable` | EditableTable | `<div>` · addRow, removeRow, getRows, save, cancel | Native cell editors with validation and a local draft. Omit editor for computed or read-only cells. |
+| `createEditableTable` | EditableTable | `<div>` · addRow, removeRow, getRows, setRows, getChanges, validate, save, saveAsync, cancel, destroy | Native cell editors with validation and a local draft. Omit editor for computed or read-only cells. |
 | `createTree` | Tree | `<ul>` · expand, collapse, select, … | Hierarchical tree with optional checkboxes and cascade. setSearch, expandAll, collapseAll and getSelectedIds |
 | `createTimeline` | Timeline | `<div>` | Process / status history |
 | `createStat` | Stat | `<div>` | Key figure with trend |
@@ -308,6 +308,11 @@ links resolve against the document base. Only HTTP(S) destinations are allowed.
 With a link, `onViewAll` observes plain activation without canceling navigation.
 Modified clicks retain native behavior. With no usable destination, supplying
 `onViewAll` renders the original button.
+
+For sortable, paged editing use [EditableTable cell mode](../EditableTable.md).
+Use decimal strings for prices, stable row keys and saveAsync for Promise handlers.
+Check setRows for conflicts and call destroy on unmount. Keep business logic in
+the application. Never insert source text as markup.
 
 **EditableTable** checks text length again on save, including programmatically
 supplied rows. Each table can announce its own successful save count.

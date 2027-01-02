@@ -1,4 +1,4 @@
-import { renderCell } from '../js/behaviors/table.js';
+import { renderCell, pageRows, sortHeader } from '../js/behaviors/table.js';
 import { createSkeleton } from './Skeleton.js';
 import { createSearchbar } from './Searchbar.js';
 import { createEmptyState } from './EmptyState.js';
@@ -316,29 +316,7 @@ export function createDataTable({
   }
 
   function getPagedRows(allRows) {
-    if (!currentPageSize) {
-      return {
-        rows: allRows,
-        total: allRows.length,
-        from: allRows.length ? 1 : 0,
-        to: allRows.length,
-        page: 1,
-        pageCount: 1,
-      };
-    }
-    const total = allRows.length;
-    const pageCount = Math.max(1, Math.ceil(total / currentPageSize));
-    const page = Math.max(1, Math.min(currentPage, pageCount));
-    const start = (page - 1) * currentPageSize;
-    const end = Math.min(start + currentPageSize, total);
-    return {
-      rows: allRows.slice(start, end),
-      total,
-      from: total ? start + 1 : 0,
-      to: end,
-      page,
-      pageCount,
-    };
+    return pageRows(allRows, currentPage, currentPageSize);
   }
 
   let searchbarEl = null;
@@ -574,39 +552,8 @@ export function createDataTable({
       const canSort = sortable && col.sortable === true;
 
       if (canSort) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'isu-data-table-sort';
-        const isCurrent = currentSort && currentSort.key === col.key;
-        if (isCurrent) {
-          btn.classList.add(currentSort.dir === 'asc'
-            ? 'isu-data-table-sort-asc'
-            : 'isu-data-table-sort-desc');
-          th.setAttribute('aria-sort',
-            currentSort.dir === 'asc' ? 'ascending' : 'descending');
-        } else {
-          th.setAttribute('aria-sort', 'none');
-        }
-        const labelSpan = document.createElement('span');
-        labelSpan.textContent = col.label;
-        const arrow = document.createElement('span');
-        arrow.className = 'isu-data-table-sort-icon';
-        arrow.setAttribute('aria-hidden', 'true');
-        if (isCurrent) {
-          arrow.textContent = currentSort.dir === 'asc' ? '↑' : '↓';
-        } else {
-          arrow.textContent = '⇅';
-        }
-        btn.appendChild(labelSpan);
-        btn.appendChild(arrow);
-        btn.addEventListener('click', () => {
-          if (!currentSort || currentSort.key !== col.key) {
-            currentSort = { key: col.key, dir: 'asc' };
-          } else if (currentSort.dir === 'asc') {
-            currentSort = { key: col.key, dir: 'desc' };
-          } else {
-            currentSort = null;
-          }
+        const btn = sortHeader(th, col, currentSort, next => {
+          currentSort = next;
           currentPage = 1;
           const index = th.cellIndex;
           const restore = document.activeElement === btn;
@@ -615,7 +562,6 @@ export function createDataTable({
           refreshRows();
           if (typeof onSort === 'function') onSort(currentSort);
         });
-        th.appendChild(btn);
       } else {
         const labelSpan = document.createElement('span');
         labelSpan.textContent = col.label;

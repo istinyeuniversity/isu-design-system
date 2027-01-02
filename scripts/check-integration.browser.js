@@ -7,7 +7,7 @@ import { initAuto } from '../src/js/auto-init.js';
 import { StateManagement, TeamAssignment } from '../src/components/DualListbox.stories.js';
 import { DateRange, SilentUpdates } from '../src/components/FilterToolbar.stories.js';
 import { ViewAllLink } from '../src/components/NotificationMenu.stories.js';
-import { SaveFeedback } from '../src/components/EditableTable.stories.js';
+import { QuoteItems, SaveFeedback } from '../src/components/EditableTable.stories.js';
 import { CustomFolderIcons } from '../src/components/TreeTable.stories.js';
 import { Responsive } from '../src/components/Pagination.stories.js';
 import { PaginationSizes, RowContextMenu } from '../src/components/DataTable.stories.js';
@@ -270,6 +270,21 @@ function exercise(locale) {
     check(native && !link.closest('[role=dialog]').hidden, 'native notification action ' + type);
   }
   notifications.close();
+
+  const quote = mount(QuoteItems);
+  const quoteRow = quote.querySelector('tbody tr');
+  const widths = () => Array.from(quoteRow.cells, cell => cell.getBoundingClientRect().width).join();
+  const originalWidths = widths();
+  const height = quoteRow.offsetHeight;
+  for (const index of [0, 4, 5, 8]) {
+    const cell = quoteRow.cells[index];
+    cell.click();
+    const field = cell.querySelector('input, select');
+    check(widths() === originalWidths && quoteRow.offsetHeight === height, 'editor resized column ' + index);
+    check(field.offsetWidth <= cell.offsetWidth, 'editor overflow ' + index);
+    key(field, 'Escape');
+  }
+  quote.destroy();
 
   const edit = mount(SaveFeedback);
   edit.addRow({ name: 'X'.repeat(81) });

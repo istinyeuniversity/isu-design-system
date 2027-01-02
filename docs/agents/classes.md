@@ -596,7 +596,11 @@ responsive variants on the host. Changing its classes updates the existing field
 
 Listen on the host for bubbling `isu:change` events. The detail is the
 selection, draft rows or criteria. TreeTable emits `isu:toggle` with
-`[id, expanded]`. EditableTable emits `isu:save` with rows (prevent default
+`[id, expanded]`. For [EditableTable](../EditableTable.md), JSON options include
+`editMode: "cell"`, `pagination`, `rowKey`, `showAdd`, `showRemove` and `readOnly`.
+Cell-mode events include `isu:cell-edit`, `isu:dirty-change`, `isu:sort`,
+`isu:page-change`, `isu:validation-error` and `isu:save-error`.
+Use the factory for Promise saves and render functions. EditableTable emits `isu:save` with rows (prevent default
 to reject the local save) and `isu:cancel`. FilterToolbar reuses direct
 input/select children matching a filter key by name and moves `data-action`
 elements without cloning. NotificationMenu emits `isu:item`, `isu:read`

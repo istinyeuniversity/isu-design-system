@@ -107,3 +107,7 @@ Dark mode is toggled via `data-theme="dark"` on `<html>`. The CSS uses Tailwind 
 `prepublishOnly` runs `npm run build`, so published packages always contain a fresh `dist/`. Versioning uses `standard-version` driven by conventional commits (`feat:`, `fix:`, `BREAKING CHANGE:`). The publish workflow checks the GitHub release tag or the manually supplied `expected_version` against the committed version. It never bumps the version. A push to main only runs CI.
 
 Bumping the version: update `package.json#version`, the root version entries in `package-lock.json` **and** the `--banner:js` strings in `build:js` / `build:esm` scripts **and** the `version` field on the `ISU` object in `src/js/index.js`.
+
+### EditableTable
+
+Preserve inline editing and synchronous save. Share header and page behavior through `src/js/behaviors/table.js`. Keep domain renderers in examples. See [EditableTable](docs/EditableTable.md) for draft conflicts, decimal precision and cleanup.

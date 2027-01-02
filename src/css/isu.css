@@ -8971,6 +8971,46 @@
   @apply min-w-0;
   & :is(.isu-input, .isu-select) { @apply min-w-32; }
   & td:last-child, & .isu-data-table-align-right { @apply whitespace-nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    & tr.isu-animate-fade-in { animation: none; }
+  }
+  & [data-density="standard"] :is(th, td) { @apply py-2; }
+  & td[role="gridcell"] {
+    @apply relative;
+    & > [data-cell-display] {
+      @apply invisible;
+      & + :is(input, select) {
+        @apply absolute start-1 top-1/2 -translate-y-1/2 min-w-0 min-h-0 max-h-full;
+        width: calc(100% - --spacing(2));
+      }
+    }
+    & > .isu-form-error { @apply whitespace-normal; }
+    &:has(> .isu-form-error) > [data-cell-display] {
+      min-height: var(--isu-control-height);
+      & + :is(input, select) { @apply top-0 translate-y-0; }
+    }
+  }
+  & td[role="gridcell"]:focus-visible {
+    @apply outline-2 -outline-offset-2;
+    outline-color: var(--isu-primary);
+  }
+  & td[data-modified] {
+    background-color: var(--warning-bg);
+    & > [data-feedback][title] { @apply ms-1; }
+  }
+  & td[aria-invalid="true"] { background-color: var(--error-bg); }
+  & .isu-data-table-footer {
+    @apply mt-3;
+    & .isu-pagination { @apply mt-0; }
+    & .isu-data-table-page-size {
+      @apply whitespace-nowrap;
+      & select { @apply w-auto min-w-0; }
+    }
+    @media (width < 40rem) {
+      & .isu-pagination { @apply basis-full; }
+      & :is(.isu-pagination-ellipsis, .isu-pagination-link:not([aria-current])) { @apply hidden; }
+    }
+  }
 }
 @utility isu-editable-table-actions {
   @apply mt-3 flex flex-wrap items-center gap-2;
