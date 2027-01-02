@@ -226,7 +226,7 @@ select independently of row density. The example uses the same responsive rule a
 
 ### Migrating from 3.5.0
 
-The workarounds below have replacements in 3.6.0. Use 3.7.0 or later for
+Version 3.6.0 replaces the workarounds below and includes
 `getSearch`, `setSearch`, `setSourceItems`, silent filter updates, state-aware
 folder icons, responsive composite sizing and the public Tailwind CSS export.
 

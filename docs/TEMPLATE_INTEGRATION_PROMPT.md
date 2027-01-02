@@ -8,8 +8,8 @@ before proposing the migration plan. Wait for approval before editing.
 
 ## Confirm the package
 
-The initial templates pin 3.5.0. The target is 3.7.0. Verify the approved
-version with `npm view isu-design-system@3.7.0 version` and inspect its published
+The initial templates pin 3.5.0. The target is 3.6.0. Verify the approved
+version with `npm view isu-design-system@3.6.0 version` and inspect its published
 exports, declarations and agent guide. If unavailable, report the blocker and
 stop before changing dependencies. Use the official npm release only.
 Pin it exactly in both templates, update lockfiles and keep JS, CSS and assets on

@@ -1465,9 +1465,9 @@ A push to `main` only runs build and package checks. Prepare the version in
 The npm maintainer can publish the prepared version **once** using either route.
 
 - Publish a GitHub release from the prepared commit with a matching tag such as
-  `v3.7.0`. Publishing the release triggers the npm workflow automatically.
+  `v3.6.0`. Publishing the release triggers the npm workflow automatically.
 - Alternatively, run **Actions → Publish to NPM** on the prepared ref and enter
-  the exact package version such as `3.7.0` in `expected_version`.
+  the exact package version such as `3.6.0` in `expected_version`.
 
 Both routes require the repository secret `NPM_TOKEN` and reject a mismatched
 version before building. Neither route increments the version. Do not run

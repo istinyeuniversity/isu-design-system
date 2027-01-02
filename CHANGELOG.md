@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-## 3.8.0 (2027-01-02)
+## 3.6.0 (2027-01-02)
 
 ### Features
 
@@ -12,34 +12,12 @@ All notable changes to this project will be documented in this file. See [standa
 - Accept decimal strings with a comma or dot and compare values without floating-point rounding.
 - Support Promise-based saves, prevent duplicate submissions and retain edits on failure. Use `saveAsync()` to await the result. Synchronous `save()` still returns a boolean.
 - Add a [vanilla JavaScript and React integration guide](docs/EditableTable.md) and Storybook examples with synthetic quote items.
-
-### Upgrading from npm 3.5.0
-
-This release also includes the changes listed under 3.6.0 and 3.7.0 below. Update the stylesheet and JavaScript together.
-
-## 3.7.0 (2027-01-02)
-
-### Features
-
 - Add DualListbox `getSearch`, `setSearch` and `setSourceItems`. Keep pending checks across filtering and transfer only visible enabled records.
 - Accept `{ notify: false }` in FilterToolbar `setValues` and `clear` to restore filters without triggering application queries.
 - Pass `{ expanded }` to TreeTable folder icon renderers and refresh the icon when its branch changes state.
 - Support `isu-control-*` on FilterToolbar, EditableTable and DualListbox roots and declarative hosts. Existing defaults apply when no size is specified.
 - Add Pagination sizes from XS to XL, wrap controls on narrow screens and align DataTable paging buttons and page-size selects when a control size is supplied.
 - Export `isu-design-system/control-sizes.css` for Tailwind v4 responsive utilities.
-
-### Bug fixes
-
-- Restore Escape handling and focus on repeated Modal opens. Guard duplicate opens and early closes to preserve scroll locking.
-
-### Development
-
-- Update development tools and use Node.js 24 for builds and CI.
-
-## 3.6.0 (2027-01-01)
-
-### Features
-
 - Filter DualListbox candidates independently and clear or focus either search field.
 - Format FilterToolbar tags and guard advanced panel closure. Support native HTTP(S) links in NotificationMenu.
 - Add EditableTable text limits and per-instance save feedback, TreeTable folder renderers and label toggles, and DataTable row context menu events.
@@ -47,9 +25,16 @@ This release also includes the changes listed under 3.6.0 and 3.7.0 below. Updat
 
 ### Bug fixes
 
+- Restore Escape handling and focus on repeated Modal opens. Guard duplicate opens and early closes to preserve scroll locking.
 - Preserve FileUpload batch errors when removing an attachment. The next selection or `clear()` clears these errors.
 
-See the [3.5.0 migration guide](docs/agents/vanilla.md#migrating-from-350) for examples and application workarounds that can be removed.
+### Development
+
+- Update development tools and use Node.js 24 for builds and CI.
+
+### Upgrading from npm 3.5.0
+
+Update the stylesheet and JavaScript together. See the [3.5.0 migration guide](docs/agents/vanilla.md#migrating-from-350) for examples and application workarounds that can be removed.
 
 ## [3.5.0](https://github.com/istinyeuniversity/isu-design-system/compare/v3.4.0...v3.5.0) (2026-12-31)
 
